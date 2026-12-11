@@ -71,3 +71,7 @@ Tested in QEMU (q35, OVMF, qemu-xhci, e1000); real hardware testing is in progre
 ---
 
 Ion Paraschiv (Pion) · Jahbalon Research · Iași, Romania · built with Claude
+
+## Theme song
+
+[Toor rising from the boot](https://github.com/ion-pion/toor7/releases/download/v49/toor7-theme.mp4) - made with Gemini by Pion.
