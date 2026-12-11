@@ -6,6 +6,29 @@ The name is *root* spelled backwards ("toor").
 It boots from a USB stick through the [Limine](https://github.com/limine-bootloader/limine) bootloader
 (multiboot1, UEFI) and fits in **271 KB**.
 
+![Toor7 running its first user program (ring 3)](toor7-49-ecran.png)
+
+## Try it
+
+Download **`toor7-49-usb.zip`** from [Releases](https://github.com/ion-pion/toor7/releases), unzip it and you get
+`toor7-49.img` (64 MB, FAT32, Limine UEFI + Toor7 + first programs).
+
+**On a real PC** (UEFI, x86-64): write the image to a USB stick with [balenaEtcher](https://etcher.balena.io),
+[Rufus](https://rufus.ie) (DD mode) or `dd`, then boot from the stick. Secure Boot must be off.
+F1 = kernel screen and shell (type `ajutor`), F2… = programs, Ctrl+Alt+Del = reboot.
+
+**In QEMU** (the kernel looks for its files on a USB stick, so attach the image as one):
+
+```sh
+qemu-system-x86_64 -machine q35 -m 1024 \
+  -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+  -device qemu-xhci -drive if=none,id=st,format=raw,file=toor7-49.img -device usb-storage,drive=st \
+  -netdev user,id=n0,hostfwd=tcp:127.0.0.1:8080-:80 -device e1000,netdev=n0 -serial stdio
+```
+
+Then open `http://127.0.0.1:8080/` for the 3D file space and `http://127.0.0.1:8080/actualizare` for updates
+(the password is shown on the kernel screen, F1).
+
 Romanian notes: [README.ro.md](README.ro.md) · change log: [VERSIUNI.txt](VERSIUNI.txt)
 
 ## What it does
