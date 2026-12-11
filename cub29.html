@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cub - Pixipogo</title>
+<style>
+body{margin:0;background:#140c26;color:#ede6ff;font:15px system-ui,sans-serif;display:flex;flex-wrap:wrap;min-height:100vh}
+#c{flex:1 1 420px;width:100%;height:62vh;touch-action:none;cursor:grab;display:block}
+@media(min-width:800px){#c{height:100vh;width:0;min-width:0;flex:1 1 0}}
+#p{flex:0 1 340px;padding:16px;box-sizing:border-box;overflow:auto;max-height:100vh}
+h1{color:#e6b33c;font-size:22px;margin:0 0 4px;letter-spacing:2px}
+.m{color:#8a80a8;font-size:13px}.k{color:#e6b33c}.z{color:#5fd38a}.t{color:#4fc8d8}
+a{color:#ede6ff;text-decoration:none;display:block;padding:5px 8px;margin:2px 0;border-radius:6px;background:#22163c}
+a:hover{background:#3a2a62}pre{white-space:pre-wrap;background:#0c0618;padding:10px;border-radius:8px;font-size:13px}
+img{max-width:100%;border-radius:8px}button{background:#3a2a62;color:#ede6ff;border:0;border-radius:6px;padding:6px 10px;margin:2px}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="p"><h1>CUB</h1><div class="m" id="sus">Pixipogo Metal &middot; un tor 7&times;7&times;7</div>
+<p class="m">Trage de cub ca sa-l rotesti. Atinge o celula.<br><span class="k">&#9679;</span> fisiere <span class="z">&#9679;</span> zane <span class="t">&#9679;</span> masini</p>
+<div><button onclick="pas(-1,0,0)">x&minus;</button><button onclick="pas(1,0,0)">x+</button><button onclick="pas(0,-1,0)">y&minus;</button><button onclick="pas(0,1,0)">y+</button><button onclick="pas(0,0,-1)">z&minus;</button><button onclick="pas(0,0,1)">z+</button></div>
+<div id="cel"></div><div id="vad"></div></div>
+<script>
+const C=document.getElementById('c'),g=C.getContext('2d');let ob=[],sel=[3,3,3],rx=-0.6,ry=0.75,tr=null,pts=[];
+const col=f=>f==2?'#5fd38a':f==1?'#4fc8d8':'#e6b33c';
+function ia(){fetch('/api/cub').then(r=>r.json()).then(j=>{ob=j.obiecte;document.getElementById('sus').textContent=j.masina+' \u00b7 '+ob.length+' lucruri in cub';arata(1);desen()}).catch(()=>{})}
+function aici(x,y,z){return ob.filter(o=>o[0]==x&&o[1]==y&&o[2]==z)}
+function pr(x,y,z){let a=x-3,b=y-3,c=z-3;let X=a*Math.cos(ry)-b*Math.sin(ry),Y=a*Math.sin(ry)+b*Math.cos(ry);let Z=c;let y2=Y*Math.cos(rx)-Z*Math.sin(rx),z2=Y*Math.sin(rx)+Z*Math.cos(rx);const s=Math.min(C.width,C.height)/13;return[C.width/2+X*s,C.height/2-z2*s,y2]}
+function desen(){C.width=C.clientWidth*devicePixelRatio;C.height=C.clientHeight*devicePixelRatio;g.fillStyle='#140c26';g.fillRect(0,0,C.width,C.height);
+const E=[[0,0,0,6,0,0],[0,6,0,6,6,0],[0,0,6,6,0,6],[0,6,6,6,6,6],[0,0,0,0,6,0],[6,0,0,6,6,0],[0,0,6,0,6,6],[6,0,6,6,6,6],[0,0,0,0,0,6],[6,0,0,6,0,6],[0,6,0,0,6,6],[6,6,0,6,6,6]];
+g.strokeStyle='#3a2a62';g.lineWidth=devicePixelRatio;for(const e of E){const a=pr(e[0],e[1],e[2]),b=pr(e[3],e[4],e[5]);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+pts=[];for(let x=0;x<7;x++)for(let y=0;y<7;y++)for(let z=0;z<7;z++){const p=pr(x,y,z);const l=aici(x,y,z);let f=-1;for(const o of l){if(o[4]=='liber')continue;f=Math.max(f,o[3]==2?2:o[3]==1?1:0)}pts.push([p[2],x,y,z,p,f])}
+pts.sort((a,b)=>b[0]-a[0]);const s=Math.min(C.width,C.height)/13;
+for(const q of pts){const[d,x,y,z,p,f]=q;const k=1-d/12;if(f<0){g.fillStyle='rgba(120,100,180,'+(0.25+0.3*k)+')';g.fillRect(p[0]-1,p[1]-1,2*devicePixelRatio,2*devicePixelRatio)}else{g.fillStyle=col(f);g.beginPath();g.arc(p[0],p[1],s*0.17*(0.8+0.4*k),0,7);g.fill()}
+if(x==sel[0]&&y==sel[1]&&z==sel[2]){g.strokeStyle='#fff';g.lineWidth=2*devicePixelRatio;g.beginPath();g.arc(p[0],p[1],s*0.32,0,7);g.stroke()}}}
+function arata(pastreaza){const[x,y,z]=sel,l=aici(x,y,z);let h='<h3 class="k">celula '+x+','+y+','+z+'</h3>';if(!l.length)h+='<p class="m">(nimic aici)</p>';
+for(const o of l)h+='<a href="#" onclick="vezi(\''+o[4].replace(/'/g,"\\'")+'\');return false"><span class="'+(o[3]==2?'z':o[3]==1?'t':'k')+'">&#9679;</span> '+o[4].replace(/</g,'&lt;')+(o[5]?' <span class="m">'+o[5]+' o</span>':'')+(o[6]?' <span class="m">(coltul '+o[6]+')</span>':'')+'</a>';
+h+='<a href="#" onclick="vezi(\'harta\');return false" class="m">harta celulei</a>';document.getElementById('cel').innerHTML=h;if(!pastreaza)document.getElementById('vad').innerHTML=''}
+function vezi(n){const[x,y,z]=sel,u='/f/'+x+','+y+','+z+'/'+encodeURIComponent(n),v=document.getElementById('vad');
+if(/\.(png|jpg|jpeg|gif|bmp)$/i.test(n)){v.innerHTML='<p class="k">'+n+'</p><img src="'+u+'">';return}
+fetch(u).then(r=>r.text()).then(t=>{v.innerHTML='<p class="k">'+n.replace(/</g,'&lt;')+' <a style="display:inline" href="'+u+'" download>descarca</a></p><pre></pre>';v.querySelector('pre').textContent=t.slice(0,20000);v.scrollIntoView({behavior:'smooth'})})}
+function pas(a,b,c){sel=[(sel[0]+a+7)%7,(sel[1]+b+7)%7,(sel[2]+c+7)%7];arata();desen()}
+C.onpointerdown=e=>{tr=[e.clientX,e.clientY,e.clientX,e.clientY];C.setPointerCapture(e.pointerId)};
+C.onpointermove=e=>{if(!tr)return;ry+=(e.clientX-tr[0])*0.01;rx+=(e.clientY-tr[1])*0.01;tr[0]=e.clientX;tr[1]=e.clientY;desen()};
+C.onpointerup=e=>{const m=Math.abs(e.clientX-tr[2])+Math.abs(e.clientY-tr[3]);tr=null;if(m>6)return;const r=C.getBoundingClientRect(),X=(e.clientX-r.left)*devicePixelRatio,Y=(e.clientY-r.top)*devicePixelRatio;let b=null,bd=1e9;
+for(const q of pts){const p=q[4],d=(p[0]-X)**2+(p[1]-Y)**2-(q[5]>=0?400:0);if(d<bd){bd=d;b=q}}if(b){sel=[b[1],b[2],b[3]];arata();desen()}};
+onresize=desen;ia();setInterval(ia,5000);
+</script></body></html>

@@ -1,0 +1,19 @@
+Toor7 nucleul 1p (Metal 49)   (Pion & Claude, 11.12.2026)
+NUCLEUL NU MAI ARE C: e doar assembly + Oberon.
+  - lipici49.s (assembly, pana acum plan48.c): tabelul programelor de inel 3, pornirea planificatorului,
+    malloc/free peste Memorie2, spatiile de memorie la 512 GB (tabelele de pagini, CR3, TSS), syscall
+    (STAR/LSTAR) si impartirea argumentelor, raportul exceptiilor din inelul 3, pixelii panourilor
+    (celulele, sageata, punctele), ecranul si intrarea fiecarei zane, fopen/fgetc/fputc peste Fisiere2,
+    arena lui Cub, Nucleu30/31/32/33/35/36/37/38/40.
+  - exc49.s (assembly, pana acum exc18.c): raportul unei exceptii in nucleu.
+  - Lipici1.Mod (Oberon, pana acum plan48.c): sarcinile "panouri", "cub" (COM2) si "retea", porneste= si
+    cubretea de pe linia de pornire.
+  - fat47.c (legatura Fat3 -> Fat6) nu mai trebuie: nu mai e nimeni care sa cheme Fat3.
+  Toor7c.Mod: Toor7b cu "nucleul 1p".
+  Construire: b49.sh (clang doar ca assembler pentru metal49.S, ld.lld; modulele cu OLLX + kll.sh).
+  Nucleul: 271 KB.
+In C au ramas doar programele de inel 3 (rtu23.o, runtime-ul utilizator al zanelor OLLX) - nu fac parte din nucleu.
+Probat in QEMU: proba21, proba22 (zana, calloc, fisier, usleep, CRAPA22 cazut si oprit); de pe stick:
+  pornirea, INIT cazut + repornit, porneste CUB3D.ELF@jumatate, F1/F2, colturile (poza 50 KB identica),
+  /api/cub, actualizare cu parola (INIT.ELF nou, nucleu nou -> repornire -> proba), Ctrl+Alt+Del.
+Rollback: Toor7-48.elf.
