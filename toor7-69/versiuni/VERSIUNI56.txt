@@ -1,0 +1,12 @@
+Toor7-56 (14 dec 2026) - sunetul, in Oberon (pasul 4).
+  Nucleul = Toor7-55 (Elf1: memoria dupa program) + Sunet1.Mod: driver HD Audio (CORB/RIRB, gaseste singur drumul
+    pin -> mixer/selector -> DAC; difuzor, apoi casti, apoi linie; amplificatoare, EAPD) si un sintetizator de 16 voci
+    (sinus, atac 5 ms, stingere), 48 kHz stereo, inel de 8 x 16 ms. Sarcina de nucleu "sunet".
+  Zanele canta ca pe telefon: Ecran.Nota(hz, ms, volum) - nucleul ia notele din coada lui .in a fiecarei zane.
+  La pornire: Do Mi Sol Do (dupa 2,5 s, cand s-au linistit incarcarile).
+  metal56.S = metal49.S + sarcina "sunet" + Nucleu41.InZana + floor. b56.sh il leaga cu Sunet1.o.
+  NOTE.ELF (NoteProba.Mod): o zana care canta La 440 si Mi 659 (porneste NOTE.ELF@sfert).
+  Testat in QEMU (-device intel-hda -device hda-output): toor7-56-sunet.wav - Do Mi Sol Do, apoi La 440 si Mi 659
+    exact la frecventele cerute. Fara placa de sunet: "nicio placa HD Audio", restul merge la fel.
+  Netestat pe laptop (ASUS: codec Realtek pe HDA AMD; drumul se cauta singur, dar inca n-a fost incercat acolo).
+  Rollback: Toor7-55.pxp.

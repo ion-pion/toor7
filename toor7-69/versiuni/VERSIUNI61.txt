@@ -1,0 +1,17 @@
+Toor7-61 (14 dec 2026) - puntea9: TEVI, EVENTFD, EPOLL si SELECT pentru programele Linux.
+  Asta e "bucla de evenimente": un program asteapta deodata pe mai multe lucruri (teava, retea, semnal intre fire)
+  si se trezeste doar cand unul e gata. Asa merg serverele, browserele, Node, Python asyncio, nginx.
+  TEVI (pipe, pipe2): Teava7 (Oberon) tine 16 tevi de 64 KB in nucleu; capat inchis -> sfarsit (EOF) / EPIPE.
+  EVENTFD: un contor pe care firele il folosesc ca sa se trezeasca unul pe altul (si varianta semafor).
+  EPOLL (create, ctl, wait, pwait), SELECT, PSELECT6, POLL, PPOLL: toate intreaba o singura functie, p7_gata,
+    daca un fisier, o teava, un eventfd sau o celula a cubului (TCP, nume) e gata.
+  clone copiaza acum toate registrele parintelui in fir (ca in Linux).
+  Module noi: Teava7.Mod, puntea9.s (din puntea9.tpl + gen9.py), metal60.S, b61.sh.
+  Testat in QEMU:
+    BUCLA.ELF (C): 2 fire scriu 100 de mesaje intr-o teava, un al 3-lea le asteapta si da semnal pe eventfd si inchide teava;
+      main asteapta cu epoll pe teava + eventfd + un soclu TCP: 100 mesaje, EOF, eventfd 7, 9879 octeti din retea, 10 treziri;
+      select pe o teava -> gata. Codul 0.
+    FIRE, NUME, SALUT, RETEA merg in continuare; Pixipogo arata ora.
+  Pe stick, BUCLA.ELF cere 10.0.2.2:8000 (asta e doar in QEMU); pe laptop partea de retea va spune 0 octeti, restul merge.
+  Nu inca: fork/exec, semnale, dup/dup2, mmap din fisiere.
+  Rollback: Toor7-60.pxp.

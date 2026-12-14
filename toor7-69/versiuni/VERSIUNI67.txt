@@ -1,0 +1,13 @@
+Toor7-67 (14 dec 2026) - TERMINALUL mai bun.
+  Prompt-ul programului (/PIXIPOGO # ) e pe acelasi rand cu ce scrii: puntea13 tine minte ultimul rand neterminat
+    scris pe ecran (Nucleu45.Prompt) si Toor7k il arata jos, langa cursor.
+  Istoric: sageata sus / jos aduce randurile scrise inainte (ultimele 16).
+  Ctrl+C: opreste programele pornite de shell (Nucleu45.Intrerupe -> Plan3.Opreste; wait4 da starea 2 = SIGINT);
+    shell-ul ramane si scrie prompt-ul iar. La prompt, Ctrl+C sterge randul.
+  Ctrl+D la rand gol: sfarsit (read da 0) - shell-ul iese si Toor7 il porneste din nou. Ctrl+L: curata ecranul.
+  Linia "[Plan3 ceas ...]" care rupea prompt-ul de comanda nu se mai vede; randul se lipeste la loc.
+  Tastatura2: Tastatura1 + Ctrl+litera (1..26).
+  Nucleu: Toor7k, Tastatura2, Nucleu45 (doar declaratii), puntea13, metal64.S, b67.sh. 231 KB.
+  Testat in QEMU: factor, ls | wc -l, sageata sus, seq 1 99999999 | wc -l + Ctrl+C, echo ok, Ctrl+D (shell-ul porneste iar),
+    DOSAR si BUCLA ca inainte.
+  Inca nu: sageti stanga/dreapta in rand, Tab (completare). Rollback: Toor7-66.pxp.

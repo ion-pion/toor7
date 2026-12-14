@@ -1,0 +1,14 @@
+Toor7-66 (14 dec 2026) - TERMINAL: shell-ul se scrie de la tastatura, direct pe ecranul nucleului.
+  Cand primul program e un program Linux (ex. BusyBox sh), Toor7j ramane pe panoul nucleului (F1) si il face terminal:
+    jurnalul fara secunde (si fara liniile "[Plan3 ceas ...]" ajunse in mijlocul randului), randul de jos e ce scrii.
+    Cand programul asteapta tastatura, randul de jos incepe cu "$ "; Enter ii da randul (Backspace merge, Esc sterge randul).
+  Puntea12 (assembly): fd 0 al programului Linux citeste randul dat de Toor7j (Nucleu44.Asteapta / Da);
+    ioctl pe 0, 1, 2: e terminal (TCGETS, TCSETS, TIOCGWINSZ 100 x 30, TIOCGPGRP), deci shell-ul scrie prompt-ul.
+  Litere2: Litere1 cu | si $ desenate (lipseau din tabel).
+  Nucleu: Toor7j, Litere2, Nucleu44 (doar declaratii), puntea12, metal63.S, b66.sh. 230 KB.
+  Pe stick: prima intrare e "Linux: shell (tastatura)" (BUSYBOX.ARG = "sh"). Incearca: ls, ls -l | grep ELF, factor 343,
+    sh DEMO.SH, cat SALUT.TXT, echo salut > A.TXT, exit (shell-ul porneste iar).
+  Testat in QEMU (tastele trimise prin monitor): ls | head, factor, echo > fisier; cat, sh DEMO.SH, ls -l | grep | wc;
+    DOSAR, FIRE si Pixipogo merg ca inainte (Pixipogo isi arata panoul, nu e program Linux).
+  Inca nu: Ctrl+C / Ctrl+D, sageti si istoric, randul pe care il scrii nu apare langa prompt (prompt-ul e sus, randul jos).
+  Rollback: Toor7-65.pxp.

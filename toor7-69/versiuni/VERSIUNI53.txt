@@ -1,0 +1,10 @@
+Toor7-53 (14 dec 2026) - fara C nicaieri.
+  Nucleul e Toor7-49 neschimbat (assembly + Oberon). Nou: programele de inel 3 nu mai stau pe rtu23.c.
+  rtu1.s (assembly): _start, memoria (malloc/free/calloc/realloc), siruri, fisiere (fopen/fgetc/fputc...),
+    ecranul zanei (getenv/open/lseek/mmap), ceasul, printf (motorul de printf al nucleului, cu %*g aliniat),
+    fabs/sqrt/floor/ceil.
+  Mate1.Mod (Oberon): sin, cos, tan, exp, log, pow, atan, atan2 (eroare fata de libm < 5e-14).
+  b53.sh construieste INIT.ELF (Init2) cu ele. Proba1.Mod: proba (Out, NEW x10000, fisier, matematica).
+  Testat in QEMU: Init2 merge (cubul, SALUT.TXT de pe stick, tasta x -> cade, nucleul il porneste iar).
+  CUB3D.ELF nu mai e in pachet: e un program C vechi (zana Cub3D) - de rescris in Oberon.
+  Rollback: Toor7-49.pxp.

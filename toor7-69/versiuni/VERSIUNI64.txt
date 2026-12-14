@@ -1,0 +1,11 @@
+Toor7-64 (14 dec 2026) - TOOR7 MIC. Acelasi sistem ca Toor7-63, aceleasi functii, mai putini octeti.
+  Nucleul: 351 KB -> 226 KB (-36%).
+    - modulele Oberon compilate cu -Oz (cod cat mai mic) in loc de -O2: 231 KB -> 157 KB (kllz.sh, obiectele in ollx/oz/);
+    - fara tabelul de simboluri in fisier (ld -s): -52 KB; nucleul nu-l folosea.
+    Viteza masurata in QEMU: aceeasi (1.5 MB prin retea in 1.60 s ca si inainte; 800 KB scrisi pe stick in 1.13 s fata de 1.50 s).
+  Pachetul: 6.2 MB -> 3.6 MB. Inainte erau 8 copii ale nucleului (cate una pentru fiecare intrare din meniu); acum e una
+    singura, Toor7-64.elf, iar intrarile o numesc cu litere mari/mici diferite (Toor7-64.elf, TOOR7-64.ELF, ...). FAT-ul si
+    Limine nu tin cont de litere mari/mici, deci toate pornesc acelasi fisier; meniul aplicatiei stick le tine separat.
+  Testat in QEMU: BusyBox (md5sum identic cu Linux), BUCLA, FIRE, DOSAR, MARE (retea + scriere pe stick), Pixipogo,
+    si pornirea din a 6-a intrare a meniului (numele toor7-64.ELF).
+  Construire: b64.sh (dupa kllz.sh pentru fiecare modul). Rollback: Toor7-63.pxp.

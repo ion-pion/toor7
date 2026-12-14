@@ -1,0 +1,14 @@
+Toor7-65 (14 dec 2026) - SHELL pe Toor7: un program porneste alte programe, le leaga cu tevi si le asteapta.
+  Cum: vfork + execve + wait4, fara fork si fara sa copiem memoria (cum merge Linux pe procesoarele fara MMU).
+    Dupa vfork, "copilul" merge in aceeasi sarcina si aceeasi memorie pana face execve sau _exit; ce inchide sau muta (dup2)
+    copilul nu-l atinge pe parinte. La execve pornim programul nou cu argv si env (Elf3) si ii dam fd-urile 0, 1, 2 asa cum
+    le-a pregatit copilul (tevi - Teava8 le lasa tinute de mai multe programe -, fisiere - Apel7.Da); apoi parintele se
+    intoarce din vfork cu pid-ul. wait4 da codul de iesire (sau 11 daca programul a cazut).
+  Nucleu: puntea11 (assembly), Teava8, Elf3, Apel7, Lipici7 (Oberon), metal62.S, b65.sh. 228 KB (+3 KB fata de Toor7-64).
+  Un program Linux primeste acum 64 MB pentru heap (era 256 MB): un shell cu 4 programe in teava incape si in 1 GB.
+  Mediul implicit: PATH=/PIXIPOGO, HOME=/PIXIPOGO. "Apel1: ... s-a terminat cu codul" apare doar cand codul nu e 0.
+  BusyBox reconstruit pentru "fara MMU" (busybox.config): shell-ul e hush (if, for, while, case, functii, $(...), |, >, <).
+  Pe stick: intrarea "Linux: shell" ruleaza PIXIPOGO/DEMO.SH - se poate scrie alt script de pe telefon (un text simplu).
+  Testat in QEMU: DEMO.SH (tevi de 4 programe, > fisier, $(...), for, if, awk, factor, tr), "nimic" -> cod 127,
+    SALUT, FIRE, BUCLA, DOSAR, Pixipogo.
+  Inca nu: shell interactiv de la tastatura (urmeaza), semnale (Ctrl+C), execve fara vfork. Rollback: Toor7-64.pxp.

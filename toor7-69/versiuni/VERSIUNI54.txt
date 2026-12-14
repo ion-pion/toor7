@@ -1,0 +1,11 @@
+Toor7-54 (14 dec 2026) - desenul 3D in Oberon (pasul 1 spre Pixipogo peste Toor7).
+  Nucleul: Toor7-49 neschimbat. Programele: fara C (rtu1.s + Mate1, din Toor7-53).
+  Gl1.Mod: deseneaza cadrul OllGL7 (versiunea 4) in software: triunghiuri 3D cu z-buffer, taiate la planul apropiat,
+    lumina (Lumina, becul LuminaPunct), ceata; triunghiuri 2D cu transparenta; pozele (texturi) intoarse si colorate.
+    Inlocuieste gl_deseneaza/tri3s din rt17all.c (C) al lui Pixipogo Metal.
+  OllGL7T.Mod: OllGL7 pentru Toor7 (acelasi nume de modul): cadrul sta intr-un tablou, il deseneaza Gl1;
+    texturile stau in memorie, nu in fisiere. Modulele lui Pixipogo care folosesc OllGL7 / OllGL6t raman neschimbate.
+  CubGL1: proba - cubul 7x7x7, text, o poza care se invarte. Pe stick: PIXIPOGO/CUBGL1.ELF.
+    Il pornesti din panoul nucleului (F1):  porneste CUBGL1.ELF@tot
+  Testat: in QEMU merge ca zana langa Init2 (3 cadre/s in QEMU fara KVM; pe calculator, nativ: ~90 cadre/s la 1280x720).
+  Rollback: Toor7-53.pxp.

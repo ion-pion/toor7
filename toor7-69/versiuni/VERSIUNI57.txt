@@ -1,0 +1,27 @@
+Toor7-57 (14 dec 2026) - reteaua in cub (pasul 3, prima parte) si Pixipogo 53.
+  Pion: "nu vreau ca la linux. Noi avem cubul tridimensional."
+  Zanele nu primesc socluri. O legatura spre lume e o CELULA a cubului, pe stratul z = 5 (49 de celule).
+  Celula e aleasa dupa numele adresei (djb2 al lui "nume:port" MOD 49, apoi urmatoarea libera): acelasi site cade
+  mereu in aceeasi celula (ex: 10.0.2.2:8000 -> 5,3,5; example.com:80 -> 0,4,5).
+  Apelul de sistem 13 (plasa): 0 deschide("nume:port") -> celula, 1 stare, 2 trimite, 3 primeste, 4 inchide, 5 motiv.
+  Nucleul face singur restul: DNS (serverul primit prin DHCP), ARP pana la router, TCP care cheama el (SYN cu MSS,
+  fereastra = cat loc mai e in celula, retrimiteri). Legaturile se vad si in /api/cub, ca fel 3.
+  Cand zana se termina, celulele ei se elibereaza singure.
+  Module noi: Retea12 (Retea11 + celulele), Apel3 (Apel2 + apelul 13), Lipici3, Toor7g (doar Retea12 in loc de 11).
+  Pentru zane: Plasa7.Mod (declaratiile) + plasa7.s (cele 6 proceduri, in assembly, se leaga langa rtu1.o).
+  Tcp3.Mod pentru Toor7: aceleasi proceduri ca Tcp3 de pe telefon (Open State Send Get Avail Close Error Poll NC
+    Opened Failed Closed), cele de care are nevoie Http11 - dar sub ele sunt celulele cubului.
+  WEB1.ELF (Web1.Mod): zana care ia paginile din PIXIPOGO/WEB.TXT (una pe rand; altfel http://example.com/),
+    cu gzip, despachetate cu Gz2 al Ozanei, si scrie pe ecran/serial celula, codul, marimile, timpii, textul.
+  Pixipogo 53: CubN53 cu Sal4c, Synth9b, Scr2c, Ob2d (trimise pe 14 dec). Porneste ca prima zana.
+  Testat in QEMU (q35 + OVMF + Limine + e1000, retea "user"):
+    - pagina de la gazda (10.0.2.2:8000): cod 200, 9879 octeti in ~15 ms;
+    - un nume prin DNS (toor7.test, cu CNAME inainte) + pagina gzip + chunked: 295 -> 75060 octeti, Gz2 bun;
+    - 1,5 MB intregi in ~1,1 s (fereastra si retrimiterile merg);
+    - port inchis: "serverul a refuzat legatura"; nume care nu exista: "nu gasesc numele (DNS)";
+    - zana pornita inainte sa fie gata placa: celula asteapta DHCP-ul, apoi merge;
+    - Pixipogo 53 deseneaza cubul si panoul (3 cadre/s, emulat).
+  Netestat: laptopul (internetul adevarat, routerul tau). In mediul de test nu exista DNS spre internet, asa ca
+    example.com n-a putut fi incercat aici - pe laptop ar trebui sa mearga prin routerul tau.
+  Inca nu: HTTPS (Http11 cere Tls8, Cifru2, Cert4, Aes1 - nu le am), deci Nora49 inca nu poate merge pe Toor7.
+  Rollback: Toor7-56.pxp.

@@ -1,0 +1,4 @@
+BusyBox 1.36 (branch 1_36_stable, https://git.busybox.net/busybox / mirror github.com/mirror/busybox), unchanged except one line
+in libbb/appletlib.c, before "applet_name = argv[0];" in main():
+	if (strncasecmp(bb_basename(argv[0]), "busybox", 7) == 0) argv[0] = (char*)"busybox"; /* Toor7: BUSYBOX.ELF */
+Built with: make CC=pie-cc (musl-gcc, -static -> -static-pie), config: busybox.config (NOMMU, hush). License: GPLv2.

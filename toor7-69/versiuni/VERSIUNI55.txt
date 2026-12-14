@@ -1,0 +1,12 @@
+Toor7-55 (14 dec 2026) - Pixipogo ca zana peste Toor7 (pasul 2).
+  Nucleul: Toor7-49 + Elf1 nou: programul primeste cata memorie ii trebuie (segmentele + 32 MB heap + 1 MB stiva,
+    intre 32 MB si 768 MB), nu mereu 32 MB. Pixipogo are ~190 MB de tablouri (Pic6, Spatiu, Arch1...).
+  PIXIPOGO/PIXIPOGO.ELF: modulele lui Pixipogo NESCHIMBATE (Motor2, Desk6, Nora18, Synth9, Shell13, Files14 ...),
+    peste: rtu1.s + Mate1 (fara C), Gl1 + OllGL7T (desenul 3D in Oberon), Grafica.Mod (desenul 2D al lui Byz7, rescris).
+    Nicio linie de C sau Java in el.
+  Limine: "Toor7-55 Pixipogo" (cmdline: cubretea init=PIXIPOGO.ELF) porneste Pixipogo ca prim program, in inelul 3;
+          "Toor7-55 Init2" ca inainte. Din panoul nucleului (F1) merge si: porneste PIXIPOGO.ELF@tot
+  Testat in QEMU (UEFI + Limine, 1 GB): Pixipogo porneste, cubul, cardul, dock-ul cu zanele (6 cadre/s emulat).
+  Atentie: am construit din CubN50 si Sal4/Synth9/Scr2/Ob2 din pixipogo-surse.tar (11 nov). Pixipogo 53 cere
+    Sal4c, Synth9b, Scr2c si Ob2d, care nu sunt aici. Ceasul: "NO CLOCK" (Gazda4 vrea clock.txt) - de facut.
+  Rollback: Toor7-54.pxp.

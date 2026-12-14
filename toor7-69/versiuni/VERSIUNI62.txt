@@ -1,0 +1,17 @@
+Toor7-62 (14 dec 2026) - puntea10: FISIERE SI DOSARE ca in Linux, si DUP.
+  Programele Linux vad stickul ca un disc Linux: "/" e radacina stickului, dosarul curent e /PIXIPOGO,
+  "." si ".." merg (nucleul le rezolva, Apel6).
+  stat / lstat / fstat: marimea adevarata si felul (fisier sau dosar). opendir / readdir (getdents64): numele din dosar,
+    cu nume lungi - asa merge "ls". lseek si pread: sari oriunde intr-un fisier deschis pentru citit (si peste clustere).
+    access, mkdir, unlink. open cu O_CREAT/O_EXCL/O_DIRECTORY raspunde ca in Linux.
+  dup, dup2, dup3, fcntl(F_DUPFD): un tabel de nume pe program. dup2(teava, 1): ce scrie programul "pe ecran" intra in teava;
+    dup2(copie, 1) il intoarce. fcntl F_GETFL / F_SETFL: O_NONBLOCK pe socluri, tevi, eventfd.
+  Nucleu: Fat7 (Info, Element, Pozitie, Marime), Fisiere3 (cai de la radacina cu ":"), Apel6 (apelul 14 "dosar"),
+    si aceleasi module cu numele urmator ca sa le foloseasca: Actualizare4, Retea14, Dns8, Toor7i, Lipici6, metal61.S, b62.sh.
+  Testat in QEMU:
+    DOSAR.ELF (C): mkdir, scrie 2600 octeti, stat, fstat, lseek la 1500 (al 3-lea cluster) + citire corecta, SEEK_END,
+      pread, ls / (EFI, PIXIPOGO, limine.conf, Toor7-*.elf), ls . (36 de nume cu marimi), dup2 in teava si inapoi,
+      O_NONBLOCK -> EAGAIN, unlink; de 5 ori la rand.
+    BUCLA, FIRE, NUME, SALUT, RETEA merg in continuare; Pixipogo porneste cu tot cu cubul si fisierele.
+  Inca nu: O_APPEND pe un fisier care exista (da EROFS, ca sa nu-l stearga), rename, rmdir, chdir, fork/exec, semnale.
+  Rollback: Toor7-61.pxp.

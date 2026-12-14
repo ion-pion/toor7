@@ -1,0 +1,23 @@
+Toor7-58 (14 dec 2026) - HTTPS-ul Ozanei pe Toor7, prin celulele cubului; Nora49 in Pixipogo.
+  Nucleul e acelasi ca Toor7-57 (Retea12: legaturile zanelor stau in celulele stratului z = 5).
+  Lantul, de sus in jos, toate in Oberon (ale Ozanei, neschimbate: Http11 Tls8 Cifru2 Aes1 Cert4 Mare3 Gz2 Tub1 ZyN7v7 ZyN7Dom12 Nora49):
+    Nora49 -> Http11 -> Tls8 (TLS 1.3 / 1.2) -> Tcp3 pentru Toor7 -> Plasa7 (apelul 13) -> Retea12 -> placa.
+  Facute din nou aici (nu se gaseau):
+    Hash5.Mod   - SHA-384 si SHA-512 (de ele are nevoie Mare3). Verificat: aceleasi valori ca Python (hashlib) la 8 lungimi,
+                  plus vectorii publicati (SelfTest); Cert4.SelfTest iese 0 cu el.
+    Radacini1.Mod - 114 radacini din lista Mozilla (ca-certificates), in formatul Ozanei. Verificat: cele 38 de radacini
+                  din Radacini1p3 al Ozanei ies octet cu octet la fel. Daca gasesti Radacini1 cel vechi (cu p1, p2),
+                  merge si acela in loc.
+  Tcp3 (Toor7): + Connecting si Dice (64 de octeti intamplatori: RDRAND, altfel TSC amestecat) - le cere Tls8.
+  CubN57 = CubN53 cu Nora49 in loc de Nora18 (aceleasi Frame/Enter/SetName/Alone/Start).
+  WEB2.ELF (Web2.Mod): Web1 + https://, cu certificatul verificat; scrie TLS 1.x si "verificat".
+  Testat in QEMU, cu servere de proba si o autoritate de proba adaugata DOAR in build-ul de test:
+    TLS 1.3 + RSA (PSS), TLS 1.3 + ECDSA P-256 sub o radacina P-384 (SHA-384), TLS 1.2 ECDHE-RSA ChaCha20 (x25519),
+    TLS 1.2 ECDHE-ECDSA AES-GCM (cheia pe P-256), TLS 1.2 ECDHE-RSA AES-GCM (cheia pe P-384): toate "verificat DA", 0,1-1 s.
+    Refuzate cum trebuie: alt nume ("for another name"), certificat fara radacina, certificat inca nevalabil (dupa data).
+    Cu radacinile adevarate, serverul de proba e refuzat ("does not reach a root") - asa trebuie.
+    Pixipogo cu Nora49 porneste (cubul si panoul). Nora49 n-am putut-o deschide in QEMU (mouse-ul din afara nu misca).
+  Netestat: site-uri adevarate (aici nu e internet), laptopul.
+  De stiut: pe metal nu e ceas ("NO CLOCK"), deci datele certificatelor nu se verifica (nici Ozana nu le verifica fara ceas);
+    numele, semnaturile si radacina se verifica.
+  Rollback: Toor7-57.pxp.

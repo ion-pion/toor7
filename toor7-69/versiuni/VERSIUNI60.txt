@@ -1,0 +1,19 @@
+Toor7-60 (14 dec 2026) - puntea8: NUMELE (DNS), poll si FIRELE pentru programele Linux.
+  NUMELE. Un program Linux care cere un nume (getaddrinfo, gethostbyname) trimite DNS pe UDP; puntea8 da intrebarea lui Dns7
+    (Oberon), care o face celula a cubului ce doar afla numele (Retea13, "nume:0") si scrie raspunsul DNS ca un server adevarat.
+    Fara UDP adevarat; programul nu vede diferenta. Nume care nu exista: "Name does not resolve", ca in Linux.
+    Noi in punte: socluri UDP "de nume", sendto/recvfrom/sendmsg/recvmsg cu adresa, poll (fisiere, TCP, nume), bind, getsockname.
+  FIRELE. clone(CLONE_VM|CLONE_THREAD) face o sarcina noua in aceeasi memorie, cu stiva si TLS-ul ei (FS pastrat la fiecare
+    schimbare); heap-ul (brk/mmap) si soclurile sunt ale grupului; futex WAIT doarme cat timp valoarea e aceeasi; la iesirea
+    unui fir ctid = 0 (pthread_join), exit/exit_group al liderului opreste tot grupul; curatenia nucleului nu elibereaza
+    memoria cand iese doar un fir. gettid = firul, getpid = liderul, sched_getaffinity = 1 procesor.
+  Module noi: Retea13 (celule "nume:0", LIp, LDisponibil), Dns7, Apel5 (apelul 13: 6 ip, 7 disponibil), Lipici5, Toor7h,
+    metal59.S (Nucleu32.Curata intreaba puntea daca e un fir), puntea8.s (din puntea8.tpl + gen8.py).
+  Testat in QEMU:
+    FIRE.ELF (C, pthread): 4 fire, mutex, variabila de conditie, _Thread_local, join -> totalul exact (29999994), de mai multe ori;
+    NUME.ELF: getaddrinfo("toor7.test") prin un DNS de proba -> 10.0.2.2, GET -> 9879 octeti; "nimic.invalid" -> Name does not resolve;
+    SALUT.ELF si RETEA.ELF merg mai departe; Pixipogo (Nora49) arata ora.
+  Pe stick, NUME.ARG = "example.com neverssl.com" (pe laptop: site-uri adevarate, prin routerul tau - netestat).
+  Nu inca: fork/exec, semnale, select/epoll, mmap din fisiere; un fisier sau o celula deschise de un fir sunt doar ale lui.
+  Rust/Go: n-am putut incerca (tinta musl a lui Rust nu se descarca de aici; Go vrea si epoll si semnale).
+  Rollback: Toor7-59.pxp.

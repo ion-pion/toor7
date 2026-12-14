@@ -1,0 +1,2 @@
+MODULE Gol;
+END Gol.

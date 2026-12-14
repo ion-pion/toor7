@@ -1,0 +1,11 @@
+Toor7-69 (14 dec 2026) - ZANELE TOOR7 IN SHELL.
+  Un program nativ Toor7 (Oberon cu rtu1 - apelurile lui Toor7, nu Linux) pornit din shell se leaga acum ca si
+  programele Linux: "SALUT7N.ELF | grep ...", "SALUT7N.ELF > NATIV.TXT", iar codul lui de iesire ajunge in $?.
+  Puntea15 doar ii trece fd-urile 0, 1, 2 prin tabelul de nume (teava sau fisier); toate celelalte apeluri ale zanei merg
+  direct la nucleu, ca inainte - zana nu devine program Linux. Cand se termina, tevile ei se elibereaza.
+  Si: argumentele de la execve nu mai raman pentru urmatorul program pornit.
+  Pe stick (PIXIPOGO/): SALUT7N.ELF (nativ, 14.5 KB, cu rtu1), SALUT7.ELF si REAL7.ELF (Oberon ca Linux, rt7), O8.SH.
+    In shell: sh O8.SH
+  Cat ocupa Linux-ul in nucleu: puntea (assembly) ~17 KB de cod + ~12 KB de tabele, din 235 KB. Restul e Toor7.
+  Nucleu: puntea15, metal66.S, b69.sh. Testat in QEMU: O8.SH (nativ in teava si in fisier, cod 0; rt7 in teava),
+    DOSAR, BUCLA, Pixipogo. Rollback: Toor7-68.pxp.

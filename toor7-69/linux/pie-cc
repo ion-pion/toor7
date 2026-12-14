@@ -1,0 +1,4 @@
+#!/bin/sh
+# musl-gcc, dar -static devine -static-pie (Toor7 incarca doar ELF static-pie)
+a=""; for x in "$@"; do if [ "$x" = "-static" ]; then a="$a -static-pie"; else a="$a $(printf '%s' "$x" | sed "s/'/'\\\\''/g; s/^/'/; s/\$/'/")"; fi; done
+eval exec musl-gcc -fPIE $a

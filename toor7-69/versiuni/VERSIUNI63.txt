@@ -1,0 +1,12 @@
+Toor7-63 (14 dec 2026) - BUSYBOX pe Toor7: primul program Linux "adevarat", nemodificat in ce face.
+  BusyBox 1.36 (static-pie, musl), 56 de comenzi intr-un singur fisier: ls cat grep awk sed sort find md5sum sha256sum
+    factor date uname wc head tail cut tr uniq od hexdump xxd base64 du seq expr printf cp mv rm mkdir touch stat bc ...
+  Singura schimbare in BusyBox: isi recunoaste numele BUSYBOX.ELF (litere mari, de pe FAT). Construit cu pie-cc
+    (musl-gcc, cu -static-pie in loc de -static) si busybox.config.
+  Comanda se scrie in PIXIPOGO/BUSYBOX.ARG (un rand, cuvinte separate prin spatii, fara ghilimele, max 59 de litere).
+    Pe stick vine "ls -l /PIXIPOGO". Se poate schimba de pe telefon, ex.: "md5sum PIXIPOGO.ELF", "find / -name *.ELF",
+    "factor 1234567891011", "grep -c Toor7 /limine.conf", "awk BEGIN{print(sqrt(2))}".
+  Nucleul e Toor7-62 neschimbat (puntea10), doar uname spune 7.63-cub / puntea10.
+  Testat in QEMU: ls -l /, ls -l /PIXIPOGO, uname -a, md5sum (identic cu Linux), awk cu matematica, factor, grep, find, sort.
+  Datele fisierelor apar 1 ian 1970 (inca nu le dau din FAT). Fara shell inca (ash vrea fork).
+  Rollback: Toor7-62.pxp.

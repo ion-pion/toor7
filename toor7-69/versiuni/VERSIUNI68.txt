@@ -1,0 +1,11 @@
+Toor7-68 (14 dec 2026) - TERMINALUL: editare in rand si Tab.
+  Sageti stanga / dreapta, Home, End, Delete: scrii si stergi oriunde in rand; cursorul se vede unde e.
+  Tab completeaza numele de fisiere: din /PIXIPOGO sau din calea scrisa (/EFI/ -> /EFI/BOOT/); nu conteaza literele
+    mari/mici (sal -> SALUT.); un singur nume: il scrie tot (cu / la dosare); mai multe: partea comuna; al doilea Tab le arata.
+  Dupa fiecare comanda care da gres nu mai apare "Apel1: programul ... s-a terminat cu codul N": puntea14 ii da
+    nucleului codul 0, iar codul adevarat ramane pentru shell ($?).
+  Tastatura3: Tastatura2 + Tab (9), Home, End, Delete (1112, nu mai e la fel cu Backspace).
+  Nucleu: Toor7l, Tastatura3, puntea14, metal65.S, b68.sh. 235 KB.
+  Testat in QEMU: cat sal + Tab + Tab (SALUT.TXT salamandra.z7 SALUT.ELF), u + Tab -> SALUT., echo bc + stanga stanga a,
+    ls /e + Tab + Tab -> /EFI/BOOT/, cat nimic (fara mesajul nucleului); DOSAR, FIRE.
+  Rollback: Toor7-67.pxp.

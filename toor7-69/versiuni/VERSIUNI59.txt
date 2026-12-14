@@ -1,0 +1,21 @@
+Toor7-59 (14 dec 2026) - ceasul placii si PUNTEA 7: programele de Linux pe Toor7.
+  CEASUL. Apel4: fisierul clock.txt (orice cale) il face nucleul, din ceasul placii (CMOS) + fusul orar (ora=+2 pe linia de
+    pornire): "an luna zi ora minut secunda ziua-saptamanii". Gazda4 il citeste la 500 ms, ca pe telefon: Pixipogo arata ora si
+    data (nu mai "NO CLOCK"), iar Nora49 verifica si datele certificatelor (Http11.SetNow).
+    De stiut: daca laptopul tine ceasul placii in ora locala (Windows face asa), ora=+2 o adauga inca o data - atunci ora=+0.
+  PUNTEA 7 (puntea7.s, assembly). Pion: "un program in asembly care sa gestioneze asta. Pana la urma toate programele sunt 1 si 0".
+    Elf2 incarca si ELF-uri de Linux static-pie (musl-gcc -static-pie, la fel Rust/Zig static-pie): stiva de pornire a lui Linux
+    (argc/argv/env/auxv), 256 MB de memorie, si marcheaza sarcina "vorbeste Linux". Apelurile ei de sistem le traduce puntea:
+      fisiere, ecran, tastatura (read write open openat close readv writev stat fstat newfstatat) -> fisierele Toor7, pe stick
+      memorie (brk, mmap anonim) -> memoria programului      timp (clock_gettime gettimeofday time nanosleep) -> ceasul placii
+      SOCLURI: socket + connect + read/write -> CELULELE CUBULUI (apelul 13): un soclu Linux devine o celula a stratului z = 5
+      arch_prctl(FS, pastrat si la schimbarea sarcinilor) getrandom uname getcwd futex ... -> raspunse in punte
+    Ce nu stie inca raspunde -ENOSYS si scrie pe serial "puntea7: apelul Linux N nu e inca".
+    Argumentele: daca langa NUME.ELF e NUME.ARG, cuvintele din el sunt argv[1..].
+    Nu inca: fire (clone), fork/exec, semnale, mmap din fisiere, DNS si poll/select pentru programele Linux.
+    Module noi: Elf2 (Elf1 + Linux), Apel4 (Apel3 + clock.txt + Epoca), Lipici4 (cu Elf2), Nucleu42/43 (declaratii), metal58.S.
+  Testat in QEMU: SALUT.ELF (C, musl, neschimbat): printf, uname ("Toor7 7.59-cub"), ora UTC, malloc 50 MB + 1000 mici,
+    fopen/fgets pe SALUT.TXT de pe stick, scris si citit LINUX.TXT, double, usleep 200 ms = 200 ms;
+    RETEA.ELF: socket/connect/write/read la un server HTTP -> 9879 octeti prin celula 5,3,5; nicio linie "nu e inca".
+    Pixipogo (Nora49) merge mai departe pe noul nucleu si arata ora.
+  Rollback: Toor7-58.pxp.
