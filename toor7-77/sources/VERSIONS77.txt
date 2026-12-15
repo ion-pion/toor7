@@ -1,0 +1,41 @@
+TOOR7-77 - the English reference edition (15.12.2026)
+
+THIS IS THE REFERENCE VERSION. Everything Toor7 is written in English: module names, procedures, variables,
+comments, messages, the assembly (labels and comments), the build scripts. Later versions start from here.
+
+Kernel modules (Oberon), English edition 1 (the Romanian original in brackets):
+  Kernel1 (Toor7m)   Sched1 (Plan3)    Cube1 (Cub3)       Net1 (Retea14)    Fat8 (Fat7)      Files1 (Fisiere3)
+  Elf4 (Elf3)        Call1 (Apel7)     Panel1 (Panou2)    Update1 (Actualizare4)            Sound1 (Sunet1)
+  Font1 (Litere2)    Keyboard1 (Tastatura3)  Log1  Memory1  Screen1  Ps2a  Glue1 (Lipici7)  Pipe1 (Teava8)
+  Dns9 (Dns8)        Remote1 (Distanta1)     Empty (Gol)
+  Declarations of what the assembly gives (not linked): KCube KNet KSched KStart KTasks KSpace KPixels KRuntime
+  KBase KGlue KSound KZone KLinux KConsole (Nucleu30..45)
+Assembly: kernel.S (all comments and labels in English), bridge1.s (was puntea16.s: Linux programs on Toor7).
+First program: INIT.ELF = Init3 (Init2 in English) + Maths1 (Mate1) + Font1 + rtu1.s (English), in init/.
+Cube page: cube31.html (English JS; /api/cub now answers "machine" and "objects").
+
+Names on the stick and on the wire are English now; the Romanian ones of 76 and earlier still work:
+  PIXIPOGO/NEW, PIXIPOGO/OLD (NOU, VECHI)        PIXIPOGO/PASSWORD.TXT (PAROLA.TXT - renamed at boot)
+  /Toor7-old.elf (Toor7-vechi.elf), limine-before.conf (limine-inainte.conf), PIXIPOGO/KERNEL.NEW (NUCLEU.NOU)
+  command line: cubenet (cubretea), tz=+2 (ora=+2), toor7=new/old (nou/vechi)
+  NAME.ELF@full / @half / @quarter (@tot / @jumatate / @sfert)
+  shell commands: help start stop show clear updates update back reboot (ajutor porneste ... still work)
+  web: header X-Password (X-Parola), /terminal/write (scrie), /terminal/text?from= (de=), /update... (/actualizare...)
+  Cube: "map" (harta), "corner5" (colt5), fairy-NAME / kernel-NAME, corner machines "me" / "free";
+        Tversion "Cube-corner K NAME" (and the old "Cub-colt K NAME" that colt.py sends)
+  the kernel font has the apostrophe now.
+
+Compiler: OLLX 12 (in ollx12/) - the messages are in English, and the built-in modules have English names too:
+  File (Fisier): Open Create Read Write Close Delete New Byte Finish Input
+  Screen (Ecran): Open Width Height Read IsOpen Put Fill Show Note
+  Clock (Ceas): Ms Wait      Net (Retea): Listen Accept Read Write Send Close
+  The Romanian names still compile, so old programs work. The kernel code is identical to the one made
+  by OLLX 11 (only the run-time stop message changed: "stopped: index outside an array, ...").
+  Not translated yet: the compiler's own source (identifiers and comments of XL*.Mod), Pixipogo and its apps,
+  the Z7 utility; Gate 1 was already English (Toor7-Gate1).
+
+Tested in QEMU: boot (Limine), Init3, F1 kernel screen and the commands, start CUB3D.ELF@half/@sfert,
+  the web terminal (BusyBox: ls | wc -l, uname, echo > file, cat), updates over the network (PUT /update/INIT.ELF),
+  the migration of PAROLA.TXT, the Cube page and /api/cub, time zone tz=+2.
+Not tested on the real laptop yet.
+Back: Toor7-76.pxp (or choose an older Toor7-7x entry in the boot menu).
