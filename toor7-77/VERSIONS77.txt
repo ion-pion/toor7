@@ -39,3 +39,8 @@ Tested in QEMU: boot (Limine), Init3, F1 kernel screen and the commands, start C
   the migration of PAROLA.TXT, the Cube page and /api/cub, time zone tz=+2.
 Not tested on the real laptop yet.
 Back: Toor7-76.pxp (or choose an older Toor7-7x entry in the boot menu).
+
+ADDED TO 77 (15.12.2026, same kernel): ILYRIUM 1 - the ILYRIUM v1 cipher in Oberon, as a system utility.
+  PIXIPOGO/ILYRIUM.ELF (26 KB, no C): key / enc / dec / text / hex / show / test, from the shell or the web terminal.
+  Bit-exact with ilyrium_v1.html (github.com/ion-pion/Ilyrium-cifer); tested on Toor7 in QEMU (test 5/5, key, enc, dec).
+  Sources in sources/ilyrium/ (Ilyrium1.Mod the cipher, Ilyrium.Mod the utility, Arg.Mod + rt8.s, build.sh).
