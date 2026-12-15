@@ -1,0 +1,9 @@
+MOD={'Mate1':'Maths1','Plasa7':'Mesh8','Grafica':'Graphics1','Spatiu':'Space1','Gazda4':'Host5','Zane4':'Fairies5','Filme1':'Films2','Mare3':'Big4','Cifru2':'Cipher3','Radacini1':'Roots2'}
+D={'Incepe':'Begin','Rezerva':'Reserve','Ceata':'Fog','Lumina':'Light','LuminaPunct':'PointLight','Triunghi':'Triangle','Patrat':'Quad','Cub':'Cube',
+'Triunghi2D':'Triangle2D','Dreptunghi2D':'Rect2D','Cerc2D':'Circle2D','Inel2D':'Ring2D','Linie2D':'Line2D','Litera2D':'Char2D','Numar2D':'Number2D',
+'Sfert':'Quarter','Rotund2D':'Round2D','Liber2D':'Free2D','Texturi':'Textures','Pixelat':'Pixelated','GataTextura':'EndTexture','IncepeTextura':'BeginTexture',
+'PixelTextura':'TexturePixel','Textura':'Texture','StergeTextura':'DeleteTexture','LatTextura':'TextureWidth','InaltTextura':'TextureHeight','Poza':'Picture',
+'Poza2D':'Picture2D','Bucata2D':'Piece2D','BucataSprite2D':'PieceSprite2D','LiberePoze':'FreePictures','Arata':'Show','Litere':'Letters','Culorile':'Colors',
+'Dreptunghi':'Rect','Cerc':'Circle','Inel':'Ring','Linie':'Line','Litera':'Char','Numar':'Number','Punct':'Dot',
+'Albastru':'Blue','Alfa':'Alpha','Amesteca':'Blend','Rosu':'Red','Verde':'Green','Taie':'Clip','Triunghi3':'Triangle3','Uita':'Forget','SEMN':'SIGN','Mii':'Milli',
+'culoareFond':'bgColor','gros':'thick','raza':'radius','putere':'power','unghi':'angle','inalt':'hgt','pana':'till','foc':'focal'}
