@@ -1,0 +1,42 @@
+
+TOOR7 A2 (16.12.2026): Nora reaches the internet.
+  Pion: "nora nu ajunge la internet" (A1: "no free connection (tls 0, tcp 0 0 0 0 0 0 0 0)").
+  On Android Mesh8 opens no connection, so Http11 (Android edition) now hands the page to the window
+  (net.txt / web.txt, the phone's HTTPS, NoraNet2 in ecran-cubn33.dex) instead of the error page.
+  KERNEL shows NET: THROUGH THE WINDOW. New app "Toor7 A2" (~/t7a2); Toor7 A1 stays as rollback.
+
+TOOR7 A3 (16.12.2026): Nora with her own HTTPS on Android.
+  Pion: "nu am pus ozana pe github?" - yes: github.com/ion-pion/zyn7 has the phone's Tcp3 and the window.
+  Tcp3 = the phone's Tcp3 (zyn7/src): the window carries the bytes through small files (tcp.txt, tcp-go,
+  tcp-ID.st, tcp-ID-iN.bin), TLS 1.3, certificates and gzip stay in Oberon. Mesh8 is out (Toor7 only).
+  Window: ecran-cubn51.dex (zyn7/window), inside the zip; the kit puts it in Byz7's tools.
+  Http11 keeps A2's way out: with no free TCP slot the page goes the phone's way.
+  New app "Toor7 A3" (~/t7a3); A1 (and A2) stay as rollback.
+
+TOOR7 A4 (16.12.2026): server and interface at once. Pion: "toate 3 dispozitivele ... sa fie si server si interfata".
+  Built with OLLX 14 (KitOll4: Net.ListenAll, Net.Ready). Srv7A, asked in every frame, never waits:
+    SERVER on port 7007 of every network, like the laptop's Net1: /  (the Cube page, cube31.html = Page7A),
+      /api/cub (the same JSON: [x,y,z,kind,"name",size,corner], kind 0 file 1 machine 2 fairy), /f/X,Y,Z/NAME.
+    CLIENT: corners.txt lines "k NAME HOST:PORT" (k = 1..7; the laptop's port is 80, a phone's 7007);
+      CUBE: C1..C7 then VISIT shows that machine's cube in the same 3D view, HOME comes back.
+  KERNEL: SERVER PORT 7007 . N ANSWERED. corners.txt comes into the app with COBWEB (FILES) -> IMPORT.
+  Checked on the computer: curl got /, /api/cub, /f/..; a VISIT read a laptop-like /api/cub through Tcp3
+  (a stand-in for the window's TCP files). New app "Toor7 A4" (~/t7a4); A1 and A3 stay.
+
+TOOR7 A5 / F2 (16.12.2026): music and games between the machines, the origin of the torus.
+  Pion: "muzica ... si jocuri", "prima pornire sa ramana de referinta si orice copie sa pastreze acel ceas",
+  "va fi ora momentului in care toor7 ruleaza fara stick pe bare metal".
+  BRING: in a VISIT, a tap on a FILE of the other cube brings it here (GET /f/X,Y,Z/NAME over Tcp3), into Pixipogo's FS:
+    a song for PHILOMEL, a cartridge for the games. A name that is here already comes as 2-NAME.
+  ORIGIN: origin.txt (ORIGIN utc id FROM / LOCAL seconds), written once, never again. A hosted Toor7 never makes one:
+    every 20 s it asks the corners (/api/origin); the first answer is kept, with the clocks' difference put right.
+    The server answers /api/origin too: {"origin":..,"now":..,"id":..,"from":..}, origin 0 = none yet.
+    KERNEL: ORIGIN = "WAITING FOR TOOR7 ON METAL", then the age of the torus ("0D 1:02:40 OLD").
+    The origin itself will be born on the laptop, the first time Toor7 runs from its own disk (next: Toor7 Poarta).
+  Plat7: one name for the platform module (Android: was Droid1; Linux: was Lin1), so Kern7A, Srv7A, Pan7A, Boot7A,
+    Page7A are the same files on the phone and on Fedora. Page7A counts its own length.
+  F2 only: the window has sound (PHILOMEL through GStreamer, else mpv/ffplay/gst-play; ARIEL's ring through pw-cat),
+    shows the picture without the synth's 20 rows, and Toor7's OllGL7T leaves those rows untouched (Gl1.Draw h - reserved).
+  Checked on the computer (F2, virtual screen): origin taken from a laptop-like server, a VISIT, BRING of a file,
+  PHILOMEL's play / pause / resume / seek, the synth's sound at 44 100 samples/s. A5: 50 modules to ARM64, libc only.
+  New apps: "Toor7 A5" (~/t7a5), "Toor7 F2" (~/.local/share/toor7-f2). A4, A3, A1 and F1 stay.
