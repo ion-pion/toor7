@@ -1,0 +1,37 @@
+TOOR7 A1 - Toor7 with Pixipogo, one Android app (16.12.2026). Pion & Claude.
+
+Pion: "Putem face Tor 7 cu tot cu Pixipogo, o aplicatie Android." Chosen: Toor7 hosted, starting from Toor7-82.
+
+What it is
+  Toor7 does not own the phone (Android does), so it runs hosted, with Pion's idea of one module per platform:
+    Droid1   the Android platform module: what the platform is (ANDROID 14, ARM64, the model), uptime, battery.
+             On the laptop the platform is the kernel itself (Kernel1 + kernel.S, bare metal x86-64).
+    Kern7A   the Toor7 core above the hardware, with the kernel's rules:
+               the JOURNAL (64 lines, with their moment), the FAIRIES (Pixipogo and its 18 programs + KERNEL:
+               who runs, how many times woken, frames shown), the CUBE with Cube1's rules (x = type, y = name,
+               djb2 MOD 7; fairies on layer z = 3; machines in the corners, corner 0 = this phone, the others
+               from corners.txt: lines "k NAME"), and Cube1's steps (x+ y- 3,5,1 corner5 ..).
+    Pan7A    Toor7's 4 screens, swiped Android style: KERNEL, CUBE (3D, cursor moved with the steps, what is in
+             the cell), FAIRIES (a tap opens the fairy), JOURNAL. PIXIPOGO at the bottom goes back.
+    Boot7A   Toor7 boots first (its journal line by line), then starts the fairy Pixipogo.
+    Toor7A1  Pixipogo 57 (CubN57 from Toor7-82, the English edition) + the scenes TOOR7 = 21, T7BOOT = 22;
+             a tap on the home card (TOOR7 >) opens Toor7's screens.
+  Android editions of two Toor7-only modules:
+    OllGL7   the phone's GL 7 (textures through the window), renamed into English with the same procedures as
+             Toor7's OllGL7T (Toor7 draws in software with Gl1; the phone has the graphics card).
+    Mesh8    on Toor7 the bodies are in mesh8.s (system call 13); here an Oberon body: no net yet (Open gives -1,
+             Nora shows an error page instead of hanging).
+  Left out (Toor7 only): Gl1, Maths1.
+
+Build (phone, Byz7, with OLL3 = OLLX 13, the compiler shared with the laptop):
+    ruleaza /sdcard/Download/KitT7A1.Mod
+  needs Download/Toor7-A1-sources.zip and the window ecran-cubn33.dex (or ecran-cubn18.dex) in Download.
+  The app is new: "Toor7 A1", package from the main module Toor7A1; nothing installed is written over.
+  Icon: Toor7A1.png.
+
+Checked on the computer: the 49 modules compile with OLLX 13 (native OLLX.ELF), the .ll become ARM64 code with
+clang --target=aarch64-linux-musl and link with only libc left; an x86-64 build with Toor7's software GL ran
+in a stand-in for Byz7's window: the boot, the home card, the 4 screens, the steps in the cube, a fairy opened
+from FAIRIES.
+Not yet: the net on Android (Mesh8), the real phone test.
+Rollback: Pixipogo and Toor7 3 on the phone are untouched.
