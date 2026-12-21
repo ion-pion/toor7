@@ -1,0 +1,30 @@
+# The history of Toor7 in this repository
+
+Every version that was published here, with the commit that brought it. On 21 Dec 2026 the tree was tidied: the
+intermediate versions were taken out of it, but git keeps everything. To bring a folder back:
+
+```sh
+git checkout 414ca49 -- toor7-81        # any folder from the table, as it was before the tidy-up
+```
+
+| Version | Date | Commit | What it brought | In the tree now |
+|---|---|---|---|---|
+| Toor7-49 | 11 Dec 2026 | `5256856` | the first kernel with no C: assembly + Oberon only (271 KB) | `toor7-49/` |
+| Toor7-69 | 14 Dec 2026 | `5d28b4b` | the base: BusyBox shell, Linux bridge, native fairies (Romanian) | `toor7-69/` |
+| Toor7-77 | 15 Dec 2026 | `5a20151`, `81dd4c4` | the English reference edition; ILYRIUM 1 | `toor7-77/` |
+| Toor7-78 | 15 Dec 2026 | `5098129` | Wi-Fi steps 2 and 3 (WPA2 crypto, the card) | taken out |
+| Toor7-79 | 15 Dec 2026 | `88ee059` | Pixipogo in English | taken out |
+| OLLX 13 | 15 Dec 2026 | `9b4ff82`, `b52a5ea` | the compiler in English; on the phone (OLL3) | `ollx13/` |
+| Toor7-80 | 15 Dec 2026 | `d8badb7` | OLLX native, compiles itself inside Toor7 | taken out (its phone kit is in `ollx13/phone/`) |
+| Toor7-81 | 15 Dec 2026 | `18b697b` | LLX 1, our own x86-64 back end | taken out |
+| Toor7-82 | 15 Dec 2026 | `bc78506` | LLX 2 (faster), Pixipogo built inside Toor7, the Fat8 fix | taken out |
+| Toor7 A1 | 16 Dec 2026 | `d4dfafb` | Toor7 + Pixipogo hosted on Android | taken out |
+| OLLX 14 | 16 Dec 2026 | `44106e9` | Net.ListenAll and Net.Ready: one app is server and interface | `ollx14/` |
+| Toor7 F1 | 16 Dec 2026 | `b226a2c` | Toor7 + Pixipogo on Fedora, server on 7007 | taken out |
+| Toor7 A5, F2 | 16 Dec 2026 | `8d7e2db` | BRING, the origin of the torus, sound on Fedora | A5: `android-a5/`; F2 taken out |
+| Toor7-83, F3 | 21 Dec 2026 | `a8b86c9` | Gate 1b, Nora scrolls with keys, the synth fits (sound) | `toor7-83/`; F3 taken out |
+| docs | 21 Dec 2026 | `c2360d9` | ARCHITECTURE.md | `ARCHITECTURE.md` |
+| Toor7-84, F4 | 21 Dec 2026 | `414ca49` | the key queue | `toor7-84/`, `fedora-f4/` |
+
+Toor7-77 … 81 have the Fat8 bug that 82 fixed. The ready USB images and `.pxp` packages of 83 and 84 are in Releases;
+the older ones stay in their folders in git.

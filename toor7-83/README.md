@@ -11,7 +11,7 @@ Starts from Toor7-82. See [`sources/VERSIONS83.txt`](sources/VERSIONS83.txt) for
 Files:
 
 - `Toor7-83.pxp` — the stick package (Gate 1b, Limine fallback, kernels 83 / 82 / 77, Pixipogo, the tools); for Stick 8
-- `toor7-83-usb.zip` — the same as a ready 64 MB USB image (`toor7-83.img`)
+- the ready 64 MB USB image (`toor7-83-usb.zip`) is in [the release v83](https://github.com/ion-pion/toor7/releases/tag/v83)
 - `sources/` — the kernel, `gate/` (Gate 1b), `pixipogo/`, `llx/`, `native/` (OLLX), `wifi/`
 
 Back: Toor7-82 and Toor7-77 are in the boot menu.

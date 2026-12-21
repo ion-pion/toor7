@@ -1,4 +1,0 @@
-H='''OLL v7 - Oberon-07 scanner, after Wirth's ORS'''
-C={'simboluri':'symbols','valoarea ultimului numar intreg / caracter':'the value of the last integer / character','valoarea ultimului numar real, exacta':'the value of the last real number, exact','ultimul identificator':'the last identifier',
-'ultimul sir, fara 0X':'the last string, without 0X','pozitia simbolului curent':'the position of the current symbol','hexazecimal sau caracter':'hexadecimal or character','de fapt ".." : numar intreg urmat de upto':'actually "..": an integer followed by upto',
-'semnal pentru Get':'a signal for Get','numar real: cifrele se pastreaza exact, conversia o face XLR':'real number: the digits are kept exactly, XLR does the conversion','zerourile din fata nu conteaza':'the leading zeros do not count','zecimal':'decimal','rest de la "n.."':'left over from "n.."'}

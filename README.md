@@ -6,11 +6,11 @@ The name is *root* spelled backwards. It boots from a USB stick through its own 
 
 Current version: **Toor7-84** (21 Dec 2026), in [`toor7-84/`](toor7-84/).
 
-![Toor7 running its first user program (ring 3)](toor7-49-ecran.png)
+![Pixipogo on Toor7, bare metal (QEMU)](docs/pixipogo.png)
 
 ## Try it
 
-Download [`toor7-84/toor7-84-usb.zip`](toor7-84/toor7-84-usb.zip) and unzip it. You get `toor7-84.img`
+Download **`toor7-84-usb.zip`** from the [latest release](https://github.com/ion-pion/toor7/releases/latest) and unzip it. You get `toor7-84.img`
 (64 MB, FAT32, with Gate 1b, the kernel and Pixipogo).
 
 **On a real PC** (UEFI, x86-64): write the image to a USB stick with [balenaEtcher](https://etcher.balena.io),
@@ -29,7 +29,7 @@ qemu-system-x86_64 -machine q35 -m 1024 \
 Then open `http://127.0.0.1:8080/` for the 3D file space (the Cube), `/terminal` for a shell and `/update` for updates
 (the password is printed on the serial line and kept in `PIXIPOGO/PASSWORD.TXT`).
 
-From a phone: the `.pxp` file of each version is one package that the **Stick 8** app (Byz7) writes to the stick.
+From a phone: the release also has `Toor7-84.pxp`, one package that the **Stick 8** app (Byz7) writes to the stick.
 
 ## What it does
 
@@ -47,26 +47,26 @@ From a phone: the `.pxp` file of each version is one package that the **Stick 8*
 - **Hosted editions**: the same Toor7 + Pixipogo as an Android app (A1…A5) and as a Fedora app (F1…F4); every machine is
   a server (port 7007) and a client, and they visit each other's cubes
 
-## Versions in this repository
+## What is in this repository
 
 | Folder | What it is |
 |---|---|
 | [`toor7-84/`](toor7-84/) | **current**: the key queue - no key is lost when you type fast |
-| [`fedora-f4/`](fedora-f4/) | Toor7 F4 for Fedora: F3 + the key queue |
-| `toor7-83/` | Gate 1b (boots on laptops whose firmware holds the memory at 1 MB), Nora scrolls with the keys, the synth fits short screens |
-| `fedora-f3/` | Toor7 F3 for Fedora: F2 + scrolling with keys and wheel, the synth fixed (sound) |
-| `toor7-82/` | LLX 2 (faster), Pixipogo built inside Toor7, the Fat8 fix |
-| `toor7-81/`, `toor7-80/` | LLX 1 (our own back end), OLLX native inside Toor7 |
-| `toor7-79/`, `toor7-78/` | Pixipogo in English; Wi-Fi steps 2 and 3 (WPA2 crypto, the card) |
-| `toor7-77/` | **the English reference edition** |
-| `toor7-69/` | the previous base (Romanian) |
-| `ollx13/`, `ollx14/` | the Oberon-07 → LLVM IR compiler (phone, computer, Toor7) |
-| `android-a1/`, `android-a5/` | Toor7 hosted on Android (Byz7 kits) |
-| `fedora-f1/`, `fedora-f2/` | Toor7 hosted on Fedora (older; F3 replaces them) |
-| files at the top | Toor7-49, the first kernel with no C (Romanian notes: [README.ro.md](README.ro.md), [VERSIUNI.txt](VERSIUNI.txt)) |
+| [`toor7-83/`](toor7-83/) | the previous version: Gate 1b (boots on laptops whose firmware holds the memory at 1 MB), Nora scrolls with the keys, the synth fits short screens |
+| [`toor7-77/`](toor7-77/) | **the English reference edition** (with its song) |
+| [`toor7-69/`](toor7-69/) | the earlier base (Romanian) |
+| [`toor7-49/`](toor7-49/) | the first kernel with no C (Romanian) |
+| [`ollx14/`](ollx14/), [`ollx13/`](ollx13/) | the Oberon-07 → LLVM IR compiler (phone, computer, Toor7) |
+| [`android-a5/`](android-a5/) | Toor7 + Pixipogo hosted on Android (a Byz7 kit) |
+| [`fedora-f4/`](fedora-f4/) | Toor7 + Pixipogo hosted on Fedora |
+| [`docs/`](docs/) | pictures |
 
-**Note:** Toor7-77 … 81 have a file-system bug that 82 fixed (with 5 or more files open at once, a file could get a few
-wrong bytes). Use 82 or newer.
+Ready images and stick packages are in [Releases](https://github.com/ion-pion/toor7/releases).
+Every version ever published (78 … 82, A1, F1 … F3 were taken out of the tree on 21 Dec 2026) is listed in
+[HISTORY.md](HISTORY.md), with the command that brings it back from git.
+
+**Note:** Toor7-77 has a file-system bug that 82 fixed (with 5 or more files open at once, a file could get a few wrong
+bytes). Use 83 or newer for real work; 77 stays as the reference for the code.
 
 ## Building
 

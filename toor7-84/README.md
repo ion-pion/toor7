@@ -7,7 +7,7 @@ No key is lost any more when you type fast. Every fairy's input now has a ring o
 one (`Keys1.Take`). Old fairies still see the last key in slot 15.
 
 - `Toor7-84.pxp` — the stick package (Gate 1b, kernels 84 / 83 / 77, Pixipogo, the tools, `KEYTEST.ELF`); for Stick 8
-- `toor7-84-usb.zip` — the same as a ready 64 MB USB image (`toor7-84.img`)
+- the ready 64 MB USB image (`toor7-84-usb.zip`) is in [the release v84](https://github.com/ion-pion/toor7/releases/tag/v84)
 - `sources/` — as in 83, plus `keytest/` (the small fairy that prints each key it takes)
 
 Back: Toor7-83 and Toor7-77 are in the boot menu. On Fedora: [`../fedora-f4/`](../fedora-f4/).

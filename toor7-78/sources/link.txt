@@ -1,1 +1,0 @@
-Kernel1 Font1 Fat8 Files1 Memory1 Cube1 Net1 Wifi1 Dns9 Pipe1 Sched1 Elf4 Call1 Panel1 Keyboard1 Log1 Screen1 Ps2a Update1 Glue1 Sound1 Remote1

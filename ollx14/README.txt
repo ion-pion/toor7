@@ -10,4 +10,4 @@ native/   the compiler compiled by itself (OLLX.ELF, Linux x86-64, no C): built 
           the .ll of the second and third round are equal (fixpoint). NetTest.Mod: ListenAll + Ready, answered curl
           on 127.0.0.1 and on the machine's network address, while counting 24 million idle loops in 4 s.
 phone/    KitOll4.Mod + Ollx14-Byz7-1.zip: in Byz7, ruleaza /sdcard/Download/KitOll4.Mod (OLL3 on OLLX 14).
-Rollback: ollx13/ and toor7-80/KitOll3b.Mod.
+Rollback: ollx13/ (the phone kit KitOll3b.Mod is in ollx13/phone/).
