@@ -72,6 +72,7 @@ The Oberon modules are compiled with **OLLX** (Oberon-07 → LLVM IR); the kerne
 `bridge1.s`) with clang as an assembler, and everything is linked with `ld.lld` (see `toor7-83/sources/build.py`).
 Inside Toor7 itself: `OLLX.ELF` + `LLX.ELF`, no clang (see `toor7-83/sources/llx/`).
 Each version folder has a `VERSIONS…txt` that says what changed and what was tested.
+How the parts fit together (the kernel, the fairies, the contract between them, the servers): [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ---
 
