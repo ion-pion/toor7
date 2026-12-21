@@ -1,7 +1,7 @@
-# How Toor7 is built (Toor7-83)
+# How Toor7 is built (Toor7-84)
 
 One page for anyone who wants to understand, judge or extend Toor7: a person, or a model that has never seen it.
-Everything here is taken from the sources in `toor7-83/sources/`.
+Everything here is taken from the sources in `toor7-84/sources/`.
 
 ## The two worlds
 
@@ -58,10 +58,16 @@ panels.
 | Slot | Meaning |
 |---|---|
 | 0, 1, 2, 3 | button down, x, y, number of presses |
-| 15, 16 | the last key, how many keys so far (a fairy compares 16 with what it saw) |
+| 15, 16 | the last key, how many keys so far (n) |
+| 31 | `KEYQ` (1364804939) when the key queue is there |
+| 32–63 | the key queue: the n-th key is at 32 + n MOD 32 (the last 32 keys) |
 | 17 | 1 = the fairy is in the background |
 | 7, 8, 9 | gravity x, y, z (phone only) |
 | 20–23 | sound ring (hosted editions): sign `SUN2`, taken, played, sample rate |
+
+A fairy reads every key from the one it saw last up to slot 16 (`Keys1.Take(seen)` in Pixipogo); where there is no
+queue (the phone), it falls back to slot 15. The kernel passes on every key to the fairy under the pointer
+(`Keyboard1.Forward`).
 
 Key codes are "1000 + the Android code": Enter 1066, Backspace 1067, Esc 1111, Up 1019, Down 1020, Left 1021,
 Right 1022, Home 1122, End 1123, Page Up 1092, Page Down 1093; letters as ASCII; Ctrl+letter = 1…26.
@@ -84,7 +90,7 @@ fairies ask it with short text messages (`Cube1.Mod`).
 
 ## The hosted editions
 
-The same Pixipogo modules run on Android (A1…A5, inside Byz7's Java window) and on Fedora (F1…F3, a Python/tkinter
+The same Pixipogo modules run on Android (A1…A5, inside Byz7's Java window) and on Fedora (F1…F4, a Python/tkinter
 window). Only one module changes: **`Plat7`**, the platform. The window plays the kernel's part through the same screen
 and input arrays (mapped files) and small text files (`tcp.txt` for the network, `aud.txt` for the player,
 `clock.txt`, `stare.txt`). There the server is inside the app, on port **7007**, with the same `/api/cub`; machines
@@ -99,8 +105,8 @@ list each other in `corners.txt` (`k NAME HOST:PORT`) and visit each other's cub
 
 ## Known weak points (honest)
 
-- The contract above grew from habits: one "last key" slot loses keys typed faster than a frame; the hosted sound
-  travels in hidden screen rows; the hosted network goes through text files.
+- The contract above grew from habits: the hosted sound travels in hidden screen rows, the hosted network goes through
+  text files (the key queue of Toor7-84 replaced the old "last key only"; the phone still has only that).
 - Inside the kernel, Oberon's safety is often bypassed (`SYSTEM.GET/PUT`, buffers at hand-placed addresses); all drivers
   run in ring 0; one CPU core; FAT32 has no journal.
 - `/terminal` and `/update` use plain HTTP and a 6-digit password; 9P has no authentication. Fine at home, not on the

@@ -1,0 +1,23 @@
+TOOR7-84 - the key queue (21.12.2026). Starts from Toor7-83.
+
+The problem: a fairy saw only "the last key" (input slot 15) and "how many keys so far" (slot 16). Keys typed faster
+than the fairy's frames were lost; on its own panel the kernel even passed on only the last key of a burst.
+In a quick test on Fedora, 36 characters typed fast into Nora's address bar arrived as 6 ("cmpt09").
+
+The fix, a ring of keys in the input of every fairy:
+  slot 31 = "KEYQ" (the ring is there), slots 32..63 = the last 32 keys: the n-th key is at 32 + n MOD 32, n = slot 16.
+  Slot 15 still gets the last key, so the old fairies work as before; a fairy that knows the ring reads every key from
+  the one it saw last up to slot 16.
+  - kernel, Keyboard1: Key puts every key into the ring; Forward (new) passes the new keys, all of them, to the fairy
+    under the pointer (kernel.S "input" calls it in place of copying only the last key)
+  - Pixipogo, Keys1.Take(seen): the next key, one by one, from the ring (or, where there is no ring - the phone -
+    the last key, as before). The on-screen keyboard (shell, editor, notes, Nora's address bar) takes one per frame and
+    the rest wait; Nora's page keys and COBWEB's search take them all at once.
+  - COBWEB (Files14): the search also ends with Toor7's Enter (1066), not only 10.
+Checked:
+  - Toor7-84 in QEMU, the boot entry "key test" (KEYTEST.ELF, a small fairy that prints each key it takes, reading only
+    every 300 ms): 20 keys sent 30 ms apart arrived all 20, in order.
+  - Toor7 F4 on Fedora (virtual screen): the same 36 characters arrive all 36.
+  - Toor7-84 boots with Gate 1b; Pixipogo (clang) and Pixipogo (LLX) start.
+Not changed: the phone (A5) - its Java window has no ring, so Keys1 falls back to the last key there.
+Rollback: Toor7-83 (in the boot menu), and Toor7-77, the reference.
