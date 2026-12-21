@@ -5,10 +5,16 @@ MODULE Keyboard1;  (* KEYBOARD 1 (15 dec 2026): English edition of Tastatura3 - 
      Keys: ASCII (with Shift), Enter 1066, Backspace 1067, Delete 1112, Esc 1111, arrows 1019 up, 1020 down,
      1021 left, 1022 right, Home 1122, End 1123, Page Up 1092, Page Down 1093, Tab 9 (as on Android: 1000 + the code); Ctrl+letter = 1 .. 26
      (Ctrl+C 3, Ctrl+D 4, Ctrl+L 12). Ctrl+Alt+Del: writes the files to the stick and reboots.
+     Toor7-84, the key queue: every key also goes into a ring of 32 slots, [32 + n MOD 32] = the n-th key ([16] = n),
+     and [31] = "KEYQ" says the ring is there. A fairy reads every key from the one it saw last up to [16], so keys
+     typed faster than its frames are no longer lost ([15], the last key, stays for the old fairies).
+     Forward passes the new keys to the fairy under the pointer, the whole queue, not only the last one.
      The mouse: 3-byte packets; a packet left unfinished for 30 ms is thrown away (resync); big moves are doubled
      (simple acceleration). Pion & Claude, 10.12.2026 / 15.12.2026 *)
 
   IMPORT SYSTEM, KPixels, KRuntime;
+
+  CONST QBASE = 32; QLEN = 32; QSIGN = 1364804939;   (* the key queue: slots 32..63; "KEYQ" in slot 31 *)
 
   VAR
     low, up: ARRAY 58 OF INTEGER;     (* scan code (set 1) -> ASCII, without and with Shift *)
@@ -23,7 +29,8 @@ MODULE Keyboard1;  (* KEYBOARD 1 (15 dec 2026): English edition of Tastatura3 - 
   PROCEDURE Put(k, v: INTEGER); BEGIN SYSTEM.PUT32(inb + 4 * k, v) END Put;
 
   PROCEDURE Key(code: INTEGER);
-  BEGIN Put(15, code); Put(16, In(16) + 1);
+    VAR n: INTEGER;
+  BEGIN n := In(16) + 1; Put(15, code); Put(QBASE + n MOD QLEN, code); Put(31, QSIGN); Put(16, n);
     IF (cs + 1) MOD 64 # cc THEN queue[cs] := code; cs := (cs + 1) MOD 64 END
   END Key;
 
@@ -123,6 +130,20 @@ MODULE Keyboard1;  (* KEYBOARD 1 (15 dec 2026): English edition of Tastatura3 - 
     END
   END Mouse;
 
+  (* the keys after number "from" go into the input of a fairy (dst = the address of its .in): its own count goes on,
+     every key lands in its ring, and [15] gets the last one, for the fairies that read only that *)
+  PROCEDURE Forward*(dst, from: INTEGER);
+    VAR n, c, code: INTEGER;
+  BEGIN n := In(16);
+    IF n - from > QLEN THEN from := n - QLEN END;
+    WHILE from < n DO
+      INC(from); code := In(QBASE + from MOD QLEN);
+      c := SYSTEM.GET32(dst + 64) + 1;
+      SYSTEM.PUT32(dst + 4 * (QBASE + c MOD QLEN), code); SYSTEM.PUT32(dst + 60, code); SYSTEM.PUT32(dst + 124, QSIGN);
+      SYSTEM.PUT32(dst + 64, c)
+    END
+  END Forward;
+
   (* called often (by the "panels" task): what came from keyboard and mouse goes into the input *)
   PROCEDURE Read*;
   BEGIN
@@ -135,7 +156,7 @@ MODULE Keyboard1;  (* KEYBOARD 1 (15 dec 2026): English edition of Tastatura3 - 
   PROCEDURE Start*;   (* start where the runtime left off *)
   BEGIN
     inb := KRuntime.AdrInbuf(); kr := KRuntime.Rkr(); mr := KRuntime.Rmr();
-    mx := In(1); my := In(2); mdown := In(0)
+    mx := In(1); my := In(2); mdown := In(0); Put(31, QSIGN)
   END Start;
 
 BEGIN

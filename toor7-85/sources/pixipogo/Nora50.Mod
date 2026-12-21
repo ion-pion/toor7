@@ -3420,21 +3420,23 @@ MODULE Nora50;  (* NORA 50 (21 Dec 2026, Toor7-83): the keyboard and the mouse w
   END WebFrame;
 
   PROCEDURE PageKeys;   (* Nora 50: the keyboard (and the wheel, which comes as Up / Down) on the page *)
-    VAR k, n, c, vh: INTEGER;
+    VAR n, c, vh: INTEGER;
   BEGIN
-    k := Screen.Read(16);
-    IF kSeen < 0 THEN kSeen := k
-    ELSIF k # kSeen THEN
-      n := k - kSeen; IF (n < 1) OR (n > 12) THEN n := 1 END; kSeen := k;
-      c := Screen.Read(15); vh := H - 84 - TOP;
-      IF c = 1019 THEN scroll := scroll + 60 * n
-      ELSIF c = 1020 THEN scroll := scroll - 60 * n
-      ELSIF c = 1092 THEN scroll := scroll + vh * 9 DIV 10 * n
-      ELSIF (c = 1093) OR (c = 32) THEN scroll := scroll - vh * 9 DIV 10 * n
-      ELSIF c = 1122 THEN scroll := 0
-      ELSIF c = 1123 THEN scroll := -totalH
-      ELSIF (c = 1111) OR (c = 1067) OR (c = 8) THEN Back
-      END
+    IF kSeen < 0 THEN kSeen := Screen.Read(16)
+    ELSE
+      vh := H - 84 - TOP; n := 0; c := Keys1.Take(kSeen);   (* Toor7-84: every key from the queue, none lost *)
+      WHILE c >= 0 DO
+        IF c = 1019 THEN scroll := scroll + 60
+        ELSIF c = 1020 THEN scroll := scroll - 60
+        ELSIF c = 1092 THEN scroll := scroll + vh * 9 DIV 10
+        ELSIF (c = 1093) OR (c = 32) THEN scroll := scroll - vh * 9 DIV 10
+        ELSIF c = 1122 THEN scroll := 0
+        ELSIF c = 1123 THEN scroll := -totalH
+        ELSIF (c = 1111) OR (c = 1067) OR (c = 8) THEN INC(n)
+        END;
+        c := Keys1.Take(kSeen)
+      END;
+      IF n > 0 THEN Back END   (* BACK once a frame: the page before must come first *)
     END
   END PageKeys;
 

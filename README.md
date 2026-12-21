@@ -4,13 +4,13 @@
 The name is *root* spelled backwards. It boots from a USB stick through its own UEFI loader, **Toor7 Gate**
 (Oberon + assembly), and it carries **Pixipogo**, a phone-style desktop of "fairies" (programs) written in Oberon.
 
-Current version: **Toor7-84** (21 Dec 2026), in [`toor7-84/`](toor7-84/).
+Current version: **Toor7-85** (21 Dec 2026), in [`toor7-85/`](toor7-85/).
 
 ![Pixipogo on Toor7, bare metal (QEMU)](docs/pixipogo.png)
 
 ## Try it
 
-Download **`toor7-84-usb.zip`** from the [latest release](https://github.com/ion-pion/toor7/releases/latest) and unzip it. You get `toor7-84.img`
+Download **`toor7-85-usb.zip`** from the [latest release](https://github.com/ion-pion/toor7/releases/latest) and unzip it. You get `toor7-85.img`
 (64 MB, FAT32, with Gate 1b, the kernel and Pixipogo).
 
 **On a real PC** (UEFI, x86-64): write the image to a USB stick with [balenaEtcher](https://etcher.balena.io),
@@ -22,14 +22,14 @@ The Gate shows a menu (Up/Down and Enter, or a digit). Ctrl+Alt+Del reboots.
 ```sh
 qemu-system-x86_64 -machine q35 -m 1024 \
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
-  -device qemu-xhci -drive if=none,id=st,format=raw,file=toor7-84.img -device usb-storage,drive=st \
+  -device qemu-xhci -drive if=none,id=st,format=raw,file=toor7-85.img -device usb-storage,drive=st \
   -netdev user,id=n0,hostfwd=tcp:127.0.0.1:8080-:80 -device e1000,netdev=n0 -serial stdio
 ```
 
 Then open `http://127.0.0.1:8080/` for the 3D file space (the Cube), `/terminal` for a shell and `/update` for updates
 (the password is printed on the serial line and kept in `PIXIPOGO/PASSWORD.TXT`).
 
-From a phone: the release also has `Toor7-84.pxp`, one package that the **Stick 8** app (Byz7) writes to the stick.
+From a phone: the release also has `Toor7-85.pxp`, one package that the **Stick 8** app (Byz7) writes to the stick.
 
 ## What it does
 
@@ -37,7 +37,7 @@ From a phone: the release also has `Toor7-84.pxp`, one package that the **Stick 
   loaded from ELF64 files), system calls through `syscall`/`sysret`; a crashing program is stopped, the rest goes on
 - **USB stick** (xHCI + mass storage) and **FAT32** with long names, read and write
 - **Network**: Intel e1000 and Realtek cards, DHCP, DNS, TCP, a web server, a 9P (Styx) server; HTTPS in Pixipogo
-- **Graphics**: framebuffer, panels, PS/2 keyboard, mouse and touchpad; HD Audio sound
+- **Graphics and sound**: framebuffer, panels, PS/2 keyboard, mouse and touchpad; HD Audio, with the fairies' notes and sample streams mixed
 - **Runs Linux programs** (static x86-64, e.g. BusyBox) next to its own fairies
 - **Builds itself**: the Oberon compiler **OLLX** and the back end **LLX** (`.ll` → x86-64 machine code → ELF, no clang,
   no assembler, no linker) run inside Toor7; Pixipogo can be rebuilt from its sources on Toor7 (`sh PIXI.SH`)
@@ -51,8 +51,8 @@ From a phone: the release also has `Toor7-84.pxp`, one package that the **Stick 
 
 | Folder | What it is |
 |---|---|
-| [`toor7-84/`](toor7-84/) | **current**: the key queue - no key is lost when you type fast |
-| [`toor7-83/`](toor7-83/) | the previous version: Gate 1b (boots on laptops whose firmware holds the memory at 1 MB), Nora scrolls with the keys, the synth fits short screens |
+| [`toor7-85/`](toor7-85/) | **current**: sound on bare metal - the synth plays through the kernel's HD Audio driver |
+| [`toor7-84/`](toor7-84/) | the previous version: the key queue - no key is lost when you type fast |
 | [`toor7-77/`](toor7-77/) | **the English reference edition** (with its song) |
 | [`toor7-69/`](toor7-69/) | the earlier base (Romanian) |
 | [`toor7-49/`](toor7-49/) | the first kernel with no C (Romanian) |
@@ -62,7 +62,7 @@ From a phone: the release also has `Toor7-84.pxp`, one package that the **Stick 
 | [`docs/`](docs/) | pictures |
 
 Ready images and stick packages are in [Releases](https://github.com/ion-pion/toor7/releases).
-Every version ever published (78 … 82, A1, F1 … F3 were taken out of the tree on 21 Dec 2026) is listed in
+Every version ever published (78 … 83, A1, F1 … F3 are out of the tree) is listed in
 [HISTORY.md](HISTORY.md), with the command that brings it back from git.
 
 **Note:** Toor7-77 has a file-system bug that 82 fixed (with 5 or more files open at once, a file could get a few wrong
@@ -71,8 +71,8 @@ bytes). Use 83 or newer for real work; 77 stays as the reference for the code.
 ## Building
 
 The Oberon modules are compiled with **OLLX** (Oberon-07 → LLVM IR); the kernel's assembly part (`kernel.S`,
-`bridge1.s`) with clang as an assembler, and everything is linked with `ld.lld` (see `toor7-84/sources/build.py`).
-Inside Toor7 itself: `OLLX.ELF` + `LLX.ELF`, no clang (see `toor7-84/sources/llx/`).
+`bridge1.s`) with clang as an assembler, and everything is linked with `ld.lld` (see `toor7-85/sources/build.py`).
+Inside Toor7 itself: `OLLX.ELF` + `LLX.ELF`, no clang (see `toor7-85/sources/llx/`).
 Each version folder has a `VERSIONS…txt` that says what changed and what was tested.
 How the parts fit together (the kernel, the fairies, the contract between them, the servers): [ARCHITECTURE.md](ARCHITECTURE.md).
 

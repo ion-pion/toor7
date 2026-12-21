@@ -1,6 +1,9 @@
 MODULE Keys1;  (* KEYS 1 (11 Nov 2026): the on-screen keyboard of Cubicum N, shared by the shell and the editor.
      Small and capital letters (SHIFT once = one capital, SHIFT twice = CAPS), SYM = the signs Oberon needs,
      << and >> move the cursor. The dot is next to SPACE. A hardware keyboard works too.
+     Keys1 (Toor7-84 edition): the key queue. Take(seen) gives the keys one by one, from the one a program saw last:
+     where the system keeps a ring of keys (Toor7, Toor7 F3: slot 31 = "KEYQ", slots 32..63) none is lost; elsewhere
+     (the phone) it falls back to the last key, as before.
        Keys1.Draw(top, down, hit, x, y)   draws the keyboard at top and returns what was pressed:
          0 nothing, 8 delete, 13 enter, LEFT, RIGHT, or the character code
      Pion & Claude, 11.11.2026 *)
@@ -8,6 +11,7 @@ MODULE Keys1;  (* KEYS 1 (11 Nov 2026): the on-screen keyboard of Cubicum N, sha
   IMPORT Screen, Graphics1, Text1;
 
   CONST KH* = 62; Height* = 5 * KH + 6; LEFT* = 1; RIGHT* = 2;
+    QBASE = 32; QLEN = 32; QSIGN = 1364804939;   (* the key queue: slots 32..63, "KEYQ" in slot 31 *)
     SHIFTK = 3; SYMK = 4;
 
   VAR shift, caps, sym: BOOLEAN; hw, got: INTEGER; down, hitNow: BOOLEAN; mx, my: INTEGER;
@@ -39,6 +43,20 @@ MODULE Keys1;  (* KEYS 1 (11 Nov 2026): the on-screen keyboard of Cubicum N, sha
       l[0] := CHR(k); Key(k, x + i * 54, y, 54, l, FALSE); INC(i)
     END
   END Row;
+
+  PROCEDURE Take*(VAR seen: INTEGER): INTEGER;   (* the next key after the one counted in seen; -1 = none *)
+    VAR n, r: INTEGER;
+  BEGIN r := -1; n := Screen.Read(16);
+    IF n - seen < 0 THEN seen := n   (* the count started again *)
+    ELSIF n # seen THEN
+      IF Screen.Read(31) = QSIGN THEN
+        IF n - seen > QLEN THEN seen := n - QLEN END;
+        INC(seen); r := Screen.Read(QBASE + seen MOD QLEN)
+      ELSE seen := n; r := Screen.Read(15)
+      END
+    END
+    RETURN r
+  END Take;
 
   PROCEDURE Reset*;   (* when a program gets the screen: forget keys pressed before *)
   BEGIN hw := Screen.Read(16); shift := FALSE
@@ -78,9 +96,8 @@ MODULE Keys1;  (* KEYS 1 (11 Nov 2026): the on-screen keyboard of Cubicum N, sha
     ELSIF (got >= ORD("A")) & (got <= ORD("Z")) THEN shift := FALSE
     END;
     (* a real keyboard *)
-    k := Screen.Read(16);
-    IF (k # hw) & (got = 0) THEN
-      hw := k; u := Screen.Read(15);
+    IF got = 0 THEN u := Take(hw) ELSE u := -1 END;   (* one key per frame; the others wait in the queue *)
+    IF u >= 0 THEN
       IF (u = 10) OR (u = 13) OR (u = 1066) THEN got := 13
       ELSIF (u = 8) OR (u = 127) OR (u = 1067) THEN got := 8
       ELSIF u = 1021 THEN got := LEFT

@@ -485,7 +485,7 @@ MODULE Kernel1;  (* KERNEL 1 (15 dec 2026): English edition of Toor7m - the kern
 
 BEGIN
   nj := 0; id := -1; terminal := FALSE; ni := 0; ip := 0; cp := 0; prevTab := FALSE; tDraw := -100000; nc := 0; cmd[0] := 0X; tKey := -100000; dirty := TRUE; starts := 0; givenUp := FALSE; tDead := -100000;
-  R0; RS("Toor7-83 kernel - assembly + Oberon"); Note;
+  R0; RS("Toor7-85 kernel - assembly + Oberon"); Note;
   scr := Screen.Open();
   IF scr THEN W := Screen.Width(); H := Screen.Height(); k0 := Screen.Read(16) END;
   ReadCmdLine;

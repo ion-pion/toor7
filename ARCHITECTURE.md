@@ -1,7 +1,7 @@
-# How Toor7 is built (Toor7-84)
+# How Toor7 is built (Toor7-85)
 
 One page for anyone who wants to understand, judge or extend Toor7: a person, or a model that has never seen it.
-Everything here is taken from the sources in `toor7-84/sources/`.
+Everything here is taken from the sources in `toor7-85/sources/`.
 
 ## The two worlds
 
@@ -63,7 +63,7 @@ panels.
 | 32–63 | the key queue: the n-th key is at 32 + n MOD 32 (the last 32 keys) |
 | 17 | 1 = the fairy is in the background |
 | 7, 8, 9 | gravity x, y, z (phone only) |
-| 20–23 | sound ring (hosted editions): sign `SUN2`, taken, played, sample rate |
+| 20–24 | sound stream: `SUN2` (this screen has sound), taken, played, sample rate, underruns |
 
 A fairy reads every key from the one it saw last up to slot 16 (`Keys1.Take(seen)` in Pixipogo); where there is no
 queue (the phone), it falls back to slot 15. The kernel passes on every key to the fairy under the pointer
@@ -71,6 +71,11 @@ queue (the phone), it falls back to slot 15. The kernel passes on every key to t
 
 Key codes are "1000 + the Android code": Enter 1066, Backspace 1067, Esc 1111, Up 1019, Down 1020, Left 1021,
 Right 1022, Home 1122, End 1123, Page Up 1092, Page Down 1093; letters as ASCII; Ctrl+letter = 1…26.
+
+**Sound.** Two ways, both mixed by the kernel (`Sound1`, HD Audio, 48 kHz): notes (`Screen.Note(hz, ms, volume)`, a queue
+of 32 notes from slot 64 of the input) and a **stream of samples**: the fairy writes 16-bit samples into the 20 rows under
+its picture, a ring that ends with `SUN2` and the count written; the kernel takes them as the card plays and puts back
+taken (21) and played (22). Those 20 rows are not shown on the screen. The phone and Fedora windows play the same ring.
 
 **The network for fairies** (call 13, `mesh8.s`): connections are **cells of the cube** (layer z = 5, cell = y·7 + x).
 kind 0 open("name:port") → cell, 1 state, 2 send, 3 receive, 4 close, 5 reason, 6 ip, 7 bytes waiting.
@@ -105,8 +110,9 @@ list each other in `corners.txt` (`k NAME HOST:PORT`) and visit each other's cub
 
 ## Known weak points (honest)
 
-- The contract above grew from habits: the hosted sound travels in hidden screen rows, the hosted network goes through
-  text files (the key queue of Toor7-84 replaced the old "last key only"; the phone still has only that).
+- The contract above grew from habits: the hosted network goes through text files (the key queue of Toor7-84 replaced
+  the old "last key only"; the phone still has only that).
+- The sound stream travels in hidden screen rows (on every platform the same, but it is a trick, not an interface).
 - Inside the kernel, Oberon's safety is often bypassed (`SYSTEM.GET/PUT`, buffers at hand-placed addresses); all drivers
   run in ring 0; one CPU core; FAT32 has no journal.
 - `/terminal` and `/update` use plain HTTP and a 6-digit password; 9P has no authentication. Fine at home, not on the

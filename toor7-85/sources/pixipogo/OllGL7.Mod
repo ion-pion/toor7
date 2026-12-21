@@ -388,7 +388,7 @@ MODULE OllGL7;  (* OllGL7T (14 dec 2026): OllGL7 for Toor7, the same name and th
     Put(12, Milli(cfrom)); Put(13, Milli(ctill)); Put(14, Milli(amb)); Put(15, 0);
     Put(16, Milli(lx)); Put(17, Milli(ly)); Put(18, Milli(lz)); Put(19, Milli(lradius)); Put(20, Milli(lpower)); Put(21, lcolour);
     IF b + NT <= cap THEN Put(22, m); Put(23, NT) ELSE Put(22, 0); Put(23, 0) END;
-    Gl1.Draw(frame, w, h);
+    Gl1.Draw(frame, w, h - reserved);   (* F2: the reserved rows (the synth's ring) stay untouched *)
     Screen.Show
   END Show;
 

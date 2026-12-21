@@ -340,7 +340,7 @@ MODULE CubN58;  (* CUBICUM N 58 (21 Dec 2026, Toor7-83): Nora 50 - the keyboard 
     HOME = 0; SYNTH = 1; PLAYER = 2; SHELL = 3; CANVAS = 4; APPS = 5; FILES = 6; SETTINGS = 7; BOOT = 8;
     TASKS = 9; CALC = 10; CLOCK = 11; IMAGES = 12; HELP = 13; MUSIC = 14; BOOKS = 15; VIDEO = 16; NOTES = 17; RECORDER = 18; BROWSER = 19; HUNT = 20;   (* scenes = programs *)
     OPEN = 8;                                     (* event of the home buttons: val = the program's scene *)
-    RANDURI = 20;                                 (* the bottom rows of the screen carry the sound *)
+    SOUNDROWS = 20;                                 (* the bottom rows of the screen carry the sound *)
 
   VAR hold, bootFirst, nDown, nMoved: BOOLEAN; nx0, ny0: INTEGER; lZane2, now, lTasks, lCalc, lClock, lImages, lHelp, lFiles, lSet, lBoot, lApps, lCanvas, lTor, lP1, lCore, lSynth, lPlayer, lShell, lP2, W, H, bw: INTEGER; started: BOOLEAN; angle, tilt: REAL;
     bg, gold, white, grey, green, panel: INTEGER;
@@ -436,8 +436,8 @@ MODULE CubN58;  (* CUBICUM N 58 (21 Dec 2026, Toor7-83): Nora 50 - the keyboard 
     IF ev = Motor2.Scene THEN
       IF started THEN Fs2.Sync; Desk6.Enter END;   (* back home: the synth may have saved a song *)
       IF ~started THEN   (* first frame: now the window exists *)
-        started := TRUE; W := Motor2.Width(); H := Motor2.Height() - RANDURI;
-        OllGL6.Reserve(RANDURI); Synth9.Start; Shell13.Start; Scr2.Size(W, H); bw := (W - 60) DIV 3;
+        started := TRUE; W := Motor2.Width(); H := Motor2.Height() - SOUNDROWS;
+        OllGL6.Reserve(SOUNDROWS); Synth9.Start; Shell13.Start; Scr2.Size(W, H); bw := (W - 60) DIV 3;
         Desk6.Start(W, H); Files14.Start(W, H); bootFirst := TRUE;
         Fairies5.PkStart(W, H); Fairies5.MsStart(W, H); Fairies5.MoStart(W, H); Fairies5.IrStart(W, H); Fairies5.RbStart(W, H); Fairies5.ZnStart(W, H); Juno1.Start(W, H); Quince1.Start(W, H); Ceres1.Start(W, H); Nora50.Start(W, H); Herne1.Start(W, H)
       END

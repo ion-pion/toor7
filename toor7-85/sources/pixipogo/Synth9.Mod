@@ -1,4 +1,7 @@
-MODULE Synth9;  (* SYNTH Z7 9c (21 Dec 2026, Toor7-83): fits short screens (a laptop, a window on Fedora).
+MODULE Synth9;  (* SYNTH Z7 9d (21 Dec 2026, Toor7-85): on Toor7 the kernel plays the ring (bare metal), and when a
+     frame comes late (a slow laptop: a few frames a second) the card would run dry; so when the underruns (in[24]) grow,
+     the synth writes further ahead (50 ms up to 450 ms), and it may fill the whole ring in one frame.
+   SYNTH Z7 9c (21 Dec 2026, Toor7-83): fits short screens (a laptop, a window on Fedora).
      Pion: "sintu nu e pozitionat corect si lipseste sunetul". The piano went down to y = 796, past H: on a 1280 x 720
      window it was cut and it drew over the rows under H, which carry the sound - so the sound became a buzz. Now the
      grid and the piano shrink to fit H, VOLUME and SILENCE go up beside the note, the SEQ steps shrink too, and
@@ -65,6 +68,7 @@ MODULE Synth9;  (* SYNTH Z7 9c (21 Dec 2026, Toor7-83): fits short screens (a la
   VAR
     W, H, fw, y0, ring, written: INTEGER; withSound: BOOLEAN;
     rowH, pianoH, blackH: INTEGER;                   (* 9c: the grid row and the piano, fitted to H *)
+    seenUnder: INTEGER;                              (* 9d: the underruns already seen *)
     SR, aheadMs: INTEGER; srR: REAL;                 (* the rate of the sound card; how many ms I run ahead of it *)
     (* the kind of sound *)
     oOn: ARRAY NO OF BOOLEAN; oWave, oDetune, oVol: ARRAY NO OF INTEGER;
@@ -370,9 +374,10 @@ MODULE Synth9;  (* SYNTH Z7 9c (21 Dec 2026, Toor7-83): fits short screens (a la
     IF started & ~withSound THEN withSound := Screen.Read(20) = SIGN END;
     IF started & withSound THEN
       played := Screen.Read(22); taken := Screen.Read(21);
+      k := Screen.Read(24);   (* 9d: the card ran dry: write further ahead *)
+      IF k - seenUnder > 0 THEN seenUnder := k; IF aheadMs < 450 THEN aheadMs := aheadMs + 50 END END;
       n := played + aheadMs * SR DIV 1000 - written;
       IF n > ring - (written - taken) - 8 THEN n := ring - (written - taken) - 8 END;
-      IF n > 8192 THEN n := 8192 END;
       FOR k := 1 TO n DO
         p := written MOD ring;
         Screen.Put(p MOD fw, y0 + p DIV fw, Sample());
@@ -928,7 +933,7 @@ MODULE Synth9;  (* SYNTH Z7 9c (21 Dec 2026, Toor7-83): fits short screens (a la
     grey := Graphics1.RGB(140, 130, 160); violet := Graphics1.RGB(191, 128, 255); cyan := Graphics1.RGB(125, 211, 252); red := Graphics1.RGB(239, 68, 68);
     green := Graphics1.RGB(74, 222, 128); black := Graphics1.RGB(10, 4, 20);
     SR := Screen.Read(23); IF (SR < 8000) OR (SR > 96000) THEN SR := 44100 END;
-    srR := FLT(SR); aheadMs := 50;
+    srR := FLT(SR); aheadMs := 50; seenUnder := Screen.Read(24);
     Starting;
     seed := Clock.Ms() MOD 65536 + 1;
     withSound := Screen.Read(20) = SIGN; leave := FALSE; started := TRUE

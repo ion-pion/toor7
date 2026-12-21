@@ -31,7 +31,7 @@ MODULE Files14;  (* COBWEB 14 (21 Nov 2026, Pixipogo 30): FIND. A few letters (t
      The work is done by the shell (Shell11.Do), so the shell shows what happened.
    Pion & Claude, 19.11.2026 *)
 
-  IMPORT Math, Screen, File, Clock, OllGL6, Fs2, Desk6, Shell13, Host5, Fairies5, Juno1, Quince1;
+  IMPORT Math, Screen, File, Clock, OllGL6, Fs2, Desk6, Shell13, Host5, Fairies5, Juno1, Quince1, Keys1;
 
   CONST BAR = 40; RH = 66; NB = 6; NF = 600; KR = 52;   (* list rows; buttons; the files found; a row of keys *)
 
@@ -313,7 +313,11 @@ MODULE Files14;  (* COBWEB 14 (21 Nov 2026, Pixipogo 30): FIND. A few letters (t
   BEGIN
     r := 0; n := Fs2.Count(); IF sel >= n THEN sel := -1 END;
     IF finding THEN   (* a real keyboard types too *)
-      k := Screen.Read(16); IF k # hw THEN hw := k; k := Screen.Read(15); IF k = 1067 THEN Type(8) ELSIF k = 10 THEN finding := FALSE ELSE Type(k) END END
+      k := Keys1.Take(hw);   (* Toor7-84: every key, from the queue; Enter is 10 here and 1066 on Toor7 *)
+      WHILE k >= 0 DO
+        IF (k = 1067) OR (k = 8) THEN Type(8) ELSIF (k = 10) OR (k = 13) OR (k = 1066) THEN finding := FALSE ELSIF (k >= 32) & (k < 127) THEN Type(k) END;
+        IF finding THEN k := Keys1.Take(hw) ELSE k := -1 END
+      END
     END;
     Filter; n := nf; IF finding THEN lBot := kTop - 10 ELSE lBot := aY - 12 END;
     IF sure > 0 THEN DEC(sure) END;

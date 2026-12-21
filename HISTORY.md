@@ -4,7 +4,8 @@ Every version that was published here, with the commit that brought it. On 21 De
 intermediate versions were taken out of it, but git keeps everything. To bring a folder back:
 
 ```sh
-git checkout 414ca49 -- toor7-81        # any folder from the table, as it was before the tidy-up
+git checkout 414ca49 -- toor7-81        # a folder taken out at the tidy-up
+git checkout 3a51e0c -- toor7-83        # Toor7-83, taken out with 85
 ```
 
 | Version | Date | Commit | What it brought | In the tree now |
@@ -22,9 +23,11 @@ git checkout 414ca49 -- toor7-81        # any folder from the table, as it was b
 | OLLX 14 | 16 Dec 2026 | `44106e9` | Net.ListenAll and Net.Ready: one app is server and interface | `ollx14/` |
 | Toor7 F1 | 16 Dec 2026 | `b226a2c` | Toor7 + Pixipogo on Fedora, server on 7007 | taken out |
 | Toor7 A5, F2 | 16 Dec 2026 | `8d7e2db` | BRING, the origin of the torus, sound on Fedora | A5: `android-a5/`; F2 taken out |
-| Toor7-83, F3 | 21 Dec 2026 | `a8b86c9` | Gate 1b, Nora scrolls with keys, the synth fits (sound) | `toor7-83/`; F3 taken out |
+| Toor7-83, F3 | 21 Dec 2026 | `a8b86c9` | Gate 1b, Nora scrolls with keys, the synth fits (sound) | taken out (its image: release v83); F3 taken out |
 | docs | 21 Dec 2026 | `c2360d9` | ARCHITECTURE.md | `ARCHITECTURE.md` |
 | Toor7-84, F4 | 21 Dec 2026 | `414ca49` | the key queue | `toor7-84/`, `fedora-f4/` |
+| tidy-up | 21 Dec 2026 | `3a51e0c` | 49 into its folder, versions out of the tree, Releases | |
+| Toor7-85 | 21 Dec 2026 | (this commit) | sound on bare metal: the kernel plays the synth's ring | `toor7-85/` |
 
-Toor7-77 … 81 have the Fat8 bug that 82 fixed. The ready USB images and `.pxp` packages of 83 and 84 are in Releases;
+Toor7-77 … 81 have the Fat8 bug that 82 fixed. The ready USB images and `.pxp` packages of 83, 84 and 85 are in Releases;
 the older ones stay in their folders in git.

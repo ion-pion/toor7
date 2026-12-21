@@ -4,11 +4,19 @@ MODULE Sound1;  (* SOUND 1 (15 dec 2026): English edition of Sunet1 - the sound 
      in[65] read, 32 notes [hz, ms, vol] from in[66]); the kernel's "sound" task takes them from every living fairy.
      The kernel plays too: Sound1.Note(hz, ms, vol) (e.g. at boot).
      Output: 48 kHz, 16 bits, stereo; the buffer is a ring of 8 pieces of 768 frames (16 ms each).
+     Toor7-85, streams: a fairy can also play samples, as in the windows of the phone and of Fedora ("SUN2"): the kernel
+     puts in[20] = SUN2 (this screen has sound) and in[23] = 48000 in every fairy; the fairy writes 16-bit samples into
+     the 20 rows under its picture, a ring that ends with SUN2 and how many it has written; the kernel takes them as the
+     card plays (in[21] taken, in[22] played) and mixes them with the notes. ARIEL, the synth of Pixipogo, plays so.
+     Hidden(id) tells the panels how many rows of a fairy not to show (the ring is not a picture).
      Pion & Claude, 14.12.2026 / 15.12.2026 *)
 
   IMPORT SYSTEM, Out, Sched1, KCube, KNet, KSound;
 
   CONST
+    SUN2 = 1398099506;     (* "SUN2": a screen with sound / the end of a ring of samples *)
+    ROWS = 20;             (* the rows under the picture that carry the samples *)
+    NSTR = 4;              (* streams mixed at once *)
     NV = 16;               (* voices *)
     PIECE = 768;             (* frames in one piece *)
     NS = 8;                (* pieces in the ring: 8 x 16 ms = 128 ms *)
@@ -24,6 +32,8 @@ MODULE Sound1;  (* SOUND 1 (15 dec 2026): English edition of Sunet1 - the sound 
     filledPiece: INTEGER;                    (* the last half written *)
     visited: ARRAY 256 OF BOOLEAN;
     notes: INTEGER;                          (* how many notes have been played *)
+    sBase, sLen, sTaken, sWritten, sIn: ARRAY 4 OF INTEGER;   (* the streams of this piece: ring, its length, in *)
+    nStreams, underruns: INTEGER;
 
   (* ---------- registers ---------- *)
   PROCEDURE R32(o: INTEGER): INTEGER; BEGIN RETURN SYSTEM.GET32(bar + o) END R32;
@@ -191,12 +201,56 @@ MODULE Sound1;  (* SOUND 1 (15 dec 2026): English edition of Sunet1 - the sound 
   BEGIN NoteAfter(hz, ms, vol, 0)
   END Note;
 
+  PROCEDURE Ring(id: INTEGER; VAR base, len: INTEGER): BOOLEAN;   (* the ring of samples of fairy id, if it has one *)
+    VAR fb, w, h: INTEGER; ok: BOOLEAN;
+  BEGIN ok := FALSE; fb := KSound.FairyFb(id);
+    IF fb # 0 THEN
+      w := SYSTEM.GET32(fb + 4); h := SYSTEM.GET32(fb + 8);
+      IF (w > 8) & (w <= 8192) & (h > ROWS) & (h <= 8192) THEN
+        base := fb + 32 + 4 * ((h - ROWS) * w); len := ROWS * w - 2;
+        ok := SYSTEM.GET32(base + 4 * len) = SUN2
+      END
+    END
+    RETURN ok
+  END Ring;
+
+  PROCEDURE Hidden*(id: INTEGER): INTEGER;   (* rows of fairy id the panels do not show: its ring of samples *)
+    VAR b, l, r: INTEGER;
+  BEGIN r := 0; IF works & (id >= 0) & (id < 64) & Ring(id, b, l) THEN r := ROWS END
+    RETURN r
+  END Hidden;
+
+  PROCEDURE Streams;   (* which fairies have samples for this piece *)
+    VAR id, a, b, l: INTEGER;
+  BEGIN nStreams := 0;
+    FOR id := 0 TO 63 DO
+      IF (nStreams < NSTR) & Sched1.Alive(id) THEN
+        a := KSound.FairyIn(id);
+        IF (a # 0) & Ring(id, b, l) THEN
+          sBase[nStreams] := b; sLen[nStreams] := l; sIn[nStreams] := a;
+          sWritten[nStreams] := SYSTEM.GET32(b + 4 * (l + 1)); sTaken[nStreams] := SYSTEM.GET32(a + 84);
+          IF (sWritten[nStreams] - sTaken[nStreams] > l) OR (sWritten[nStreams] - sTaken[nStreams] < 0) THEN
+            sTaken[nStreams] := sWritten[nStreams]   (* a new ring, or one we fell behind: start from where it is *)
+          END;
+          INC(nStreams)
+        END
+      END
+    END
+  END Streams;
+
   PROCEDURE Fill(j: INTEGER);   (* part j of the buffer *)
-    VAR f, v, s, a, e, adr, phase: INTEGER;
+    VAR f, v, s, a, e, adr, phase, k: INTEGER;
   BEGIN
     adr := buf + j * PIECE * 4;
+    Streams;
     FOR f := 0 TO PIECE - 1 DO
       s := 0;
+      FOR k := 0 TO nStreams - 1 DO   (* the samples of the fairies *)
+        IF sTaken[k] - sWritten[k] < 0 THEN
+          s := s + SYSTEM.GET32(sBase[k] + 4 * (sTaken[k] MOD sLen[k])); INC(sTaken[k])
+        ELSIF f = 0 THEN INC(underruns)
+        END
+      END;
       FOR v := 0 TO NV - 1 DO
         IF vdelay[v] > 0 THEN DEC(vdelay[v])
         ELSIF vleft[v] > 0 THEN
@@ -213,6 +267,9 @@ MODULE Sound1;  (* SOUND 1 (15 dec 2026): English edition of Sunet1 - the sound 
       IF s > 32767 THEN s := 32767 ELSIF s < -32767 THEN s := -32767 END;
       IF s < 0 THEN s := s + 65536 END;
       SYSTEM.PUT32(adr + f * 4, s * 65537)   (* left = right *)
+    END;
+    FOR k := 0 TO nStreams - 1 DO   (* taken = played: the fairy writes ahead of it *)
+      SYSTEM.PUT32(sIn[k] + 84, sTaken[k]); SYSTEM.PUT32(sIn[k] + 88, sTaken[k]); SYSTEM.PUT32(sIn[k] + 96, underruns)
     END
   END Fill;
 
@@ -223,6 +280,7 @@ MODULE Sound1;  (* SOUND 1 (15 dec 2026): English edition of Sunet1 - the sound 
       IF Sched1.Alive(id) THEN
         a := KSound.FairyIn(id);
         IF a # 0 THEN
+          SYSTEM.PUT32(a + 80, SUN2); SYSTEM.PUT32(a + 92, RATE);   (* in[20], in[23]: this screen has sound, 48 kHz *)
           w := SYSTEM.GET32(a + 256); r := SYSTEM.GET32(a + 260);
           IF (w - r > 32) OR (w - r < 0) THEN r := w END;
           WHILE r # w DO
@@ -312,5 +370,5 @@ MODULE Sound1;  (* SOUND 1 (15 dec 2026): English edition of Sunet1 - the sound 
     Sched1.Exit
   END Run;
 
-BEGIN works := FALSE; notes := 0
+BEGIN works := FALSE; notes := 0; nStreams := 0; underruns := 0
 END Sound1.

@@ -3271,6 +3271,14 @@ zone49:                                    /* (x0, y0, x1, y1): the background, 
 	jle	12f
 	movl	-60(%rbp), %eax
 12:	movl	%eax, -68(%rbp)
+	movl	%r13d, %edi                        /* Toor7-85: the rows under the picture that carry sound are not shown */
+	call	"Sound1.Hidden"
+	movl	O_CY(%rbx), %ecx
+	addl	O_CH(%rbx), %ecx
+	subl	%eax, %ecx
+	cmpl	-68(%rbp), %ecx
+	jge	13f
+	movl	%ecx, -68(%rbp)
 13:	cmpl	-68(%rbp), %r12d
 	jge	20f
 	movslq	%r12d, %rax                        /* the row on the screen */
@@ -3560,12 +3568,9 @@ input:
 	subl	frozen49+12(%rip), %ecx
 	jle	3f
 	addl	%ecx, 12(%rdx)
-3:	movl	inbuf+64(%rip), %ecx               /* the new keys */
-	subl	frozen49+64(%rip), %ecx
-	jle	5f
-	movl	inbuf+60(%rip), %ebx
-	movl	%ebx, 60(%rdx)
-	addl	%ecx, 64(%rdx)
+3:	movq	%rdx, %rdi                         /* the new keys, all of them (Toor7-84: the key queue) */
+	movl	frozen49+64(%rip), %esi
+	call	"Keyboard1.Forward"
 5:	xorl	%ecx, %ecx                         /* the kernel keeps what it saw before */
 6:	movl	frozen49(,%rcx,4), %eax
 	movl	%eax, inbuf(,%rcx,4)
@@ -4163,7 +4168,7 @@ spk49:                                     /* is k (edi) used? -> rax = spaces49
 	leaq	spaces49(%rip), %rax
 	addq	%r11, %rax
 1:	ret
-	.globl	"KSound.init", "KSound.FairyIn", floor
+	.globl	"KSound.init", "KSound.FairyIn", "KSound.FairyFb", floor
 floor:                                     /* FLOOR for Oberon (Sound1) */
 	movq	%xmm0, %rax
 	shrq	$52, %rax
@@ -4191,6 +4196,14 @@ floor:                                     /* FLOOR for Oberon (Sound1) */
 	jae	1f
 	call	s49
 	movq	O_IN(%rax), %rax
+	ret
+1:	xorl	%eax, %eax
+	ret
+"KSound.FairyFb":                         /* (id) -> the address of the fairy's .fb (header + pixels), or 0 */
+	cmpl	$64, %edi
+	jae	1f
+	call	s49
+	movq	O_FB(%rax), %rax
 	ret
 1:	xorl	%eax, %eax
 	ret
@@ -4545,7 +4558,7 @@ s_clock:	.asciz	"clock"
 s_panels:	.asciz	"panels"
 s_cube:	.asciz	"cube"
 s_net:	.asciz	"net"
-s_hello:	.asciz	"Toor7-83: no C - assembly (boot, glue) + Oberon (the rest)\n"
+s_hello:	.asciz	"Toor7-85: no C - assembly (boot, glue) + Oberon (the rest)\n"
 s_mem:	.asciz	"Memory1: %d MB, from %p (malloc and free in Oberon)\n"
 s_question:	.asciz	"?"
 s_exc1:	.asciz	"\nToor7: program '%s' (task %d, ring 3) raised exception %d - stopping it\n"
