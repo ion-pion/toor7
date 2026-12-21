@@ -1,72 +1,77 @@
 # Toor7
 
-**Toor7** is a small, standalone x86-64 operating system kernel written **only in assembly and Oberon** — no C.
-The name is *root* spelled backwards ("toor").
+**Toor7** is a small, standalone x86-64 operating system kernel written **only in assembly and Oberon**, with no C.
+The name is *root* spelled backwards. It boots from a USB stick through its own UEFI loader, **Toor7 Gate**
+(Oberon + assembly), and it carries **Pixipogo**, a phone-style desktop of "fairies" (programs) written in Oberon.
 
-It boots from a USB stick through the [Limine](https://github.com/limine-bootloader/limine) bootloader
-(multiboot1, UEFI) and fits in **271 KB**.
+Current version: **Toor7-83** (21 Dec 2026), in [`toor7-83/`](toor7-83/).
 
 ![Toor7 running its first user program (ring 3)](toor7-49-ecran.png)
 
 ## Try it
 
-Download **`toor7-49-usb.zip`** from [Releases](https://github.com/ion-pion/toor7/releases), unzip it and you get
-`toor7-49.img` (64 MB, FAT32, Limine UEFI + Toor7 + first programs).
+Download [`toor7-83/toor7-83-usb.zip`](toor7-83/toor7-83-usb.zip) and unzip it. You get `toor7-83.img`
+(64 MB, FAT32, with Gate 1b, the kernel and Pixipogo).
 
 **On a real PC** (UEFI, x86-64): write the image to a USB stick with [balenaEtcher](https://etcher.balena.io),
 [Rufus](https://rufus.ie) (DD mode) or `dd`, then boot from the stick. Secure Boot must be off.
-F1 = kernel screen and shell (type `ajutor`), F2… = programs, Ctrl+Alt+Del = reboot.
+The Gate shows a menu (Up/Down and Enter, or a digit). Ctrl+Alt+Del reboots.
 
 **In QEMU** (the kernel looks for its files on a USB stick, so attach the image as one):
 
 ```sh
 qemu-system-x86_64 -machine q35 -m 1024 \
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
-  -device qemu-xhci -drive if=none,id=st,format=raw,file=toor7-49.img -device usb-storage,drive=st \
+  -device qemu-xhci -drive if=none,id=st,format=raw,file=toor7-83.img -device usb-storage,drive=st \
   -netdev user,id=n0,hostfwd=tcp:127.0.0.1:8080-:80 -device e1000,netdev=n0 -serial stdio
 ```
 
-Then open `http://127.0.0.1:8080/` for the 3D file space and `http://127.0.0.1:8080/actualizare` for updates
-(the password is shown on the kernel screen, F1).
+Then open `http://127.0.0.1:8080/` for the 3D file space (the Cube), `/terminal` for a shell and `/update` for updates
+(the password is printed on the serial line and kept in `PIXIPOGO/PASSWORD.TXT`).
 
-Romanian notes: [README.ro.md](README.ro.md) · change log: [VERSIUNI.txt](VERSIUNI.txt)
+From a phone: the `.pxp` file of each version is one package that the **Stick 8** app (Byz7) writes to the stick.
 
 ## What it does
 
-- **Preemptive multitasking** — 1000 Hz timer, round-robin scheduler with priorities (written in Oberon: `Plan3.Mod`)
-- **User programs in ring 3** — each program gets its own address space at 512 GB (own page tables / CR3),
-  loaded from ELF64 files on the stick; a crashing program is stopped, the rest of the system keeps running
-- **System calls** via `syscall`/`sysret`
-- **USB stick driver** (xHCI + mass storage) and **FAT32** read/write with long file names (`Fat6.Mod`)
-- **Networking** — Intel e1000 and Realtek NICs, ARP, DHCP, TCP, a small web server and a 9P (Styx) file server
-  (`Retea11.Mod`)
-- **Graphics** — framebuffer, panels (F1…F8) where several programs share the screen as full / half / quarter cells,
-  mouse and keyboard (PS/2)
-- **Built-in shell** on F1: start/stop programs, view the journal
-- **Updates without removing the stick** — programs and the kernel itself can be updated from a phone browser
-  (`http://<ip>/actualizare`, password protected). A new kernel is tried for 60 s and the previous one is restored
-  automatically if it fails.
-- **Cub** — a 3D, coordinate-addressed (7×7×7 torus) file space served over serial, network and the browser
+- **Preemptive multitasking** with priorities, **user programs in ring 3** (each in its own address space at 512 GB,
+  loaded from ELF64 files), system calls through `syscall`/`sysret`; a crashing program is stopped, the rest goes on
+- **USB stick** (xHCI + mass storage) and **FAT32** with long names, read and write
+- **Network**: Intel e1000 and Realtek cards, DHCP, DNS, TCP, a web server, a 9P (Styx) server; HTTPS in Pixipogo
+- **Graphics**: framebuffer, panels, PS/2 keyboard, mouse and touchpad; HD Audio sound
+- **Runs Linux programs** (static x86-64, e.g. BusyBox) next to its own fairies
+- **Builds itself**: the Oberon compiler **OLLX** and the back end **LLX** (`.ll` → x86-64 machine code → ELF, no clang,
+  no assembler, no linker) run inside Toor7; Pixipogo can be rebuilt from its sources on Toor7 (`sh PIXI.SH`)
+- **Updates without removing the stick**, from a phone browser (password protected; a new kernel is tried and the
+  previous one comes back if it fails)
+- **The Cube**: a 3D, coordinate-addressed (7×7×7 torus) file space, over serial, network and the browser
+- **Hosted editions**: the same Toor7 + Pixipogo as an Android app (A1…A5) and as a Fedora app (F1…F3); every machine is
+  a server (port 7007) and a client, and they visit each other's cubes
 
-## Files
+## Versions in this repository
 
-| File | What it is |
+| Folder | What it is |
 |---|---|
-| `Toor7-49.elf` | ready-to-boot kernel (version 49, "kernel 1p") |
-| `metal49.S` | the assembly part: boot, paging, interrupts, task switching, runtime, glue |
-| `*.Mod` | Oberon modules — `Toor7c` (kernel main), `Plan3`, `Fat6`, `Fisiere2`, `Retea11`, `Cub3`, `Panou2`, `Actualizare3`, `Lipici1`, … |
-| `b49.sh` | build script |
-| `INIT46.ELF` | first user program (embedded in the kernel and written to the stick if missing) |
+| [`toor7-83/`](toor7-83/) | **current**: Gate 1b (boots on laptops whose firmware holds the memory at 1 MB), Nora scrolls with the keys, the synth fits short screens |
+| [`fedora-f3/`](fedora-f3/) | Toor7 F3 for Fedora: F2 + scrolling with keys and wheel, the synth fixed (sound) |
+| `toor7-82/` | LLX 2 (faster), Pixipogo built inside Toor7, the Fat8 fix |
+| `toor7-81/`, `toor7-80/` | LLX 1 (our own back end), OLLX native inside Toor7 |
+| `toor7-79/`, `toor7-78/` | Pixipogo in English; Wi-Fi steps 2 and 3 (WPA2 crypto, the card) |
+| `toor7-77/` | **the English reference edition** |
+| `toor7-69/` | the previous base (Romanian) |
+| `ollx13/`, `ollx14/` | the Oberon-07 → LLVM IR compiler (phone, computer, Toor7) |
+| `android-a1/`, `android-a5/` | Toor7 hosted on Android (Byz7 kits) |
+| `fedora-f1/`, `fedora-f2/` | Toor7 hosted on Fedora (older; F3 replaces them) |
+| files at the top | Toor7-49, the first kernel with no C (Romanian notes: [README.ro.md](README.ro.md), [VERSIUNI.txt](VERSIUNI.txt)) |
+
+**Note:** Toor7-77 … 81 have a file-system bug that 82 fixed (with 5 or more files open at once, a file could get a few
+wrong bytes). Use 82 or newer.
 
 ## Building
 
-Oberon modules are compiled with **OLLX** (Oberon-07 → LLVM IR) and `kll.sh` (LLVM IR → object, no red zone);
-`metal49.S` is assembled with clang and everything is linked with `ld.lld` using `metal0.ld`. See `b49.sh`.
-
-## Booting
-
-Put `BOOTX64.EFI` (Limine), a `limine.conf` with a `protocol: multiboot1` entry and `Toor7-49.elf` on a FAT32 USB stick.
-Tested in QEMU (q35, OVMF, qemu-xhci, e1000); real hardware testing is in progress.
+The Oberon modules are compiled with **OLLX** (Oberon-07 → LLVM IR); the kernel's assembly part (`kernel.S`,
+`bridge1.s`) with clang as an assembler, and everything is linked with `ld.lld` (see `toor7-83/sources/build.py`).
+Inside Toor7 itself: `OLLX.ELF` + `LLX.ELF`, no clang (see `toor7-83/sources/llx/`).
+Each version folder has a `VERSIONS…txt` that says what changed and what was tested.
 
 ---
 
@@ -75,3 +80,5 @@ Ion Paraschiv (Pion) · Jahbalon Research · Iași, Romania · built with Claude
 ## Theme song
 
 [Toor rising from the boot](https://github.com/ion-pion/toor7/releases/download/v49/toor7-theme.mp4) - made with Gemini by Pion.
+
+*E pur si torque.*
