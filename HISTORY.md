@@ -27,7 +27,9 @@ git checkout 3a51e0c -- toor7-83        # Toor7-83, taken out with 85
 | docs | 21 Dec 2026 | `c2360d9` | ARCHITECTURE.md | `ARCHITECTURE.md` |
 | Toor7-84, F4 | 21 Dec 2026 | `414ca49` | the key queue | `toor7-84/`, `fedora-f4/` |
 | tidy-up | 21 Dec 2026 | `3a51e0c` | 49 into its folder, versions out of the tree, Releases | |
-| Toor7-85 | 21 Dec 2026 | (this commit) | sound on bare metal: the kernel plays the synth's ring | `toor7-85/` |
+| Toor7-85 | 21 Dec 2026 | `3ec8c8e` | sound on bare metal: the kernel plays the synth's ring | `toor7-85/` |
+| Toor7-86 … 88 | 22 Dec 2026 | with 89 | 86: programs read in blocks; 87: the trace that found the freeze on AMD; 88: **the freeze mended** (sysret), both sound cards tried - the first version that ran Pixipogo on the real laptop | their notes are in `toor7-89/sources/` |
+| Toor7-89 | 22 Dec 2026 | (this commit) | a calm picture (no wiping before every frame), 46 -> 63 frames a second on the laptop; Gate 1e | `toor7-89/` |
 
-Toor7-77 … 81 have the Fat8 bug that 82 fixed. The ready USB images and `.pxp` packages of 83, 84 and 85 are in Releases;
+Toor7-77 … 81 have the Fat8 bug that 82 fixed. Toor7-49 … 87 freeze on AMD processors (mended in 88). The ready USB images and `.pxp` packages of 83, 84, 85 and 89 are in Releases;
 the older ones stay in their folders in git.

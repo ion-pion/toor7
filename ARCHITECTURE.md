@@ -1,7 +1,7 @@
-# How Toor7 is built (Toor7-85)
+# How Toor7 is built (Toor7-89)
 
 One page for anyone who wants to understand, judge or extend Toor7: a person, or a model that has never seen it.
-Everything here is taken from the sources in `toor7-85/sources/`.
+Everything here is taken from the sources in `toor7-89/sources/`.
 
 ## The two worlds
 
@@ -19,11 +19,12 @@ Linux programs (static x86-64 ELF, e.g. BusyBox) run as ring-3 tasks too, throug
 
 ## Boot
 
-UEFI firmware → **Toor7 Gate 1b** (`sources/gate/`, Oberon + asm) reads `limine.conf` from the stick, shows the menu,
-loads the kernel (multiboot1 ELF) and jumps to it (Limine stays as a fallback, entry L).
+UEFI firmware → **Toor7 Gate 1e** (`sources/gate/`, Oberon + asm) reads `limine.conf` from the stick (without it, it makes the
+menu from the kernels it finds), shows the menu, loads the kernel (multiboot1 ELF) and jumps to it (Limine stays as a fallback, entry L).
 The kernel: memory map (`Memory1`), screen, interrupts, clock (`KBase`), the USB stick (xHCI + mass storage) and FAT32
 (`Fat8`, `Files1`), network (`Net1`), then the first program from the command line: `init=NAME.ELF`
-(default `INIT.ELF`). Command line words: `cubenet` = network on, `tz=+2` = time zone.
+(default `INIT.ELF`). Command line words: `cubenet` = network on, `tz=+2` = time zone, `hlt` = the idle processor sleeps on
+real hardware too, `trace` = a line on the screen in the first 15 s (`Watch1`: what ran last, for machines without a serial port).
 
 ## The contract between the kernel and a fairy
 
@@ -44,6 +45,9 @@ This is the border between the two worlds. Today it is partly written in code co
 | 5 | time() in ms | 12 | cube(message, len, answer, cap) |
 | 6 | sleep(ms) | 13 | net(kind, cell, place, n) – see below |
 | | | 14 | dir(kind, …) – files for Linux programs |
+
+The return to a fairy is `sysret`: STAR must hold 0x13, with the 3 of ring 3 already in it. Intel adds it by itself, AMD does not
+(until 88 the kernel had 0x10 and froze on AMD).
 
 Handles: 0 keyboard, 1–2 screen/serial, 3… files on the stick (paths as in Linux, `/` = the stick, current dir `/PIXIPOGO`).
 The kernel also makes a virtual file `clock.txt`: `year month day hour minute second weekday` (time zone applied).
@@ -75,7 +79,7 @@ Right 1022, Home 1122, End 1123, Page Up 1092, Page Down 1093; letters as ASCII;
 **Sound.** Two ways, both mixed by the kernel (`Sound1`, HD Audio, 48 kHz): notes (`Screen.Note(hz, ms, volume)`, a queue
 of 32 notes from slot 64 of the input) and a **stream of samples**: the fairy writes 16-bit samples into the 20 rows under
 its picture, a ring that ends with `SUN2` and the count written; the kernel takes them as the card plays and puts back
-taken (21) and played (22). Those 20 rows are not shown on the screen. The phone and Fedora windows play the same ring.
+taken (21) and played (22). Those 20 rows are not shown on the screen. All the HD Audio cards are tried until one has a speaker. The phone and Fedora windows play the same ring.
 
 **The network for fairies** (call 13, `mesh8.s`): connections are **cells of the cube** (layer z = 5, cell = y·7 + x).
 kind 0 open("name:port") → cell, 1 state, 2 send, 3 receive, 4 close, 5 reason, 6 ip, 7 bytes waiting.
@@ -106,7 +110,7 @@ list each other in `corners.txt` (`k NAME HOST:PORT`) and visit each other's cub
 - **OLLX** (`native/`): Oberon-07 → LLVM IR. On Linux it also exists as a Java program; inside Toor7 it is `OLLX.ELF`.
 - **LLX** (`llx/`): LLVM IR → x86-64 machine code → ELF, with no clang, assembler or linker. About the speed of clang -O0.
 - Inside Toor7: `sh BUILD.SH` rebuilds OLLX and LLX byte for byte; `sh PIXI.SH` rebuilds Pixipogo (≈ 46 s in QEMU).
-- On Linux: `python3 build.py` (kernel; needs OLLX, clang as an assembler, ld.lld); `pixipogo/build.sh` (Pixipogo).
+- On Linux: `python3 build_native.py` (kernel, no Java) or `build.py` (needs OLLX, clang as an assembler, ld.lld); `pixipogo/build.sh` (Pixipogo).
 
 ## Known weak points (honest)
 
