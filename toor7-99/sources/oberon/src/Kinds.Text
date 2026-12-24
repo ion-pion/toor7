@@ -1,0 +1,13 @@
+Kinds.Text - what a click on the name of a file does. A new kind: one more line.
+
+  .mp3   Music.Play
+  .wav   Music.Play
+  .cri   Music.Play
+  .jpg   Pictures.Show
+  .jpeg  Pictures.Show
+  .png   Pictures.Show
+  .gif   Pictures.Show
+  .webp  Pictures.Show
+  .ELF   Linux.Run
+
+Any other file is opened as a text. A song as a text: Edit.Open First.cri

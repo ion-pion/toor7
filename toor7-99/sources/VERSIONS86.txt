@@ -1,0 +1,26 @@
+TOOR7-86 - no wasted work: the cube task, the program loader, the lock of the arena (22.12.2026). Starts from Toor7-85.
+
+Nothing new on the screen; the same things with less work. Only the kernel changed (Pixipogo is the one of 85).
+
+1. Glue1.Cube: a computer without a second serial port (COM2) answers 0FFH on every read. The "cube" task took that for
+   data, read it forever and never slept, so the idle task never got its turn and the processor was always at 100%.
+   Now the port is checked first (its scratch register); without it the task ends. The Cube still answers over the
+   network and in the browser. With a COM2 port nothing changes.
+2. Elf4.ReadAll: a program was read twice, byte by byte (the first time only to count its bytes). Now it is read once,
+   in blocks: Fat8.Block takes the clusters that sit one after another in one command (up to 32 KB), Files1.Block passes
+   it on. The byte by byte reading (Read) stays for everything else.
+3. KCube.Alloc / KCube.Free hold the scheduler's lock themselves. Update1 called them without it, so an update could
+   meet the network in the middle of the list of free places (rare, but it could break the arena).
+4. build_native.py: builds the kernel without Java, with native/OLLX.ELF.
+
+Measured in QEMU, the official 64 MB image (clusters of 512 bytes), 85 -> 86:
+  processor with nothing running, no COM2 port      100% -> 7%
+  starting PIXIPOGO.ELF                              1.16 s -> 0.44 s;  6753 -> 143 commands to the stick
+  starting BUSYBOX.ELF                               0.26 s -> 0.11 s;  1472 -> 89 commands
+  Pixipogo                                           8.2 -> 8.9 frames a second (it draws all the time, so with it on
+                                                     the screen the processor stays busy)
+Checked in QEMU: Fat8.Block against the byte by byte reading on three sticks with fragmented files (clusters of 512,
+4096 and 32768 bytes), with pieces and jumps at random: no difference. The Cube on COM2 (9P), the browser page, the
+shell, a pipe with a native fairy, OLLX compiling a module, an update sent over the network and read back.
+Not checked: the real laptop.
+Rollback: Toor7-85 (in the boot menu), and Toor7-77, the reference.

@@ -1,7 +1,7 @@
-# How Toor7 is built (Toor7-97)
+# How Toor7 is built (Toor7-99)
 
 One page for anyone who wants to understand, judge or extend Toor7: a person, or a model that has never seen it.
-Everything here is taken from the sources in `toor7-97/sources/`.
+Everything here is taken from the sources in `toor7-99/sources/`.
 
 ## The two worlds
 
@@ -83,11 +83,15 @@ Right 1022, Home 1122, End 1123, Page Up 1092, Page Down 1093, F9…F12 1139…1
 **Sound.** Two ways, both mixed by the kernel (`Sound1`, HD Audio, 48 kHz): notes (`Screen.Note(hz, ms, volume)`, a queue
 of 32 notes from slot 64 of the input) and a **stream of samples**: the fairy writes 16-bit samples into the 20 rows under
 its picture, a ring that ends with `SUN2` and the count written; the kernel takes them as the card plays and puts back
-taken (21) and played (22). Those 20 rows are not shown on the screen. All the HD Audio cards are tried until one has a speaker. The phone and Fedora windows play the same ring.
+taken (21) and played (22). The fairy says with call 11 how many rows it keeps for that, and the kernel does not show them (99). All the HD Audio cards are tried until one has a speaker. The phone and Fedora windows play the same ring.
+
+**Drawing in Pixipogo.** There is no graphics driver: everything is drawn by the processor. `OllGL7` gathers what a screen asks for (cubes, boxes, lines, letters) in one list
+per frame; `Gl1` draws it, the 3D with a depth for each point, in a window twice as large that is brought down, so that the edges are soft. `Letters1` draws the letters from
+strokes, at any size, and keeps them. The parts that touch every point are in assembly (`mesh8.s`: `Paint`, `Dab`, `Tri`).
 
 **The network for fairies** (call 13, `mesh8.s`): connections are **cells of the cube** (layer z = 5, cell = y·7 + x).
 kind 0 open("name:port") → cell, 1 state, 2 send, 3 receive, 4 close, 5 reason, 6 ip, 7 bytes waiting.
-TLS, HTTP and the browser are inside Pixipogo (Oberon: `Tls8`, `Http11`, `Nora50`), not in the kernel; the Oberon loads the same `Tcp3`, `Tls8`, `Cert4` … as
+TLS, HTTP and the browser are inside Pixipogo (Oberon: `Tls8`, `Http11`, `Nora50`), not in the kernel; since 98 Nora uses them on bare metal too; the Oberon loads the same `Tcp3`, `Tls8`, `Cert4` … as
 modules, not one letter changed.
 
 **The Cube** (call 12): the kernel keeps a 7×7×7 space of objects (files, machines, fairies) at coordinates;
