@@ -40,7 +40,7 @@ git checkout 3a51e0c -- toor7-83        # Toor7-83, taken out with 85
 | Toor7-97 | 24 Dec 2026 | `a624339` | every screen gold on dark violet, as Byz7; the Gate draws its own pages (1h); ran on the real laptop on 24 Dec, but Nora did not reach the internet | `toor7-97/` |
 | Stick 9 | 24 Dec 2026 | `a624339` | the phone app that writes the stick and knows the Gate | `stick9/` |
 | Toor7-98 | 24 Dec 2026 | with 99 | Nora goes on the net by herself, over the kernel's own network; three certificates that were not Mozilla's are out; files are really deleted | its notes are in `toor7-99/sources/` |
-| Toor7-99 | 24 Dec 2026 | (this commit) | screens made for a laptop, not for a phone; smooth letters and shapes; a quiet start (the package is 99b, without an old trial) | `toor7-99/` |
+| Toor7-99 | 24 Dec 2026 | `c178157` | screens made for a laptop, not for a phone; smooth letters and shapes; a quiet start (the package is 99b, without an old trial); **runs on the real laptop, and Nora is on the internet there** (24 Dec, in the evening) | `toor7-99/` |
 
 Toor7-77 … 81 have the Fat8 bug that 82 fixed. Toor7-49 … 87 freeze on AMD processors (mended in 88).
 Toor7-69 … 97, A5 and F4 trust three certificates too many (put right in 98; see the README). The ready USB images and `.pxp` packages of 83, 84, 85, 89, 97 and 99 are in Releases;

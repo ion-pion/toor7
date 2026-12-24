@@ -13,8 +13,9 @@ Starts from Toor7-97, through 98. Every program on this stick is ours, in Oberon
 
 The package is **99b**: 99 without `WEB2.ELF`, an old trial that nothing starts and that still had the old list of certificates inside.
 
-**What was tried where.** All of it in QEMU (what exactly is in `sources/VERSIONS98.txt` and `VERSIONS99.txt`). **98 and 99 were not started on a real machine yet**; Toor7-97 ran on the
-real laptop (ASUS, AMD) on 24 Dec 2026. The network card of that laptop (Realtek) is not in QEMU, so Nora over it is still to be seen. The installer was not tried on a real disk.
+**What was tried where.** All of it in QEMU (what exactly is in `sources/VERSIONS98.txt` and `VERSIONS99.txt`). **On the real laptop** (ASUS, AMD), on 24 Dec 2026 in the evening:
+the desk at 43 frames a second, the touchpad, TITANIA, PHILOMEL playing a song, and NORA on the internet through the wired card (Realtek), with a news page of that day and its
+pictures over HTTPS. The installer was not tried on a real disk.
 There is no player for films, no Wi-Fi and no microphone yet.
 
 - `Toor7-99b.pxp` — the stick package (Gate 1h, the kernels 99 / 89 / 77, Pixipogo, the Oberon); for the phone app [Stick 9](../stick9/)

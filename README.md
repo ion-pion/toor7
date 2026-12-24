@@ -11,18 +11,16 @@ Current version: **Toor7-99** (24 Dec 2026), in [`toor7-99/`](toor7-99/). Every 
 
 *Toor7-99: the boot menu, the desk of Pixipogo, Nora (the browser), the Oberon, the Court (all the programs), Cobweb (files), Synth Z7, Herne (a game).*
 
-![Pixipogo on Toor7, bare metal, on an old AMD laptop](docs/laptop.jpg)
+![Toor7-99 on a real laptop](docs/laptop-99.jpg)
 
-*22 Dec 2026: the whole system on a real machine, an old ASUS laptop with an AMD processor - picture (63 frames a second), sound,
-wired network, keyboard and touchpad, with no other system under it.*
+*24 Dec 2026: Toor7-99 on a real machine, an old ASUS laptop with an AMD processor, with no other system under it. The same evening Nora opened a news page of that
+day on it, with its pictures, over our own network and our own HTTPS. ([The first time it ran there](docs/laptop.jpg): 22 Dec 2026, Toor7-89.)*
 
 ## Try it
 
-Two versions:
-
-- **Toor7-99**, the newest: `toor7-99b-usb.zip` from [the release v99](https://github.com/ion-pion/toor7/releases/tag/v99). Checked in QEMU; not yet started on a real
-  machine. (Toor7-97, two steps before it, ran on the laptop on 24 Dec 2026; only Nora did not reach the internet there, and 98 was made for that.)
-- **Toor7-89**, tried on the real laptop: `toor7-89-usb.zip` from [the release v89](https://github.com/ion-pion/toor7/releases/tag/v89).
+- **Toor7-99**, the current version: `toor7-99b-usb.zip` from [the release v99](https://github.com/ion-pion/toor7/releases/tag/v99). Runs on the real laptop (24 Dec 2026):
+  the desk at 43 frames a second, the touchpad, the music player, Nora on the internet through the wired card (Realtek).
+- **Toor7-89**, the way back: `toor7-89-usb.zip` from [the release v89](https://github.com/ion-pion/toor7/releases/tag/v89).
 
 Unzip it: you get an image of 64 MB (FAT32, with the Gate, the kernel, Pixipogo and, in 99, the Oberon).
 
@@ -69,7 +67,7 @@ From a phone: each release also has a `.pxp`, one package that the **Stick 9** a
 
 | Folder | What it is |
 |---|---|
-| [`toor7-99/`](toor7-99/) | **current**: screens made for a laptop, smooth letters; Nora goes on the net by herself (98); the list of certificates put right (98) |
+| [`toor7-99/`](toor7-99/) | **current**: screens made for a laptop, smooth letters; Nora goes on the net by herself (98); the list of certificates put right (98) - **runs on the laptop** |
 | [`toor7-97/`](toor7-97/) | only Oberon and assembly; the Oberon system, the files of the house, the installer, every screen gold on violet - **tried on the laptop** |
 | [`stick9/`](stick9/) | the phone app that writes a `.pxp` package to a USB stick (Oberon, for Byz7) |
 | [`toor7-89/`](toor7-89/) | runs on real AMD machines too; a calm picture, sound on machines with two sound cards, Gate 1e - **tried on the laptop** |
