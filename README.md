@@ -2,9 +2,14 @@
 
 **Toor7** is a small, standalone x86-64 operating system kernel written **only in assembly and Oberon**, with no C.
 The name is *root* spelled backwards. It boots from a USB stick through its own UEFI loader, **Toor7 Gate**
-(Oberon + assembly), and it carries **Pixipogo**, a phone-style desktop of "fairies" (programs) written in Oberon.
+(Oberon + assembly), and it carries **Pixipogo**, a phone-style desktop of "fairies" (programs) written in Oberon, and **an Oberon system
+of its own**, after Wirth and Gutknecht: texts, commands in the texts, and modules that live in the cells of a cube, 7 x 7 x 7.
 
-Current version: **Toor7-89** (22 Dec 2026), in [`toor7-89/`](toor7-89/).
+Current version: **Toor7-97** (24 Dec 2026), in [`toor7-97/`](toor7-97/). Every program on its stick is ours, in Oberon and assembly.
+
+![Toor7-97: the Gate, Pixipogo, the Oberon, the Synth, the kernel, Nora](docs/toor7-97.png)
+
+*Toor7-97: the boot menu, Pixipogo, the Oberon, Synth Z7, the kernel's panel, Nora (the browser).*
 
 ![Pixipogo on Toor7, bare metal, on an old AMD laptop](docs/laptop.jpg)
 
@@ -13,37 +18,46 @@ wired network, keyboard and touchpad, with no other system under it.*
 
 ## Try it
 
-Download **`toor7-89-usb.zip`** from the [latest release](https://github.com/ion-pion/toor7/releases/latest) and unzip it. You get `toor7-89.img`
-(64 MB, FAT32, with Gate 1e, the kernel and Pixipogo).
+Two versions:
+
+- **Toor7-97**, the newest: `toor7-97-usb.zip` from [the release v97](https://github.com/ion-pion/toor7/releases/tag/v97). Checked in QEMU; not yet started on a real
+  machine. (Toor7-95, with the same kernel but for its colours, ran on the laptop on 24 Dec 2026: picture, sound, keyboard, touchpad, network.)
+- **Toor7-89**, tried on the real laptop: `toor7-89-usb.zip` from [the release v89](https://github.com/ion-pion/toor7/releases/tag/v89).
+
+Unzip it: you get an image of 64 MB (FAT32, with the Gate, the kernel, Pixipogo and, in 97, the Oberon).
 
 **On a real PC** (UEFI, x86-64): write the image to a USB stick with [balenaEtcher](https://etcher.balena.io),
 [Rufus](https://rufus.ie) (DD mode) or `dd`, then boot from the stick. Secure Boot must be off.
-The Gate shows a menu (Up/Down and Enter, or a digit). Ctrl+Alt+Del reboots.
+The Gate shows a menu (Up/Down and Enter, or a digit; in 97 the key M chooses the size of the screen). Ctrl+Alt+Del reboots.
+In the menu of 97: 1 = Pixipogo, 2 = the Oberon (start with a click on `Hello.Do`), 5 = the key test.
 
 **In QEMU** (the kernel looks for its files on a USB stick, so attach the image as one):
 
 ```sh
 qemu-system-x86_64 -machine q35 -m 1024 \
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
-  -device qemu-xhci -drive if=none,id=st,format=raw,file=toor7-89.img -device usb-storage,drive=st \
+  -device qemu-xhci -drive if=none,id=st,format=raw,file=toor7-97.img -device usb-storage,drive=st \
   -netdev user,id=n0,hostfwd=tcp:127.0.0.1:8080-:80 -device e1000,netdev=n0 -serial stdio
 ```
 
-Then open `http://127.0.0.1:8080/` for the 3D file space (the Cube), `/terminal` for a shell and `/update` for updates
+Then open `http://127.0.0.1:8080/` for the 3D file space (the Cube), `/files` to send, open and listen to files, `/terminal` for commands and `/update` for updates
 (the password is printed on the serial line and kept in `PIXIPOGO/PASSWORD.TXT`).
 
-From a phone: the release also has `Toor7-89.pxp`, one package that the **Stick 8** app (Byz7) writes to the stick.
+From a phone: each release also has a `.pxp`, one package that the **Stick 9** app ([`stick9/`](stick9/), for Byz7) writes to the stick.
 
 ## What it does
 
 - **Preemptive multitasking** with priorities, **user programs in ring 3** (each in its own address space at 512 GB,
   loaded from ELF64 files), system calls through `syscall`/`sysret`; a crashing program is stopped, the rest goes on
-- **USB stick** (xHCI + mass storage) and **FAT32** with long names, read and write
-- **Network**: Intel e1000 and Realtek cards, DHCP, DNS, TCP, a web server, a 9P (Styx) server; HTTPS in Pixipogo
+- **An Oberon system** (since 93): no command line; a command is `Module.Procedure` in any text, called with a click. The compiler is a module too: a module
+  is compiled and running a few milliseconds later. Web files, songs, pictures, a cube that plays
+- **USB stick** (xHCI + mass storage), **the internal disk** (SATA, AHCI) and **FAT32** with long names, read and write
+- **An installer** (since 91): Toor7 goes into one folder of the disk, next to the other system; nothing is repartitioned, and one key takes it out again
+- **Network**: Intel e1000 and Realtek cards, DHCP, DNS, TCP, a web server with the files of the house, a 9P (Styx) server; HTTPS (our own TLS 1.3) in Pixipogo and in the Oberon
 - **Graphics and sound**: framebuffer, panels, PS/2 keyboard, mouse and touchpad; HD Audio, with the fairies' notes and sample streams mixed
-- **Runs Linux programs** (static x86-64, e.g. BusyBox) next to its own fairies
+- **Runs Linux programs** (static x86-64) next to its own fairies; none is on the stick any more, the shell of BusyBox was the last
 - **Builds itself**: the Oberon compiler **OLLX** and the back end **LLX** (`.ll` → x86-64 machine code → ELF, no clang,
-  no assembler, no linker) run inside Toor7; Pixipogo can be rebuilt from its sources on Toor7 (`sh PIXI.SH`)
+  no assembler, no linker) run inside Toor7; Pixipogo, the Oberon and the compiler itself are rebuilt there, the same byte for byte (`Build.Tool`)
 - **Updates without removing the stick**, from a phone browser (password protected; a new kernel is tried and the
   previous one comes back if it fails)
 - **The Cube**: a 3D, coordinate-addressed (7×7×7 torus) file space, over serial, network and the browser
@@ -54,7 +68,9 @@ From a phone: the release also has `Toor7-89.pxp`, one package that the **Stick 
 
 | Folder | What it is |
 |---|---|
-| [`toor7-89/`](toor7-89/) | **current**: runs on real AMD machines too; a calm picture, sound on machines with two sound cards, Gate 1e |
+| [`toor7-97/`](toor7-97/) | **current**: only Oberon and assembly; the Oberon system, the files of the house, the installer, every screen gold on violet |
+| [`stick9/`](stick9/) | the phone app that writes a `.pxp` package to a USB stick (Oberon, for Byz7) |
+| [`toor7-89/`](toor7-89/) | runs on real AMD machines too; a calm picture, sound on machines with two sound cards, Gate 1e - **tried on the laptop** |
 | [`toor7-85/`](toor7-85/) | sound on bare metal - the synth plays through the kernel's HD Audio driver |
 | [`toor7-84/`](toor7-84/) | the key queue - no key is lost when you type fast |
 | [`toor7-77/`](toor7-77/) | **the English reference edition** (with its song) |
@@ -78,8 +94,8 @@ QEMU it did not show). The story is in [`toor7-89/sources/VERSIONS88.txt`](toor7
 ## Building
 
 The Oberon modules are compiled with **OLLX** (Oberon-07 → LLVM IR); the kernel's assembly part (`kernel.S`,
-`bridge1.s`) with clang as an assembler, and everything is linked with `ld.lld` (see `toor7-89/sources/build_native.py`, or `build.py` with Java).
-Inside Toor7 itself: `OLLX.ELF` + `LLX.ELF`, no clang (see `toor7-89/sources/llx/`).
+`bridge1.s`) with clang as an assembler, and everything is linked with `ld.lld` (see `toor7-97/sources/build_native.py`; the Oberon: `toor7-97/sources/oberon/build.sh`).
+Inside Toor7 itself: `OLLX.ELF` + `LLX.ELF`, no clang (open `Build.Tool` in the Oberon).
 Each version folder has a `VERSIONS…txt` that says what changed and what was tested.
 How the parts fit together (the kernel, the fairies, the contract between them, the servers): [ARCHITECTURE.md](ARCHITECTURE.md).
 

@@ -1,0 +1,30 @@
+TOOR7-96 - the whole screen of the laptop, and an Oberon to click in (24.12.2026). Starts from Toor7-95.
+
+Toor7-95 ran on the laptop on 24.12.2026: sound, keys, pointer, network. Three things were seen there, and are changed here.
+
+1. The picture was 800 x 600, stretched over a panel of 1366 x 768: the mode the firmware had left. Gate 1g asks the panel for its own size (EDID) and
+   sets that mode just before the kernel starts; if the panel does not say, the largest one. M in the menu goes through the modes: fewer points, more
+   frames a second in Pixipogo. The choice is kept in SCREEN.TXT, next to limine.conf ("800x600", or "auto").
+2. The Oberon was hard to begin with.
+   - In a tool (Name.Tool), in a list and in the log what can be called lights up under the pointer, and a plain click calls it. The right button does it
+     in any text, as before.
+   - The arrows go from one command to the next, Enter calls it.
+   - A tool cannot be spoiled by a key. What is typed over it goes into the log, and there Enter calls the command that was written. Change, in the title
+     bar, makes a tool an ordinary text.
+   - The title bars show short words (Close, Grow, Store, Compile) on small plates.
+   - Welcome.Tool, much shorter, begins with things to click; the rest is in Guide.Tool.
+   - A new page has a name at once (Text1.Text), so Store works. A list takes the place of the old one with the same name. A tool with long lines opens on
+     the left. System.Restart, Quit and Reboot name the texts that were not stored, and do it only when called once more.
+   - Two clicks in two places are two clicks.
+3. The key test showed only the pointer: the keys were printed for the serial port and for F1. Now the keyboard is on the screen; every key that comes lights
+   up and stays green; below, the last keys with their codes, and the mouse.
+4. Synth Z7 9e: on a screen of 800 x 600 SILENCE and VOLUME no longer stand over the note.
+
+The kernel is the one of 93, 94 and 95 with another name.
+
+Checked in QEMU, with a panel that says its size, with one that does not, and with rows longer than the picture; the Oberon compiles its 40 modules, the same
+as here; random mouse and keys at 800 x 600, 1280 x 800 and 1366 x 768 without a trap; Pixipogo, the compilers and OBERON.ELF made again inside Toor7, the
+same. Not tried on the laptop.
+
+Not there yet: the wheel of the mouse; .ogg, .m4a and .flac.
+Way back: Toor7-95.pxp; in the menu, Toor7-89 and Toor7-77.

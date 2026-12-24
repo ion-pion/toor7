@@ -1,0 +1,35 @@
+TOOR7-90c - the clean one (23.12.2026). Starts from Toor7-90; Pixipogo is the same (51).
+c = clean: every program on this stick is written in Oberon and assembly, by us. Nothing in C, nothing from others.
+
+Gone: BusyBox (the shell), Limine (the second loader), and six small test programs in C: SALUT, RETEA, FIRE, NUME, BUCLA, DOSAR.
+The Linux bridge stays: it is ours, in assembly and Oberon.
+
+The shell: SHELL.ELF (Shell1.Mod and eleven more modules, all on the stick)
+1. The language: pipes, > >> < 2> <<, $x ${x...} $(...) $((...)), * ? [ ], if while until for case, functions, ( ), &&, ||, &.
+2. Its own commands, about 70: ls cat more cp mv rm mkdir rmdir touch find du stat cmp diff tee, grep sed head tail sort uniq wc cut
+   tr tac rev nl xxd md5sum sha256sum, seq factor calc date sleep xargs printf test, wget (http). "help" lists them, "help sort" explains one.
+3. A phone writes the first letter big: Ls and LS work as ls.
+4. BUILDSH.SH: Toor7 builds its own shell, with OLLX and LLX, in a few seconds -> SHELL2.ELF. No clang.
+Not there yet: awk, and https in wget (NORA has https).
+
+The kernel
+5. Files: rename, a file that grows (>>), rmdir, and a folder of its own for every program (cd). Before, none of them worked.
+6. Fat8: more than nine long names that begin alike got the same short name (the disk check called them doubles). Mended.
+7. A full stick: for every byte that did not fit, Fat8 read the whole FAT again and Toor7 stood still for hours. Now the program is
+   told at once, and the shell says which file is not whole. A name or a folder that finds no room gives its data back.
+8. Ctrl+C stops the shell's own commands too, not only programs. Page Up / Page Down look back, 512 lines.
+9. Lines up to 399 letters, from the keyboard and from the phone; a longer one is refused. Before, the phone's was cut at 143 and run.
+10. Tab knows the folder you are in, and names with spaces.
+11. The letters: + looked like - and 0 looked like 8.
+12. Linux programs see the right time and the name of the kernel (uname).
+13. rt.sym on the stick was the wrong file in 90: programs made with HELLO.SH or BUILD.SH crashed. Now HELLO.SH runs, and
+    BUILD.SH gives OLLX2.ELF and LLX2.ELF byte for byte the same as OLLX.ELF and LLX.ELF.
+14. Gate 1e finds Toor7-90c.elf when limine.conf is missing.
+
+Checked in QEMU: 201 commands and three runs of 900 - 1600 random file operations give the same result in Toor7 and on Linux;
+fsck finds the stick in order, also after it was full; Pixipogo built by PIXI.SH is byte for byte PIXIL.ELF; the shell against bash on 249 cases
+(6 differ, in small things: ls -a without . and .., 2.5 rounded up); 25,000 damaged commands, no crash. Not yet tried on the laptop.
+How it is made: the kernel, Pixipogo and SHELL.ELF pass through clang (LLVM) on the build machine, as before; OLLX.ELF, LLX.ELF and
+PIXIL.ELF are made without it. PIXI.SH and BUILDSH.SH make Pixipogo and the shell on Toor7 alone.
+Not here: the server of the house and the installer from Toor7-91. This version starts from 90.
+Rollback: Toor7-90.pxp; in the menu, Toor7-89 starts its own Pixipogo (its "shell" needs BusyBox, so it does not start here).

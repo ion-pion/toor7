@@ -1,0 +1,19 @@
+TOOR7-89 - a calm picture (22.12.2026). Starts from Toor7-88, the first version that runs Pixipogo on the AMD laptop
+(46 frames a second, sound on the second card, network; Init3, the shell and FIRE.ELF too).
+
+Seen on the laptop with 88: a dark band running up over the picture, "like the old television sets with valves".
+The cause: for every frame of a program the kernel wiped its zone to the background and then drew the picture over it; the
+real screen caught the wiping.
+
+Changed:
+1. kernel.S, zone49: when the zone is inside one living cell there is no wiping; only the 20 rows that carry sound are
+   filled. The rows go to the screen in one piece (rep movs), not pixel by pixel with a call; to_screen43 (the kernel's own
+   panel) the same. Where the colours must be swapped, as before.
+   QEMU, 60 pictures taken while Pixipogo runs: 14 caught wiped with 88, none with 89; 3 -> 11 frames a second there.
+2. bridge1.s, KConsole.Give: an Enter on an empty line no longer piles up the prompt (/PIXIPOGO # /PIXIPOGO # ...).
+3. Watch1: its line only with "trace" on the command line (the "hlt test" of the menu has it).
+4. Wifi1 (the command "wifi"): the laptop's card answered AR_SREV 002CC1FF, that is MAC version 2C0H, revision 1 = AR9565,
+   the right one; the program read the version from the wrong bits. It also said "did not wake up" (status 31H, shut down):
+   now it does the power-on reset too. Not tried: QEMU has no such card.
+Checked in QEMU: Pixipogo, Init3, the shell, FIRE.ELF, programs in half and quarter cells, sound; and with AMD's sysret imitated.
+Rollback: Toor7-88.

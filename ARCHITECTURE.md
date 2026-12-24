@@ -1,29 +1,31 @@
-# How Toor7 is built (Toor7-89)
+# How Toor7 is built (Toor7-97)
 
 One page for anyone who wants to understand, judge or extend Toor7: a person, or a model that has never seen it.
-Everything here is taken from the sources in `toor7-89/sources/`.
+Everything here is taken from the sources in `toor7-97/sources/`.
 
 ## The two worlds
 
-Toor7 is a **monolithic kernel** (assembly + Oberon, ~16 000 lines) with a **separate, unprivileged world** on top.
+Toor7 is a **monolithic kernel** (assembly + Oberon, ~18 000 lines) with a **separate, unprivileged world** on top.
 
 | | Kernel (ring 0) | Fairies (ring 3) |
 |---|---|---|
-| What | boot, memory, tasks, drivers, files, network, the Cube, the servers, updates | programs: Pixipogo (the desktop) and the small tools |
+| What | boot, memory, tasks, drivers, files, network, the Cube, the servers, updates | programs: Pixipogo (the desktop), the Oberon (texts, commands, modules) and the small tools |
 | Language | Oberon modules + `kernel.S`, `bridge1.s` | Oberon (compiled by OLLX) + the small runtime `rtu1.s` |
 | Where | low memory | each fairy in its own address space at 512 GB (own page tables, CR3) |
 | Fails | the machine stops | the fairy is stopped, the rest goes on |
 
-Linux programs (static x86-64 ELF, e.g. BusyBox) run as ring-3 tasks too, through a Linux system-call bridge
+Linux programs (static x86-64 ELF) run as ring-3 tasks too, through a Linux system-call bridge
 (`bridge1.s`, `KLinux`). They are guests: Toor7 understands them, it does not become Linux.
 
 ## Boot
 
-UEFI firmware → **Toor7 Gate 1e** (`sources/gate/`, Oberon + asm) reads `limine.conf` from the stick (without it, it makes the
-menu from the kernels it finds), shows the menu, loads the kernel (multiboot1 ELF) and jumps to it (Limine stays as a fallback, entry L).
-The kernel: memory map (`Memory1`), screen, interrupts, clock (`KBase`), the USB stick (xHCI + mass storage) and FAT32
-(`Fat8`, `Files1`), network (`Net1`), then the first program from the command line: `init=NAME.ELF`
-(default `INIT.ELF`). Command line words: `cubenet` = network on, `tz=+2` = time zone, `hlt` = the idle processor sleeps on
+UEFI firmware → **Toor7 Gate 1h** (`sources/gate/`, Oberon + asm) reads `limine.conf` from the stick (without it, it makes the
+menu from the kernels it finds), draws the menu (the last entry first), sets the size of the screen (the one the panel asks for, or the one chosen
+with M), loads the kernel (multiboot1 ELF) and jumps to it. It is also the installer: it copies Toor7 into the folder `\TOOR7` of the boot partition of the
+disk, next to the other system, and puts itself first in the boot list; the key D takes everything out again. Limine is no longer there.
+The kernel: memory map (`Memory1`), screen, interrupts, clock (`KBase`), the USB stick (xHCI + mass storage) or the internal disk (`Disk1`, AHCI)
+and FAT32 (`Fat9`, `Files2`), network (`Net2`), then the first program from the command line: `init=NAME.ELF`
+(default `INIT.ELF`). Command line words: `disk` = the files are in the folder TOOR7 of the disk (the Gate adds it), `cubenet` = network on, `tz=+2` = time zone, `hlt` = the idle processor sleeps on
 real hardware too, `trace` = a line on the screen in the first 15 s (`Watch1`: what ran last, for machines without a serial port).
 
 ## The contract between the kernel and a fairy
@@ -45,6 +47,7 @@ This is the border between the two worlds. Today it is partly written in code co
 | 5 | time() in ms | 12 | cube(message, len, answer, cap) |
 | 6 | sleep(ms) | 13 | net(kind, cell, place, n) – see below |
 | | | 14 | dir(kind, …) – files for Linux programs |
+| | | 15 | link(kind, …) – programs with pipes, the console, the traps of the caller, words for the kernel (used by the Oberon) |
 
 The return to a fairy is `sysret`: STAR must hold 0x13, with the 3 of ring 3 already in it. Intel adds it by itself, AMD does not
 (until 88 the kernel had 0x10 and froze on AMD).
@@ -62,6 +65,7 @@ panels.
 | Slot | Meaning |
 |---|---|
 | 0, 1, 2, 3 | button down, x, y, number of presses |
+| 4, 5 | all the buttons (1 left, 2 right, 4 middle); what is held (1 Shift, 2 Ctrl, 4 Alt) |
 | 15, 16 | the last key, how many keys so far (n) |
 | 31 | `KEYQ` (1364804939) when the key queue is there |
 | 32–63 | the key queue: the n-th key is at 32 + n MOD 32 (the last 32 keys) |
@@ -74,7 +78,7 @@ queue (the phone), it falls back to slot 15. The kernel passes on every key to t
 (`Keyboard1.Forward`).
 
 Key codes are "1000 + the Android code": Enter 1066, Backspace 1067, Esc 1111, Up 1019, Down 1020, Left 1021,
-Right 1022, Home 1122, End 1123, Page Up 1092, Page Down 1093; letters as ASCII; Ctrl+letter = 1…26.
+Right 1022, Home 1122, End 1123, Page Up 1092, Page Down 1093, F9…F12 1139…1142; letters as ASCII; Ctrl+letter = 1…26, Ctrl+Enter 10.
 
 **Sound.** Two ways, both mixed by the kernel (`Sound1`, HD Audio, 48 kHz): notes (`Screen.Note(hz, ms, volume)`, a queue
 of 32 notes from slot 64 of the input) and a **stream of samples**: the fairy writes 16-bit samples into the 20 rows under
@@ -83,19 +87,35 @@ taken (21) and played (22). Those 20 rows are not shown on the screen. All the H
 
 **The network for fairies** (call 13, `mesh8.s`): connections are **cells of the cube** (layer z = 5, cell = y·7 + x).
 kind 0 open("name:port") → cell, 1 state, 2 send, 3 receive, 4 close, 5 reason, 6 ip, 7 bytes waiting.
-TLS, HTTP and the browser are inside Pixipogo (Oberon: `Tls8`, `Http11`, `Nora50`), not in the kernel.
+TLS, HTTP and the browser are inside Pixipogo (Oberon: `Tls8`, `Http11`, `Nora50`), not in the kernel; the Oberon loads the same `Tcp3`, `Tls8`, `Cert4` … as
+modules, not one letter changed.
 
 **The Cube** (call 12): the kernel keeps a 7×7×7 space of objects (files, machines, fairies) at coordinates;
 fairies ask it with short text messages (`Cube1.Mod`).
+
+## The Oberon (`sources/oberon/`, since Toor7-93)
+
+After Project Oberon (N. Wirth, J. Gutknecht), written new for Toor7. `OBERON.ELF` is only a runtime and a loader (`Modules`); everything else is an object file,
+`Name.Obj`, loaded when it is first needed and tied into the running system.
+
+- **Commands.** There is no command line and no program that starts and ends. A command is an exported procedure without parameters, `Module.Procedure`, written in any
+  text and called with a click; it finds its parameters in the text after its name.
+- **The cube.** Modules live in 343 cells, 7 x 7 x 7. The cell comes from the name; if it is taken, one step along the diagonal. `Cube.Open` shows who needs whom.
+- **Keys.** An object file carries the key of its interface and the keys it was compiled against; a module that does not fit is refused with its name.
+- **The compiler** (OLLX and LLX) is a set of modules: a text becomes a loaded module in a few milliseconds, without files in between.
+- **Traps** do not stop anything: the log names the procedure and the line. Memory comes back by a mark-and-sweep collector. `KEEP/` holds the last set of modules
+  that worked.
+- **Layers:** `Kern` (declarations of what the kernel gives) → `Fonts`, `Texts` → `Viewers` → `Oberon` (the loop, commands, tasks) → `TextFrames` → `System`, `Edit`,
+  `Compiler`, `Linux`, `Cube`, `Web`, `House`, `Find`, `Sound`, `Music`, `Glow`, `Pictures`.
 
 ## The servers (kernel, always on)
 
 | Port | What |
 |---|---|
-| 80 | `/` the Cube in 3D (browser), `/api/cub` (JSON: `[x, y, z, kind, "name", size, corner]`, kind 0 file, 1 machine, 2 fairy), `/terminal` (a shell in the browser), `/update` (new fairies or a new kernel, tried for 60 s, the old one comes back if it fails) |
+| 80 | `/` the Cube in 3D (browser), `/api/cub` (JSON: `[x, y, z, kind, "name", size, corner]`, kind 0 file, 1 machine, 2 fairy), `/files` (the files of the house: send, open, listen, save), `/terminal` (commands from the browser), `/update` (new fairies or a new kernel, tried for 60 s, the old one comes back if it fails) |
 | 564 | the Cube over 9P (Styx): `mount -t 9p -o trans=tcp,port=564,version=9p2000 IP /mnt/cub` |
 
-`/terminal` and `/update` need the password in `PIXIPOGO/PASSWORD.TXT` (header `X-Password`).
+Only addresses of a home network are answered. Sending, deleting, `/terminal` and `/update` need the password in `PIXIPOGO/PASSWORD.TXT` (header `X-Password`).
 
 ## The hosted editions
 
@@ -109,8 +129,9 @@ list each other in `corners.txt` (`k NAME HOST:PORT`) and visit each other's cub
 
 - **OLLX** (`native/`): Oberon-07 → LLVM IR. On Linux it also exists as a Java program; inside Toor7 it is `OLLX.ELF`.
 - **LLX** (`llx/`): LLVM IR → x86-64 machine code → ELF, with no clang, assembler or linker. About the speed of clang -O0.
-- Inside Toor7: `sh BUILD.SH` rebuilds OLLX and LLX byte for byte; `sh PIXI.SH` rebuilds Pixipogo (≈ 46 s in QEMU).
-- On Linux: `python3 build_native.py` (kernel, no Java) or `build.py` (needs OLLX, clang as an assembler, ld.lld); `pixipogo/build.sh` (Pixipogo).
+- Inside Toor7: the lines of `Build.Tool` (in the Oberon) rebuild the modules, OBERON.ELF, OLLX, LLX and Pixipogo, byte for byte.
+- On Linux: `python3 build_native.py` (kernel; the same script name in `pixipogo/`, `keytest/`, `init/`), `gate/bg1h.sh` (the Gate), `oberon/build.sh` (the Oberon).
+  The kernel, the Gate and Pixipogo pass through clang (LLVM) there; OLLX.ELF, LLX.ELF, OBERON.ELF and its modules do not.
 
 ## Known weak points (honest)
 
@@ -119,7 +140,7 @@ list each other in `corners.txt` (`k NAME HOST:PORT`) and visit each other's cub
 - The sound stream travels in hidden screen rows (on every platform the same, but it is a trick, not an interface).
 - Inside the kernel, Oberon's safety is often bypassed (`SYSTEM.GET/PUT`, buffers at hand-placed addresses); all drivers
   run in ring 0; one CPU core; FAT32 has no journal.
-- `/terminal` and `/update` use plain HTTP and a 6-digit password; 9P has no authentication. Fine at home, not on the
+- `/files`, `/terminal` and `/update` use plain HTTP and a 6-digit password; 9P has no authentication. Fine at home, not on the
   internet.
-- Hardware: one Realtek and Intel e1000 network cards, xHCI USB, PS/2 keyboard and touchpad, HD Audio; no Wi-Fi yet,
+- Hardware: one Realtek and Intel e1000 network cards, xHCI USB, SATA (AHCI) disks, PS/2 keyboard and touchpad, HD Audio; no Wi-Fi yet,
   no graphics driver (everything is drawn by the CPU).

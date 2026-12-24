@@ -1,0 +1,29 @@
+TOOR7-91 - the laptop is the server of the house, and the installer (23.12.2026). Starts from Toor7-90.
+
+Pion: how do I link the phone, the computer and the laptop, with the laptop as the server, as Fedora Server was? And I would need an installer too.
+
+The files of the house (Net2, Share1, files1.html)
+1. http://toor7.local/files (or http://ADDRESS/files; the word "server" in the shell or on F1 says them, with the password).
+   Send from the phone or the computer, open, listen, save, delete. A file goes by its kind into MUSIC, PICTURES, BOOKS or SHARED, and
+   PHILOMEL, IRIS, PEASEBLOSSOM find it at once. Any size up to 2 GB, straight onto the disk; a file that broke off leaves nothing behind.
+   Reading is open to the whole home network; sending and deleting want the password.
+2. The same files are in the cube (/api/cub, /f/X,Y,Z/NAME): Toor7 F4 and A5 see them in CUBE > VISIT and can BRING them.
+3. Only addresses of a house are answered, never one from the internet. No encryption yet: at home only, open no port in the router.
+4. It stays on: the address is asked for again before its time runs out (before, never); the name "toor7" goes to the router and toor7.local
+   is answered (mDNS); a phone that left is forgotten; the window of the other side is respected; lost pieces come again sooner.
+The internal disk (Disk1, Fat9, Files2)
+5. Disk1: SATA disks through AHCI, in Oberon. It refuses any write outside our partition. The word "disk" shows the disks (reads only).
+6. Fat9: works on the stick and on the disk. On the disk its root is the folder TOOR7: no path leads out of it. If the disk or the stick stops
+   answering, it only reads from then on. Names in UTF-8 (diacritics); more than nine similar long names; the FAT is written once per run.
+The installer (Gate 1f)
+7. The row "Install Toor7 on the disk": copies Toor7 into one new folder, \TOOR7, of the partition the laptop starts from, compares every file,
+   and puts the Gate first in the boot list. It does not repartition, format or touch the other system, which stays in the menu (key S).
+   The same row on a newer stick brings the disk up to date; your own files stay. The key D takes everything out again.
+8. The origin of the torus: the first start from the internal disk writes origin.txt; the phone and Fedora take it from there (/api/origin).
+Small things: names with diacritics are readable in PHILOMEL, IRIS and PEASEBLOSSOM; an update that is not confirmed goes back to the newest
+   old version (before: to 77).
+
+Checked in QEMU: 26 random runs of the file system on images (thousands of files, full disks, disks that stop answering), each looked at with fsck and
+mtools; install, start without the stick, Fedora from the menu, update from a stick and from the browser, removal: the other partitions and
+Fedora's files are byte for byte the same, the boot list comes back as it was. Uploads of 60 and 100 MB, 8 MB/s; Chrome at phone size.
+Not yet tried on the laptop. Rollback: Toor7-89 on the stick (PIXI89.ELF).

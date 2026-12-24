@@ -29,7 +29,16 @@ git checkout 3a51e0c -- toor7-83        # Toor7-83, taken out with 85
 | tidy-up | 21 Dec 2026 | `3a51e0c` | 49 into its folder, versions out of the tree, Releases | |
 | Toor7-85 | 21 Dec 2026 | `3ec8c8e` | sound on bare metal: the kernel plays the synth's ring | `toor7-85/` |
 | Toor7-86 … 88 | 22 Dec 2026 | with 89 | 86: programs read in blocks; 87: the trace that found the freeze on AMD; 88: **the freeze mended** (sysret), both sound cards tried - the first version that ran Pixipogo on the real laptop | their notes are in `toor7-89/sources/` |
-| Toor7-89 | 22 Dec 2026 | (this commit) | a calm picture (no wiping before every frame), 46 -> 63 frames a second on the laptop; Gate 1e | `toor7-89/` |
+| Toor7-89 | 22 Dec 2026 | `099af52` | a calm picture (no wiping before every frame), 46 -> 63 frames a second on the laptop; Gate 1e | `toor7-89/` |
+| Toor7-90 | 23 Dec 2026 | with 97 | keys and a still mouse everywhere, the fairies really built (MP3 decoder in Oberon, pictures, books) | the notes of 90 ... 97 are in `toor7-97/sources/` |
+| Toor7-90c | 23 Dec 2026 | with 97 | "clean": BusyBox, Limine and the last programs in C are gone; a shell of our own | |
+| Toor7-91 | 23 Dec 2026 | with 97 | the files of the house (`/files`), the internal disk, the installer (Gate 1f) | |
+| Toor7-92 | 23 Dec 2026 | with 97 | 91 and 90c in one: only Oberon and assembly | |
+| Toor7-93 | 23 Dec 2026 | with 97 | **the Oberon of Toor7** in place of the Unix shell: texts, commands, modules in the cells of the cube | |
+| Toor7-94, 95 | 23 Dec 2026 | with 97 | 94: files from the net and from the house, a search; 95: music and pictures - 95 ran on the real laptop on 24 Dec | |
+| Toor7-96 | 24 Dec 2026 | with 97 | the whole screen of the laptop (Gate 1g), an Oberon to click in, a key test on the screen | |
+| Toor7-97 | 24 Dec 2026 | (this commit) | every screen gold on dark violet, as Byz7; the Gate draws its own pages (1h) | `toor7-97/` |
+| Stick 9 | 24 Dec 2026 | (this commit) | the phone app that writes the stick and knows the Gate | `stick9/` |
 
-Toor7-77 … 81 have the Fat8 bug that 82 fixed. Toor7-49 … 87 freeze on AMD processors (mended in 88). The ready USB images and `.pxp` packages of 83, 84, 85 and 89 are in Releases;
+Toor7-77 … 81 have the Fat8 bug that 82 fixed. Toor7-49 … 87 freeze on AMD processors (mended in 88). The ready USB images and `.pxp` packages of 83, 84, 85, 89 and 97 are in Releases;
 the older ones stay in their folders in git.
