@@ -1,0 +1,3 @@
+import sys,struct   # what is really free, against what Fat9 said (room N KB), and the hint in FSInfo
+f=open(sys.argv[1],'rb'); P=2048*512; f.seek(P); b=f.read(512); spc=b[13]; res=struct.unpack('<H',b[14:16])[0]; tot,fsz=struct.unpack('<II',b[32:40]); mc=(tot-res-2*fsz)//spc+2; f.seek(P+res*512); F=memoryview(f.read(fsz*512)).cast('I'); n=sum(1 for i in range(2,min(mc,len(F))) if F[i]&0xfffffff==0)
+f.seek(P+512); i=f.read(512); fr,nx=struct.unpack('<II',i[488:496]); kb=n*spc//2; print('free',kb,'KB','OK' if kb==int(sys.argv[2]) else 'BUT SAID '+sys.argv[2],'hint',nx,'of',mc, '' if nx==0xffffffff or 2<=nx<mc else 'BAD HINT')

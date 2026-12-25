@@ -5,7 +5,12 @@ The name is *root* spelled backwards. It boots from a USB stick through its own 
 (Oberon + assembly), and it carries **Pixipogo**, a desktop of "fairies" (programs) written in Oberon, and **an Oberon system
 of its own**, after Wirth and Gutknecht: texts, commands in the texts, and modules that live in the cells of a cube, 7 x 7 x 7.
 
-Current version: **Toor7-101** (25 Dec 2026), in [`toor7-101/`](toor7-101/). Every program on its stick is ours, in Oberon and assembly.
+Current version: **Toor7-102** (25 Dec 2026), in [`toor7-102/`](toor7-102/). Every program on its stick is ours, in Oberon and assembly.
+
+![Toor7-102: the desk, Titania and the disk, the installer, the Gate from the disk](docs/toor7-102.png)
+
+*Toor7-102 in QEMU: the desk with the sign for switching off, Titania (which disk is in the laptop), the installer (next to another system, or the whole disk), the Gate and Titania
+after that, from the disk, without the stick.*
 
 ![Toor7-101: the Gate, the desk, Autolycus, Titania, Viola, Portia, a film, the Court](docs/toor7-101.png)
 
@@ -18,8 +23,8 @@ day on it, with its pictures, over our own network and our own HTTPS. ([The firs
 
 ## Try it
 
-- **Toor7-101**, the newest: `toor7-101-usb.zip` from [the release v101](https://github.com/ion-pion/toor7/releases/tag/v101). Films, downloads, Toor7 that brings its next version itself,
-  ILYRIUM and Z7 Arch. Checked in QEMU; **not yet started on a real machine**.
+- **Toor7-102**, the newest: `toor7-102-usb.zip` from [the release v102](https://github.com/ion-pion/toor7/releases/tag/v102). An installer that can give Toor7 the whole disk, switching off;
+  films, downloads, Toor7 that brings its next version itself, ILYRIUM and Z7 Arch. Checked in QEMU; **not yet started on a real machine, and its installer not yet tried on a real disk**.
 - **Toor7-99**, the newest that ran on the real laptop: `toor7-99b-usb.zip` from [the release v99](https://github.com/ion-pion/toor7/releases/tag/v99). On 24 Dec 2026:
   the desk at 43 frames a second, the touchpad, the music player, Nora on the internet through the wired card (Realtek).
 - **Toor7-89**, an older way back: `toor7-89-usb.zip` from [the release v89](https://github.com/ion-pion/toor7/releases/tag/v89).
@@ -29,14 +34,18 @@ Unzip it: you get an image of 256 MB (64 MB for 99 and 89; FAT32, with the Gate,
 **On a real PC** (UEFI, x86-64): write the image to a USB stick with [balenaEtcher](https://etcher.balena.io),
 [Rufus](https://rufus.ie) (DD mode) or `dd`, then boot from the stick. Secure Boot must be off.
 The Gate shows a menu (Up/Down and Enter, or a digit; since 96 the key M chooses the size of the screen). Ctrl+Alt+Del reboots.
-In the menu of 101: 1 = Pixipogo, 2 = Toor7-100 (the one before), 3 = the Oberon (start with a click on `Hello.Do`), 6 = the key test.
+In the menu of 102: 1 = Pixipogo, 2 = Toor7-101 (the one before), 3 = the Oberon (start with a click on `Hello.Do`), 6 = the key test, I = the installer, O = switch off.
+
+**On the disk** (optional; the key I in the menu, or TITANIA, *The disk*): *next to* the system that is there (one folder on its boot partition, nothing deleted), or **alone: the whole disk is
+erased**, everything on it, and belongs to Toor7. The installer shows the disk and asks; for the whole disk it wants the word ERASE. There is no way back from that one, so save what you need
+first. SATA disks (AHCI) only.
 
 **In QEMU** (the kernel looks for its files on a USB stick, so attach the image as one):
 
 ```sh
 qemu-system-x86_64 -machine q35 -m 1024 \
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
-  -device qemu-xhci -drive if=none,id=st,format=raw,file=toor7-101.img -device usb-storage,drive=st \
+  -device qemu-xhci -drive if=none,id=st,format=raw,file=toor7-102.img -device usb-storage,drive=st \
   -netdev user,id=n0,hostfwd=tcp:127.0.0.1:8080-:80 -device e1000,netdev=n0 -serial stdio
 ```
 
@@ -55,7 +64,8 @@ From a phone: each release also has a `.pxp`, one package that the **Stick 9** a
 - **An Oberon system** (since 93): no command line; a command is `Module.Procedure` in any text, called with a click. The compiler is a module too: a module
   is compiled and running a few milliseconds later. Web files, songs, pictures, a cube that plays
 - **USB stick** (xHCI + mass storage), **the internal disk** (SATA, AHCI) and **FAT32** with long names, read and write
-- **An installer** (since 91): Toor7 goes into one folder of the disk, next to the other system; nothing is repartitioned, and one key takes it out again
+- **An installer**: into one folder of the disk, next to the other system, where one key takes it out again (91), or on the whole disk, alone (102)
+- **Switching off** (102): through ACPI, or by the firmware when the board does not listen
 - **Network**: Intel e1000 and Realtek cards, DHCP, DNS, TCP, a web server with the files of the house, a 9P (Styx) server; HTTPS (our own TLS 1.2 and 1.3) in Pixipogo and in the Oberon;
   **Nora**, a browser: pages, pictures, forms, cookies, scripts, films, downloads of any size (up to 2 GB) that are taken up again after a break
 - **Films** (since 100): MP4 with H.264 pictures and AAC or MP3 sound, decoded in Oberon, from the net or from the stick (Juno)
@@ -74,7 +84,8 @@ From a phone: each release also has a `.pxp`, one package that the **Stick 9** a
 
 | Folder | What it is |
 |---|---|
-| [`toor7-101/`](toor7-101/) | **current**: films (100); downloads, Toor7 brings its next version itself, ILYRIUM, Z7 Arch (101) - checked in QEMU, not yet on the laptop |
+| [`toor7-102/`](toor7-102/) | **current**: the installer for the whole disk, switching off - checked in QEMU, not yet on the laptop |
+| [`toor7-101/`](toor7-101/) | films (100); downloads, Toor7 brings its next version itself, ILYRIUM, Z7 Arch (101) - checked in QEMU |
 | [`toor7-99/`](toor7-99/) | screens made for a laptop, smooth letters; Nora goes on the net by herself (98); the list of certificates put right (98) - **runs on the laptop** |
 | [`toor7-97/`](toor7-97/) | only Oberon and assembly; the Oberon system, the files of the house, the installer, every screen gold on violet - **tried on the laptop** |
 | [`stick9/`](stick9/) | the phone app that writes a `.pxp` package to a USB stick (Oberon, for Byz7) |
@@ -102,9 +113,9 @@ QEMU it did not show). The story is in [`toor7-89/sources/VERSIONS88.txt`](toor7
 **The list of certificates: use 98 or newer to go on the net.** From 69 to 97 (and in `android-a5/` and `fedora-f4/`) Nora and the Oberon trusted, by mistake, three certificates
 that are not in Mozilla's list: they belong to the network in which Claude works and had come in with that computer's list. Whoever holds their keys could have
 passed for any site. They are out since 98; the 111 that stay were compared one by one with Mozilla's list (`toor7-99/sources/oberon/roots98.py`).
-(The old Pixipogo of 89, kept in the menu of 99 and 101 as a way back, still has that list inside, but its Nora does not go on the net on bare metal.)
+(The old Pixipogo of 89, kept in the menu of 99 ... 102 as a way back, still has that list inside, but its Nora does not go on the net on bare metal.)
 
-**Big files over plain http: use 101.** In 98, 99 and 100 a big file that came over `http://` (not https) could have holes in it: the network part of Pixipogo threw bytes away
+**Big files over plain http: use 101 or newer.** In 98, 99 and 100 a big file that came over `http://` (not https) could have holes in it: the network part of Pixipogo threw bytes away
 when its buffer was almost full. Over https the connection broke instead. Mended in 101.
 
 **What ILYRIUM is worth.** While Viola was being written we counted the keys of ILYRIUM v1: at most 2^58, not 343^n (the password enters through one number of 32 bits, and the six cubes
@@ -114,7 +125,7 @@ ILYRIUM alone and are not for real secrets.
 ## Building
 
 The Oberon modules are compiled with **OLLX** (Oberon-07 → LLVM IR); the kernel's assembly part (`kernel.S`,
-`bridge1.s`) with clang as an assembler, and everything is linked with `ld.lld` (see `toor7-101/sources/build_native.py`; the Oberon: `toor7-101/sources/oberon/build.sh`).
+`bridge1.s`) with clang as an assembler, and everything is linked with `ld.lld` (see `toor7-102/sources/build_native.py`; the Oberon: `toor7-102/sources/oberon/build.sh`).
 Inside Toor7 itself: `OLLX.ELF` + `LLX.ELF`, no clang (open `Build.Tool` in the Oberon).
 Each version folder has a `VERSIONS…txt` that says what changed and what was tested.
 How the parts fit together (the kernel, the fairies, the contract between them, the servers): [ARCHITECTURE.md](ARCHITECTURE.md).

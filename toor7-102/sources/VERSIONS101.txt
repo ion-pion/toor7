@@ -1,0 +1,43 @@
+TOOR7-101 - files from the net, VIOLA, PORTIA, and Toor7 brings its next version itself (25.12.2026). Starts from Toor7-100.
+
+Pion: "we have video; I think we need download too and a way to update, and I have not seen Ilyrium and z7arch at the fairies".
+
+1. DOWNLOADS (Load1, Down1; in the Court: AUTOLYCUS, "a snapper-up of unconsidered trifles")
+   - in NORA a link to a file brings it, beside the pages, whatever its size (up to 2 GB); the right button of the mouse on a link or a picture: SAVE;
+     an answer that is a file and not a page is kept instead of being an error; a film of the net has the button SAVE IT;
+   - the arrow at the right of NORA's tools opens the list: how far, how fast, how long still; STOP, GO ON, OPEN, GIVE UP;
+   - a line that breaks is taken up again from the same byte; after a restart what was not whole waits, stopped, and goes on when asked;
+   - the room on the stick is looked at first; songs go to MUSIC, films to FILMS, pictures to PICTURES, books to BOOKS, the rest to SHARED.
+   Tls8 has two connections now, one for the pages and one for the files.
+2. A NEW VERSION (Renew1; TITANIA, LOOK FOR A NEW VERSION OF TOOR7)
+   - reads UPDATE.TXT of the newest release on GitHub over her own HTTPS; brings the package, compares its size and its SHA-256, writes only the files
+     that are different and reads each one again;
+   - the menu is changed last; the Toor7 of before stays right under the new one, with its own Pixipogo (PIXIOLD.ELF): the way back;
+   - the power may go at any moment: the old one starts, and the update is just begun again;
+   - a .pxp that lies on the stick (from the phone, toor7.local/files) can be installed the same way.
+   This one still goes on the stick with Stick 9; from the next one on Toor7 can do it alone.
+3. VIOLA (Viola1, Ily1, Ilyrium2): ILYRIUM.
+   - FILES: any file of the stick is locked with a password into NAME.ily and opened again. Inside is ILYRIUM, around it ChaCha20-Poly1305 with a key made
+     by PBKDF2-HMAC-SHA256 (262144 rounds);
+   - WORDS: a text through ILYRIUM v1 alone, the same bytes as ilyrium_v1.html and ILYRIUM.ELF.
+   Found while writing it: in ILYRIUM v1 the trajectory enters the key only through one number of 32 bits (KeySeed) and the six cubes have 3^6 x 7^6 = 2^26
+   settings: so there are at most 2^58 keys to try, not 343^n. That is why the files have the second cipher around them, and why the screen says so.
+   The new Ilyrium2 gives the same bytes as Ilyrium1, about six times quicker.
+4. PORTIA (Portia1, Arch2): Z7 ARCH. Mark files and pack them into one cube (.z7c), see what is in a cube, take all or one out, find a word, check every cell.
+   The same cubes as Z7 Arch 8 and as the word ARCH in the shell. The long work goes on while the screen, the music and the net go on (a second line of work:
+   Mesh8.Side, Turn, Rest - a coroutine, as in Modula-2).
+5. Repaired, old since Toor7-98: Tcp3 threw bytes away when its ring was almost full, so a big file or a film over plain http could come with holes in it.
+   Over https the connection broke instead. Now nothing is lost.
+6. The kernel: how much room there is, and whether the files are on the internal disk (call 14, kinds 12 and 13).
+
+Not yet: WebM (VP8, VP9); a signature on the packages (now: the certificate of GitHub and the SHA-256 written beside the package).
+
+Checked in QEMU only, not yet on the laptop: twelve downloads at once from a test site (http and https; redirects, chunks, a line that breaks four times, no
+Range, no length, no room, a page instead of the file), every file the same as the original; a film played while files came; the update from 101 to a
+pretended 102 over http and https, on the stick and on the internal disk, with the power cut ten times at different moments, twice exactly while the menu and
+Pixipogo were being changed: each time a Toor7 started and the second try finished it; packages cut, changed in one bit, or with names that lead out of the
+folder were refused; VIOLA's files against another ChaCha20-Poly1305 and PBKDF2 (Python), 40 damaged ones refused; her messages opened by ILYRIUM.ELF;
+PORTIA's cubes unpacked and compared, 30 damaged ones without a crash; every row of the menu; Toor7 builds itself again byte for byte.
+From GitHub itself only the way was checked (two redirects, Range), from another computer.
+
+Way back: the second row of the menu (Toor7-100), then Toor7-89 and Toor7-77; or Toor7-100.pxp with Stick 9.

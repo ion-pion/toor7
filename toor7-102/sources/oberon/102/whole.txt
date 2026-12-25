@@ -1,0 +1,289 @@
+  (* ---------- Toor7 alone on the disk (1i) ---------- *)
+
+  PROCEDURE Mb(low, high: INTEGER): INTEGER;   (* sectors (64 bits) -> MB *)
+  BEGIN RETURN high * 200000H + ASR(low, 11) MOD 200000H
+  END Mb;
+
+  PROCEDURE Amount(mb: INTEGER);
+  BEGIN IF mb >= 10240 THEN N((mb + 512) DIV 1024); S(" GB") ELSE N(mb); S(" MB") END
+  END Amount;
+
+  PROCEDURE Known(t: INTEGER);   (* the kind of a partition, from the beginning of its GUID *)
+  BEGIN
+    IF t = 0C12A7328H THEN S("what the laptop starts from (EFI)") ELSIF t = 0E6D6D379H THEN S("Linux, LVM") ELSIF (t = 0FC63DAFH) OR (t = 4F68BCE3H) THEN S("Linux")
+    ELSIF t = 0BC13C2FFH THEN S("Linux, /boot") ELSIF t = 0657FD6DH THEN S("Linux, swap") ELSIF t = 0EBD0A0A2H THEN S("files (Windows and others)") ELSIF t = 0E3C9E316H THEN S("Windows, reserved")
+    ELSIF t = 0DE94BBA4H THEN S("Windows, recovery") ELSE S("something else") END
+  END Known;
+
+  PROCEDURE Parts(d: INTEGER);   (* what is on disk d now *)
+    VAR b, e, i, k, c, j: INTEGER;
+  BEGIN
+    b := Uefi.Pages(5, 4, -1); k := 0;
+    IF Uefi.Sectors(FALSE, d, 1, 0, 1, b) THEN
+      IF (SYSTEM.GET32(b) = 20494645H) & (SYSTEM.GET32(b + 4) = 54524150H) & (SYSTEM.GET32(b + 84) = 128) & (SYSTEM.GET32(b + 76) = 0) & Uefi.Sectors(FALSE, d, SYSTEM.GET32(b + 72), 0, 32, b + 512) THEN
+        FOR i := 0 TO 127 DO e := b + 512 + i * 128;
+          IF SYSTEM.GET32(e) # 0 THEN INC(k);
+            IF k <= 8 THEN
+              S("      "); N(i + 1); S("  "); Amount(Mb(SYSTEM.GET32(e + 40) - SYSTEM.GET32(e + 32) + 1, SYSTEM.GET32(e + 44) - SYSTEM.GET32(e + 36))); S("  "); Known(SYSTEM.GET32(e));
+              IF SYSTEM.GET16(e + 56) # 0 THEN S(": "); j := 0; c := SYSTEM.GET16(e + 56); WHILE (j < 36) & (c # 0) DO IF (c < 32) OR (c > 126) THEN c := 63 END; Pen1.Char(c); INC(j); IF j < 36 THEN c := SYSTEM.GET16(e + 56 + 2 * j) END END END;
+              Ln
+            END
+          END
+        END
+      ELSIF Uefi.Sectors(FALSE, d, 0, 0, 1, b) THEN
+        IF (SYSTEM.GET8(b + 510) = 55H) & (SYSTEM.GET8(b + 511) = 0AAH) THEN
+          FOR i := 0 TO 3 DO e := b + 446 + i * 16; c := SYSTEM.GET8(e + 4);
+            IF c # 0 THEN INC(k); S("      "); N(i + 1); S("  "); Amount(Mb(SYSTEM.GET16(e + 12) + SYSTEM.GET16(e + 14) * 65536, 0)); S("  ");
+              IF (c = 83H) OR (c = 8EH) THEN S("Linux") ELSIF c = 7 THEN S("Windows") ELSE S("kind "); N(c) END; Ln
+            END
+          END
+        END
+      END
+    END;
+    IF k > 8 THEN S("      and "); N(k - 8); S(" more"); Ln ELSIF k = 0 THEN S("      nothing: no partitions"); Ln END;
+    Uefi.Free(b, 5)
+  END Parts;
+
+  PROCEDURE Reads(): INTEGER;   (* can the kernel of Toor7 read the disks here? 1 = there is an AHCI controller; else the class of another one, 0 = none *)
+    VAR b, d, f, c, x: INTEGER;
+  BEGIN x := 0;
+    FOR b := 0 TO 15 DO FOR d := 0 TO 31 DO FOR f := 0 TO 7 DO
+      SYSTEM.OUT32(0CF8H, LSL(1, 31) + b * 65536 + d * 2048 + f * 256);
+      IF SYSTEM.IN32(0CFCH) MOD 65536 # 0FFFFH THEN
+        SYSTEM.OUT32(0CF8H, LSL(1, 31) + b * 65536 + d * 2048 + f * 256 + 8); c := ASR(SYSTEM.IN32(0CFCH), 8) MOD 1000000H;
+        IF c = 010601H THEN x := 1 ELSIF (c DIV 65536 = 1) & (x # 1) THEN x := c DIV 256 END
+      END
+    END END END
+    RETURN x
+  END Reads;
+
+  PROCEDURE Random(): INTEGER;
+  BEGIN seed := seed * 1664525 + 1013904223 + Uefi.Tsc() RETURN seed
+  END Random;
+
+  PROCEDURE Guid(a: INTEGER);   (* 16 bytes at a: version 4, by chance *)
+    VAR x: INTEGER;
+  BEGIN
+    SYSTEM.PUT32(a, Random()); x := Random(); SYSTEM.PUT16(a + 4, x MOD 65536); x := Random(); SYSTEM.PUT16(a + 6, 4000H + ASR(x, 8) MOD 4096);
+    x := Random(); SYSTEM.PUT8(a + 8, 80H + ASR(x, 9) MOD 64); SYSTEM.PUT8(a + 9, ASR(x, 17) MOD 256); SYSTEM.PUT16(a + 10, ASR(Random(), 7) MOD 65536); SYSTEM.PUT32(a + 12, Random())
+  END Guid;
+
+  PROCEDURE Zero(a, n: INTEGER);
+    VAR i: INTEGER;
+  BEGIN i := 0; WHILE i < n DO SYSTEM.PUT32(a + i, 0); i := i + 4 END
+  END Zero;
+
+  PROCEDURE Letters(a: INTEGER; s: ARRAY OF CHAR);
+    VAR i: INTEGER;
+  BEGIN i := 0; WHILE (i < LEN(s)) & (s[i] # 0X) DO SYSTEM.PUT8(a + i, ORD(s[i])); INC(i) END
+  END Letters;
+
+  PROCEDURE Back(low, high, k: INTEGER; VAR l, h: INTEGER);   (* a sector k (small) before high:low *)
+  BEGIN l := low - k; h := high; IF (low >= 0) & (low < k) THEN DEC(h) END
+  END Back;
+
+  PROCEDURE Header(b, d, low, high: INTEGER; first: BOOLEAN; crcE: INTEGER; guid: INTEGER): BOOLEAN;   (* the head of the table: the one at the beginning, or its twin at the end of a disk of high:low sectors *)
+    VAR ml, mh, al, ah, el, eh, i: INTEGER;
+  BEGIN
+    Zero(b, 512); Back(low, high, 1, al, ah); ml := 1; mh := 0; el := 2; eh := 0;
+    IF ~first THEN ml := al; mh := ah; al := 1; ah := 0; Back(low, high, 33, el, eh) END;
+    SYSTEM.PUT32(b, 20494645H); SYSTEM.PUT32(b + 4, 54524150H); SYSTEM.PUT32(b + 8, 10000H); SYSTEM.PUT32(b + 12, 92);
+    SYSTEM.PUT32(b + 24, ml); SYSTEM.PUT32(b + 28, mh); SYSTEM.PUT32(b + 32, al); SYSTEM.PUT32(b + 36, ah); SYSTEM.PUT32(b + 40, 34);
+    SYSTEM.PUT32(b + 72, el); SYSTEM.PUT32(b + 76, eh); Back(low, high, 34, el, eh); SYSTEM.PUT32(b + 48, el); SYSTEM.PUT32(b + 52, eh);
+    FOR i := 0 TO 3 DO SYSTEM.PUT32(b + 56 + 4 * i, SYSTEM.GET32(guid + 4 * i)) END;
+    SYSTEM.PUT32(b + 80, 128); SYSTEM.PUT32(b + 84, 128); SYSTEM.PUT32(b + 88, crcE); SYSTEM.PUT32(b + 16, Uefi.Crc(b, 92))
+    RETURN Uefi.Sectors(TRUE, d, ml, mh, 1, b)
+  END Header;
+
+  PROCEDURE NewDisk(d, limit: INTEGER; VAR size: INTEGER): BOOLEAN;   (* one table, one partition, one empty FAT32 on disk d; at most limit sectors (0: as many as the kernel can count) *)
+    VAR low, high, block, flags, bus, tot, spc, fsz, res, data, last, z, b, i, n, x, y, mo, da, h, mi, l2, h2: INTEGER; ok: BOOLEAN;
+  BEGIN
+    Uefi.DiskInfo(d, low, high, block, flags, bus); z := Uefi.Pages(256, 4, -1); b := Uefi.Pages(5, 4, -1); ok := (z # 0) & (b # 0);
+    IF (high # 0) OR (low < 0) THEN last := 7FFFF000H ELSE last := low - 2048 END;   (* the kernel counts sectors in 31 bits: the first terabyte *)
+    IF (limit > 0) & (last > limit) THEN last := limit END;
+    tot := (last - 2048) DIV 2048 * 2048; size := tot DIV 2048;
+    IF tot < 16777216 THEN spc := 8 ELSIF tot < 33554432 THEN spc := 16 ELSIF tot < 67108864 THEN spc := 32 ELSE spc := 64 END;
+    fsz := (tot DIV spc + 129) DIV 128; res := 32 + (2048 - (32 + 2 * fsz) MOD 2048) MOD 2048; data := res + 2 * fsz; n := (tot - data) DIV spc;
+    IF ok THEN Zero(z, 1048576); i := 0; x := 2048 + data + spc;   (* the old table goes first, then the place of the new file system *)
+      WHILE ok & (i < x) DO y := x - i; IF y > 2048 THEN y := 2048 END; ok := Uefi.Sectors(TRUE, d, i, 0, y, z); i := i + y; IF i MOD 65536 = 0 THEN S(".") END END
+    END;
+    IF ok THEN   (* the file system *)
+      Zero(b, 512); SYSTEM.PUT8(b, 0EBH); SYSTEM.PUT8(b + 1, 58H); SYSTEM.PUT8(b + 2, 90H); Letters(b + 3, "TOOR7.7 "); SYSTEM.PUT8(b + 11, 0); SYSTEM.PUT8(b + 12, 2);
+      SYSTEM.PUT8(b + 13, spc); SYSTEM.PUT16(b + 14, res); SYSTEM.PUT8(b + 16, 2); SYSTEM.PUT8(b + 21, 0F8H); SYSTEM.PUT16(b + 24, 63); SYSTEM.PUT16(b + 26, 255);
+      SYSTEM.PUT32(b + 28, 2048); SYSTEM.PUT32(b + 32, tot); SYSTEM.PUT32(b + 36, fsz); SYSTEM.PUT32(b + 44, 2); SYSTEM.PUT16(b + 48, 1); SYSTEM.PUT16(b + 50, 6);
+      SYSTEM.PUT8(b + 64, 80H); SYSTEM.PUT8(b + 66, 29H); SYSTEM.PUT32(b + 67, Random()); Letters(b + 71, "TOOR7      FAT32   "); SYSTEM.PUT32(b + 90, 0FDEBF4FAH); SYSTEM.PUT8(b + 510, 55H); SYSTEM.PUT8(b + 511, 0AAH);
+      ok := Uefi.Sectors(TRUE, d, 2048, 0, 1, b) & Uefi.Sectors(TRUE, d, 2054, 0, 1, b);
+      Zero(b, 512); SYSTEM.PUT32(b, 41615252H); SYSTEM.PUT32(b + 484, 61417272H); SYSTEM.PUT32(b + 488, n - 1); SYSTEM.PUT32(b + 492, 3); SYSTEM.PUT32(b + 508, LSL(0AA55H, 16));
+      ok := ok & Uefi.Sectors(TRUE, d, 2049, 0, 1, b) & Uefi.Sectors(TRUE, d, 2055, 0, 1, b);
+      Zero(b, 512); SYSTEM.PUT32(b, 0FFFFFF8H); SYSTEM.PUT32(b + 4, 0FFFFFFFH); SYSTEM.PUT32(b + 8, 0FFFFFFFH);
+      ok := ok & Uefi.Sectors(TRUE, d, 2048 + res, 0, 1, b) & Uefi.Sectors(TRUE, d, 2048 + res + fsz, 0, 1, b);
+      Zero(b, 512); Letters(b, "TOOR7      "); SYSTEM.PUT8(b + 11, 8); IF ~Uefi.Time(y, mo, da, h, mi) THEN y := 2026; mo := 12; da := 25; h := 0; mi := 0 END;
+      SYSTEM.PUT16(b + 22, h * 2048 + mi * 32); SYSTEM.PUT16(b + 24, (y - 1980) * 512 + mo * 32 + da); ok := ok & Uefi.Sectors(TRUE, d, 2048 + data, 0, 1, b)
+    END;
+    IF ok THEN   (* the table: its twin at the end, then the one at the beginning, then the old kind of table that says "GPT" *)
+      Zero(b, 20480); x := b + 512; SYSTEM.PUT32(x, 0C12A7328H); SYSTEM.PUT32(x + 4, 11D2F81FH); SYSTEM.PUT32(x + 8, 0A0004BBAH); SYSTEM.PUT32(x + 12, 3BC93EC9H); Guid(x + 16);
+      SYSTEM.PUT32(x + 32, 2048); SYSTEM.PUT32(x + 40, 2048 + tot - 1); SYSTEM.PUT16(x + 56, ORD("T")); SYSTEM.PUT16(x + 58, ORD("O")); SYSTEM.PUT16(x + 60, ORD("O")); SYSTEM.PUT16(x + 62, ORD("R")); SYSTEM.PUT16(x + 64, ORD("7"));
+      y := Uefi.Crc(x, 16384); Guid(b + 17408); Back(low, high, 33, l2, h2);
+      ok := Uefi.Sectors(TRUE, d, l2, h2, 32, x) & Header(b, d, low, high, FALSE, y, b + 17408) & Uefi.Sectors(TRUE, d, 2, 0, 32, x) & Header(b, d, low, high, TRUE, y, b + 17408);
+      Zero(b, 512); SYSTEM.PUT8(b + 448, 2); SYSTEM.PUT8(b + 450, 0EEH); SYSTEM.PUT8(b + 451, 255); SYSTEM.PUT8(b + 452, 255); SYSTEM.PUT8(b + 453, 255); SYSTEM.PUT16(b + 454, 1);
+      IF high # 0 THEN x := -1 ELSE x := low - 1 END; SYSTEM.PUT16(b + 458, x MOD 65536); SYSTEM.PUT16(b + 460, ASR(x, 16) MOD 65536); SYSTEM.PUT8(b + 510, 55H); SYSTEM.PUT8(b + 511, 0AAH);
+      ok := ok & Uefi.Sectors(TRUE, d, 0, 0, 1, b) & Uefi.Flush(d)
+    END;
+    IF z # 0 THEN Uefi.Free(z, 256) END; IF b # 0 THEN Uefi.Free(b, 5) END
+    RETURN ok
+  END NewDisk;
+
+  PROCEDURE Prepared(d: INTEGER): INTEGER;   (* the volume that the Gate made on disk d, -2 = none *)
+    VAR i, v: INTEGER;
+  BEGIN v := -2; nv := Uefi.Look();
+    FOR i := 0 TO nv - 1 DO IF (v = -2) & (Uefi.DiskOf(i) = d) THEN IF Marked(i) THEN v := i END END END
+    RETURN v
+  END Prepared;
+
+  PROCEDURE Word(w: ARRAY OF CHAR): BOOLEAN;   (* he must write w, then Enter; Esc = no *)
+    VAR t: ARRAY 16 OF CHAR; n, k, i: INTEGER; res: INTEGER;
+  BEGIN n := 0; res := 0;
+    WHILE res = 0 DO k := Pen1.Key();
+      IF k = -1 THEN Uefi.Stall(10000)
+      ELSIF (k = 27) OR (k = 1023) THEN res := 2
+      ELSIF (k = 13) OR (k = 10) THEN IF n > 0 THEN res := 2; IF n = Length(w) THEN res := 1; FOR i := 0 TO n - 1 DO IF t[i] # w[i] THEN res := 2 END END END END
+      ELSIF (k > 32) & (k < 127) & (n < 12) THEN IF (k >= 97) & (k <= 122) THEN k := k - 32 END; t[n] := CHR(k); INC(n); Pen1.Char(k)
+      END
+    END;
+    Ln
+    RETURN res = 1
+  END Word;
+
+  PROCEDURE Trim(VAR s: ARRAY OF CHAR);   (* without the spaces at the end *)
+    VAR n: INTEGER;
+  BEGIN n := Length(s); WHILE (n > 0) & (s[n - 1] <= " ") DO DEC(n) END; s[n] := 0X
+  END Trim;
+
+  PROCEDURE Pick(): INTEGER;   (* which disk, when there are more; -1 = none *)
+    VAR i, k, low, high, block, flags, bus: INTEGER; s: Name;
+  BEGIN k := -1; IF nd = 1 THEN k := 0 END;
+    IF nd > 1 THEN
+      Pen1.Clear; Pen1.Color(14); Ln; S("  Toor7 alone: on which disk?"); Ln; Ln; Pen1.Color(7);
+      FOR i := 0 TO nd - 1 DO Uefi.DiskInfo(cand[i], low, high, block, flags, bus); Pen1.Color(15); S("  "); N(i + 1); S("  "); Amount(Mb(low, high)); IF Uefi.DiskName(cand[i], s) THEN Trim(s); S("  "); S(s) END; Ln; Pen1.Color(7); Parts(cand[i]); Ln END;
+      S("  A digit chooses, any other key = back"); REPEAT i := Pen1.Key(); IF i = -1 THEN Uefi.Stall(10000) END UNTIL i # -1; IF (i >= 49) & (i - 49 < nd) THEN k := i - 49 END
+    END;
+    IF k >= 0 THEN k := cand[k] END
+    RETURN k
+  END Pick;
+
+  PROCEDURE Whole;
+    VAR d, low, high, block, flags, bus, k, try, limit, size, v, was: INTEGER; s: Name; ok, go, again: BOOLEAN;
+  BEGIN
+    again := FALSE; d := Pick();
+    IF d >= 0 THEN
+      Uefi.DiskInfo(d, low, high, block, flags, bus); seed := Uefi.Tsc() + low; k := Reads();
+      Pen1.Clear; Pen1.Color(14); Ln; S("  Toor7 alone on the disk"); Ln; Ln; Pen1.Color(7);
+      S("  The disk: "); Pen1.Color(15); Amount(Mb(low, high)); IF Uefi.DiskName(d, s) THEN Trim(s); S("  "); S(s) END; Pen1.Color(7); Ln; S("    on it now:"); Ln; Parts(d); Ln;
+      All(TRUE); was := nfile;
+      IF (k # 1) OR (bus = 3) OR (bus = 4) THEN Ln; Pen1.Color(12);
+        IF (bus = 3) OR (k = 0108H) THEN S("  This is an NVMe disk: Toor7 cannot read it yet. Nothing was changed.") ELSIF k = 0104H THEN S("  The disks are in RAID mode: set SATA to AHCI in the BIOS, then come back.")
+        ELSE S("  Toor7 cannot read the disks of this laptop (it wants SATA, AHCI). Nothing was changed.") END;
+        Pen1.Color(7); Ln; Ln; S("  press a key"); IF Yes() THEN END; message := "nothing was changed"
+      ELSIF nfile < 20 THEN message := "the stick is not complete: write it again with Stick 9. Nothing was changed"
+      ELSE
+        v := Prepared(d); IF v # -2 THEN On(v); IF Uefi.Size("\TOOR7\limine.conf") > 0 THEN v := -2 END END;
+        IF v # -2 THEN S("  The Gate has already made it empty for Toor7: what is left is the copying."); Ln; Ln; Pen1.Color(15); S("  Y = go on     any other key = no "); Pen1.Color(7); go := Yes(); Ln
+        ELSE
+          S("  What it does:"); Ln; Pen1.Color(12);
+          S("    - ERASES THE WHOLE DISK: all that is in the list above"); IF other # -2 THEN S(", "); S(otherTitle); S(" too") END; S(". There is no way back"); Pen1.Color(7); Ln;
+          S("    - makes one partition for Toor7 and copies the stick there ("); N(nfile); S(" files, "); N(nkb DIV 1024 + 1); S(" MB,"); Ln; S("      with the music, pictures, films, books and shared files), then compares every file"); Ln;
+          S("    - puts the Gate first in the laptop's boot list. After that the stick is not needed"); Ln;
+          IF (high # 0) OR (low < 0) THEN S("    (of this disk Toor7 can use only the first 1024 GB)"); Ln END; Ln;
+          Pen1.Color(15); S("  Write  ERASE  and press Enter to do it.     Esc = no, go back"); Ln; Ln; S("  > "); go := Word("ERASE"); Pen1.Color(7)
+        END;
+        IF ~go THEN message := "nothing was changed"
+        ELSE
+          try := 0; ok := FALSE; Ln;
+          WHILE ~ok & (try < 3) DO
+            limit := 0; IF try = 1 THEN limit := 251658240 ELSIF try = 2 THEN limit := 16777216 END; message := "";   (* 120 GB, 8 GB *)
+            IF v = -2 THEN
+              S("  1  a new table and an empty file system "); ok := Uefi.Drop(d);
+              IF ~NewDisk(d, limit, size) THEN message := "I can't write to this disk: Toor7 is not on it"; try := 9
+              ELSE S(" "); Amount(size); Ln;
+                IF ok THEN Uefi.Join(d); v := Prepared(d) END;
+                IF v = -2 THEN try := 9; again := TRUE; message := "The disk is ready. The laptop starts again now, from the stick: I go on from there (the key I)" END
+              END
+            END;
+            ok := FALSE;
+            IF v # -2 THEN
+              target := v; there := FALSE; S("  2  copying and comparing "); All(FALSE); Ln;
+              IF nbad = 0 THEN ok := ~made OR WriteConf(); IF ~ok THEN message := "I can't write the menu to the disk"; try := 9 END
+              ELSE message := "it stopped at "; Add(message, bad); IF fromStick THEN try := 9 END
+              END;
+              IF ~ok & (try < 2) THEN Pen1.Color(12); S("     "); S(message); Ln; Pen1.Color(7); S("     once more, with a smaller partition"); Ln; v := -2; WHILE (try < 2) & (((try = 0) & (size <= 122880)) OR ((try = 1) & (size <= 8192))) DO INC(try) END END
+            END;
+            IF ~ok THEN INC(try) END
+          END;
+          IF ok THEN
+            S("     "); N(nfile); S(" files copied and compared ("); N(nkb DIV 1024); S(" MB)"); IF nskip > 0 THEN S("; "); N(nskip); S(" had no room") END; Ln;
+            S("  3  the Gate, in two places, and first in the boot list "); Ln;
+            IF (nfile >= was) & GateToDisk(TRUE) THEN
+              ok := Uefi.Flush(d); Ln; Pen1.Color(10); S("  Done. Toor7 has this disk for itself."); Ln; S("  Take the stick out and press a key: the laptop starts again, from its own disk."); Pen1.Color(7); Ln;
+              WHILE Pen1.Key() = -1 DO Uefi.Stall(10000) END; Uefi.Reset
+            ELSIF message[0] = 0X THEN message := "not all the files came to the disk: try again"
+            END
+          END;
+          Ln; IF again THEN Pen1.Color(15) ELSE Pen1.Color(12) END; S("  "); S(message); Pen1.Color(7); Ln; Ln; S("  press a key"); IF Yes() THEN END; IF again THEN Uefi.Reset END
+        END
+      END
+    END
+  END Whole;
+
+  PROCEDURE Setup;   (* the page of the installer *)
+    VAR k, a, w: INTEGER;
+  BEGIN
+    IF ~woken THEN woken := TRUE; Pen1.Clear; Pen1.Color(7); Ln; S("  Looking for all the disks ..."); Ln; Uefi.Wake; Scan; Set(otherName, otherTitle) END;   (* a firmware in a hurry shows only the first one *)
+    Pen1.Clear; Pen1.Color(14); Ln; S("  Toor7 on the disk of this laptop"); Ln; Ln; k := 0; a := 0; w := 0;
+    IF there THEN INC(k); a := k; Pen1.Color(15); S("  "); N(k); S("  Bring the Toor7 on the disk up to date from this stick"); Ln; Pen1.Color(7); S("       your own files there stay as they are"); Ln; Ln
+    ELSIF target # -2 THEN INC(k); a := k; Pen1.Color(15); S("  "); N(k); S("  Next to "); S(otherTitle); Ln; Pen1.Color(7); S("       one folder on the boot partition. Deletes nothing, but there is little room for films"); Ln; Ln
+    END;
+    IF nd > 0 THEN INC(k); w := k; Pen1.Color(15); S("  "); N(k); S("  Toor7 alone: the whole disk is its own"); Ln; Pen1.Color(12); S("       everything on the disk is erased"); IF other # -2 THEN S(", "); S(otherTitle); S(" too") END; Pen1.Color(7); S(". It shows the disk and asks again first"); Ln; Ln
+    ELSE S("     (Toor7 alone: I see no disk inside this laptop that it could have)"); Ln; Ln
+    END;
+    Pen1.Color(8); S("  A digit chooses, any other key = back"); Pen1.Color(7); Ln;
+    REPEAT k := Pen1.Key(); IF k = -1 THEN Uefi.Stall(10000) END UNTIL k # -1;
+    IF (a > 0) & (k = 48 + a) THEN Install ELSIF (w > 0) & (k = 48 + w) THEN Whole ELSE message := "nothing was changed" END
+  END Setup;
+
+  PROCEDURE NewGate;   (* an update left a newer Gate for the disk: GATE.NEW, next to limine.conf *)
+    VAR p: Line; b, m, i: INTEGER; ok: BOOLEAN;
+  BEGIN
+    On(-1); Set(base, p); Add(p, "\GATE.NEW"); m := Uefi.Size(p);
+    IF (m > 40000) & (m < 4000000) & (base[0] # 0X) THEN
+      b := Uefi.Pages(m DIV Page + 1, 4, -1); ok := (b # 0) & (Uefi.Read(p, b, m) = m); IF ok THEN ok := (SYSTEM.GET8(b) = 4DH) & (SYSTEM.GET8(b + 1) = 5AH) END;
+      IF ok THEN ok := FALSE; i := 0; WHILE ~ok & (i < m - 16) DO ok := (SYSTEM.GET32(b + i) = 726F6F54H) & (SYSTEM.GET32(b + i + 4) = 61472037H) & (SYSTEM.GET32(b + i + 8) = 31206574H); INC(i) END END;   (* "Toor7 Gate 1" *)
+      IF ok THEN IF SameFile("\EFI\TOOR7\GATE.EFI", b, m) THEN ok := FALSE END END;   (* it is the one that is here already *)
+      IF ok THEN   (* first the twin, then the one we start from: one of them is always whole *)
+        IF alone THEN ok := WriteSame("\EFI\BOOT\BOOTX64.EFI", b, m) END; IF ok THEN ok := WriteSame("\EFI\TOOR7\GATE.EFI", b, m) END;
+        IF ok THEN message := "the Gate on the disk is the new one from the next start on" ELSE message := "the new Gate could not be written: the old one stays" END
+      END;
+      IF Uefi.Delete(p) THEN END; IF b # 0 THEN Uefi.Free(b, m DIV Page + 1) END
+    END
+  END NewGate;
+
+  PROCEDURE Request(): INTEGER;   (* what the kernel asked before it started again: 0 nothing, 1 off, 2 the installer *)
+    VAR p: Line; b, m, r, i, y, mo, d, h, mi, x, day: INTEGER; ok: BOOLEAN;
+
+    PROCEDURE Two(a: INTEGER): INTEGER; BEGIN RETURN (SYSTEM.GET8(a) - 48) * 10 + SYSTEM.GET8(a + 1) - 48 END Two;
+
+  BEGIN r := 0;
+    IF stick # -2 THEN
+      On(stick); Set(base, p); Add(p, "\GATE.TXT"); m := Uefi.Size(p);
+      IF m > 0 THEN
+        b := Uefi.Pages(1, 4, -1); FOR i := 0 TO 1023 DO SYSTEM.PUT32(b + 4 * i, 0) END; IF m > 100 THEN m := 100 END; m := Uefi.Read(p, b, m); IF Uefi.Delete(p) THEN END;
+        IF SYSTEM.GET8(b) = ORD("o") THEN r := 1 ELSIF SYSTEM.GET8(b) = ORD("i") THEN r := 2 END;
+        i := 0; WHILE (i < 40) & (SYSTEM.GET8(b + i) # 10) DO INC(i) END; INC(i);   (* the second line: YYMMDDhhmm, the clock of the board *)
+        IF (r > 0) & (SYSTEM.GET8(b + i) >= 48) & Uefi.Time(y, mo, d, h, mi) THEN
+          day := Two(b + i + 4); x := (h * 60 + mi - Two(b + i + 6) * 60 - Two(b + i + 8)) MOD 1440; ok := (x <= 6) & ((day = d) OR (h * 60 + mi < 6)); IF ~ok THEN r := 0 END
+        END;
+        Uefi.Free(b, 1)
+      END
+    END
+    RETURN r
+  END Request;
+

@@ -1,0 +1,2 @@
+MODULE T; IMPORT AvcT1, AvcB1, AvcP1, Avc1;
+BEGIN END T.

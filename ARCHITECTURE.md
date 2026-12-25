@@ -1,7 +1,7 @@
-# How Toor7 is built (Toor7-101)
+# How Toor7 is built (Toor7-102)
 
 One page for anyone who wants to understand, judge or extend Toor7: a person, or a model that has never seen it.
-Everything here is taken from the sources in `toor7-101/sources/`.
+Everything here is taken from the sources in `toor7-102/sources/`.
 
 ## The two worlds
 
@@ -19,10 +19,14 @@ Linux programs (static x86-64 ELF) run as ring-3 tasks too, through a Linux syst
 
 ## Boot
 
-UEFI firmware → **Toor7 Gate 1h** (`sources/gate/`, Oberon + asm) reads `limine.conf` from the stick (without it, it makes the
+UEFI firmware → **Toor7 Gate 1i** (`sources/gate/`, Oberon + asm) reads `limine.conf` from the stick (without it, it makes the
 menu from the kernels it finds), draws the menu (the last entry first), sets the size of the screen (the one the panel asks for, or the one chosen
 with M), loads the kernel (multiboot1 ELF) and jumps to it. It is also the installer: it copies Toor7 into the folder `\TOOR7` of the boot partition of the
-disk, next to the other system, and puts itself first in the boot list; the key D takes everything out again. Limine is no longer there.
+disk, next to the other system, and puts itself first in the boot list; the key D takes everything out again. Or it takes the whole disk (102): a new GPT with one partition, FAT32, the
+folder `\TOOR7` in it, and itself in `EFI\TOOR7\GATE.EFI` and `EFI\BOOT\BOOTX64.EFI`. The table and the empty file system are written sector by sector; the files go through the
+firmware's own FAT driver, so that what comes back when they are compared is what the firmware will see at the next start. Limine is no longer there.
+The Gate and the kernel talk through a record in memory (the command line, the free memory, the screen, since 1i where the ACPI tables are) and, the other way, through `GATE.TXT`: "install" or
+"off", with the hour, good for a few minutes. `GATE.NEW` is a newer Gate that an update left for the disk.
 The kernel: memory map (`Memory1`), screen, interrupts, clock (`KBase`), the USB stick (xHCI + mass storage) or the internal disk (`Disk1`, AHCI)
 and FAT32 (`Fat9`, `Files2`), network (`Net2`), then the first program from the command line: `init=NAME.ELF`
 (default `INIT.ELF`). Command line words: `disk` = the files are in the folder TOOR7 of the disk (the Gate adds it), `cubenet` = network on, `tz=+2` = time zone, `hlt` = the idle processor sleeps on
@@ -46,7 +50,7 @@ This is the border between the two worlds. Today it is partly written in code co
 | 4 | close(h) | 11 | screen(kind): 0 = the pixels, 1 = the input |
 | 5 | time() in ms | 12 | cube(message, len, answer, cap) |
 | 6 | sleep(ms) | 13 | net(kind, cell, place, n) – see below |
-| | | 14 | dir(kind, …) – files for Linux programs; how much room there is and whether the files are on the internal disk (101) |
+| | | 14 | dir(kind, …) – files for Linux programs; how much room there is and whether the files are on the internal disk (101), which disks are inside (102) |
 | | | 15 | link(kind, …) – programs with pipes, the console, the traps of the caller, words for the kernel (used by the Oberon) |
 
 The return to a fairy is `sysret`: STAR must hold 0x13, with the 3 of ring 3 already in it. Intel adds it by itself, AMD does not
@@ -146,7 +150,7 @@ list each other in `corners.txt` (`k NAME HOST:PORT`) and visit each other's cub
 - **OLLX** (`native/`): Oberon-07 → LLVM IR. On Linux it also exists as a Java program; inside Toor7 it is `OLLX.ELF`.
 - **LLX** (`llx/`): LLVM IR → x86-64 machine code → ELF, with no clang, assembler or linker. About the speed of clang -O0.
 - Inside Toor7: the lines of `Build.Tool` (in the Oberon) rebuild the modules, OBERON.ELF, OLLX, LLX and Pixipogo, byte for byte.
-- On Linux: `python3 build_native.py` (kernel; the same script name in `pixipogo/`, `keytest/`, `init/`), `gate/bg1h.sh` (the Gate), `oberon/build.sh` (the Oberon).
+- On Linux: `python3 build_native.py` (kernel; the same script name in `pixipogo/`, `keytest/`, `init/`), `gate/bg1i.sh` (the Gate), `oberon/build.sh` (the Oberon).
   The kernel, the Gate and Pixipogo pass through clang (LLVM) there; OLLX.ELF, LLX.ELF, OBERON.ELF and its modules do not.
 
 ## Known weak points (honest)
@@ -156,6 +160,7 @@ list each other in `corners.txt` (`k NAME HOST:PORT`) and visit each other's cub
 - The sound stream travels in hidden screen rows (on every platform the same, but it is a trick, not an interface).
 - Inside the kernel, Oberon's safety is often bypassed (`SYSTEM.GET/PUT`, buffers at hand-placed addresses); all drivers
   run in ring 0; one CPU core; FAT32 has no journal.
+- Switching off does not run the AML of the board (`_PTS`): it writes to the ports of ACPI, and if nothing happens the Gate asks the firmware.
 - `/files`, `/terminal` and `/update` use plain HTTP and a 6-digit password; 9P has no authentication. Fine at home, not on the
   internet.
 - The update trusts GitHub (its certificate, and the SHA-256 written beside the package); the packages are not signed yet.
