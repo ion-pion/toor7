@@ -1,0 +1,31 @@
+TOOR7-99 - a face made for a laptop (24.12.2026). Starts from Toor7-98.
+
+Pion: "finish the design, the screen of the phone, stretched, does not look good, and make the sound at the start smaller", then "and maybe raise the
+resolution if it can be done". The panel of the laptop has 1366 x 768 points and Toor7 already used all of them, so the points could not be more; but the
+letters were made of squares of 2, 3 or 4 points. Now every point counts.
+
+1. Letters (Letters1, new; Mesh8.Dab in assembly). The strokes of the letters of the Oberon (Fonts), at any size, with soft edges, in Pixipogo too. Labels
+   written in capitals are shown as words. NORA has the same letters, with the Romanian ones.
+2. Shapes and cubes (Gl1, OllGL7, OllGL6). Round boxes, rings, lines, triangles and icons have soft edges. A scene in 3D may have a window of its own
+   (OllGL6.View), drawn twice as wide and as high and brought down. The triangle with depth is in assembly, in whole numbers (Mesh8.Tri); a cube draws
+   only the sides that look at the eye. In the same virtual machine the desk makes 23 pictures a second where it made 16.
+3. A wide screen (1000 points or more; below that all stays as it was):
+   - the desk: the clock and what goes on at the left, the cube large at the right, eleven fairies in a row, each with her name and what she does;
+   - the same row, small, at the bottom of the other screens (not under the synth, the player and the shell): one click from anywhere, with a name over
+     the icon under the pointer and a mark under the one that is open;
+   - the Court in nine columns; PUCK with the spiral beside the list; ROBIN in two columns; the calculator, the clock, the notes, the player as sheets in the
+     middle; HERNE with the forest at the left and the rest beside it;
+   - NORA 51: one row of tools at the top (back, start, tabs, the address, the star, A- A+), the page in a column that is good to read; an address or a field
+     is written on the page itself; Esc leaves it.
+4. The start: the notes of Pixipogo at an eighth of their loudness, the four of the kernel at 8 instead of 60. TITANIA has a switch, SOUND AT THE START, for
+   those of Pixipogo. The log and the name at the left, the cube at the right.
+5. The rows under the picture that carry the sound are not shown any more (kernel.S, call 11).
+6. Small things: the first letter pressed in the Court goes to its fairy at once; COBWEB has its list on a screen of 800 x 600 too; the manual says what is here.
+
+7. 99b: WEB2.ELF is out of the package. It was an old trial (a page from the net, from the command line), started by nothing, and it still had inside the list
+   of certificates from before 98, with the three that are not Mozilla's. All the rest is as in 99, the same byte for byte. (The old Pixipogo of Toor7-89,
+   kept in the menu as the way back, has that list too, but its NORA does not go on the net on bare metal.)
+
+Checked in QEMU at 1360 x 768, 1280 x 800, 1024 x 768, 1920 x 1080 and 800 x 600. Not tried on the laptop.
+
+Way back: Toor7-98.pxp, then Toor7-97.pxp; in the menu, Toor7-89 and Toor7-77.

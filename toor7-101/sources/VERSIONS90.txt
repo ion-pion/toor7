@@ -1,0 +1,33 @@
+TOOR7-90 - the keyboard everywhere, and fairies that are built, not sketched (23.12.2026). Starts from Toor7-89.
+
+Pion, with 89 on the laptop: in the shell F1, F2 and help do nothing; the fairies are only sketched. Both were true.
+
+The kernel
+1. Keyboard1: the pointer stayed only while the mouse moved. On a fairy's panel the input is put back as it was after every
+   step, so a still mouse jumped back to the middle and a held button was seen for one step of 15 ms. An old bug (77 has it).
+   Now the place and the button are written at every step.
+2. Keyboard1: the numeric keys are a mouse, for when there is none: 8 2 4 6 7 9 1 3 move, 5 clicks (held = drag), 0 holds.
+3. Kernel1: the shell and the kernel share the line. At the shell's prompt the words help, tasks, wifi, start, stop, clear,
+   updates, update, back, reboot are the kernel's, the rest goes to BusyBox. F2 with nothing running starts Pixipogo.
+   In Pixipogo: F1, then "shell" = BusyBox next to it, "exit" ends it.
+Pixipogo 51
+4. The keys on every screen (CubN58.Hand): arrows and Enter, Esc = back to the desk, a letter in the Court = the next fairy with
+   it, Page Up / Down in lists and texts. MUSTARDSEED takes digits and + - * / =; ARIEL is a piano on A S D F G H J K (W E T Y U
+   the black keys, Z X the octave); MOTH: arrows, Space; HERNE: arrows; the shell keeps its last 20 lines (up, down); the editor
+   has arrows, Home, End, Delete, and Esc saves and closes. With real keys the drawn keyboard is gone and the text has its room.
+5. Synth9: the kernel tells the speed of the sound card a moment after the fairy starts; the synth had already chosen 44100 for
+   a card of 48000, so everything sounded 9 % too high on bare metal. Now it listens again. (La = 440 Hz, measured.)
+6. PHILOMEL (Fairies6, Song1): plays .mp3 .wav .cri from the stick (/MUSIC, /DOWNLOAD, /PIXIPOGO, one folder deeper). The MP3
+   decoder is ours, in Oberon: Mp31, written after minimp3 (public domain). MPEG 1, 2, 2.5, mono, stereo, any bit rate.
+   Compared with minimp3 on 27 files (its own test vectors too): never more than 1 of 32768 apart; 450 damaged files, no crash.
+   The .cri songs are those of Cri Cri, on the old cube. The cube shines with the music: 49 rows, 49 frequencies.
+7. IRIS (Fairies6): .jpg .png .gif .webp from the stick, with the picture beside the list; Enter = the whole screen.
+8. PEASEBLOSSOM (Fairies6): .txt books, two pages side by side, UTF-8, she remembers the page. On the stick: A Midsummer Night's
+   Dream (public domain), where the fairies got their names.
+9. COBWEB, TITANIA, MOTH fit a wide screen. The colours of CATCH, TOUCH and BOUNCE are right (red and blue were changed).
+10. rtu1.s: files are read 16 KB at a time, not 512 bytes. Gl1: screens up to 1920 x 1200, 6 million texture pixels.
+
+Checked in QEMU at 1360 x 768 with the keyboard and the mouse; the sound recorded and compared with the originals; Pixipogo
+built by Toor7 itself (OLLX + LLX, 54 s) runs too. Not yet tried on the laptop.
+Still only for the phone: JUNO (video), CERES (recorder), PDF books, the clipboard.
+Rollback: Toor7-89 in the menu starts its own Pixipogo (PIXI89.ELF).

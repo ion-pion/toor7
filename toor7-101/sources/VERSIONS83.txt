@@ -1,0 +1,32 @@
+TOOR7-83 - the repairs after the check of the repository (21.12.2026). Starts from Toor7-82.
+
+1. Gate 1b on the stick (EFI/BOOT/BOOTX64.EFI). On Pion's ASUS laptop every version stopped at
+   "memory at 00100000 is taken by the firmware". Gate 1b loads the kernel into free memory first and copies it to
+   1 MB only after ExitBootServices, when the firmware no longer owns that memory. Toor7-82 still had the old Gate 1.
+2. Nora 50 (PIXIPOGO.ELF and PIXIL.ELF): the keyboard scrolls the page - Up / Down a few lines, Page Up / Page Down
+   (and Space) a screen, Home / End the top and the end, Esc or Backspace = BACK. Keys typed in the address bar or a
+   form are not taken by the page. Pion: "nu pot scrola nici cu tastele".
+   CubN58 = CubN57 that uses Nora 50.
+3. Keyboard1: Page Up (1092) and Page Down (1093), as on Android (1000 + the key code).
+4. Fat8: the last Romanian names inside (gata, gasit, cale, nume, liber, ...) are English now. The machine code is
+   the same as in Toor7-82 (checked: the disassembly of Fat8.o is identical).
+5. Synth 9c (in PIXIPOGO.ELF, PIXIL.ELF and Toor7 F3): the synth fits short screens. On 1280 x 800 (and the 720 of a
+   window) the piano went down past the picture, into the 20 rows that carry the samples - so on Fedora the sound was
+   gone or a buzz, and the piano looked wrong (the white keys were cut shorter than the black ones). Now the grid and the
+   piano shrink to fit, VOLUME and SILENCE go up beside the note, the SEQ steps shrink, and the synth never draws below
+   its picture. On the tall phone screen nothing changes. (The module keeps its name Synth9, so the games that use it
+   stay unchanged.)
+6. The title of the Gate says "Toor7 Gate 1b".
+7. DEMO.SH and O8.SH print English.
+
+Toor7 F3 (Fedora, folder fedora-f3): F2 + Nora 50 + Synth 9c, and its window sends the mouse wheel and the special
+keys. Install with sh install.sh; F2 stays as rollback. On bare metal the synth is still silent: Toor7's sound driver
+(Sound1) does not take the synth's samples yet - that is the next step for sound on the laptop.
+
+Not changed: the kernel is Toor7-82 with the three changes above (239 064 bytes). Pixipogo made by LLX is rebuilt the
+same way as in 82 (OLLX @PLIST.TXT, LLX -t PIXIL.ELF @PLL.TXT).
+Important for 77..81: those versions still have the Fat8 bug that 82 fixed (the 5th..16th open file could get a few
+wrong bytes). Use 82 or 83.
+Checked in QEMU (OVMF, the stick as USB): Gate 1b starts Toor7-83, the shell, Pixipogo (clang) and Pixipogo (LLX),
+the synth (all 4 tabs) and Nora's scrolling checked in Toor7 F3, which runs the same modules.
+Rollback: Toor7-82 (in the boot menu), and Toor7-77, the reference.

@@ -1,7 +1,7 @@
-# How Toor7 is built (Toor7-99)
+# How Toor7 is built (Toor7-101)
 
 One page for anyone who wants to understand, judge or extend Toor7: a person, or a model that has never seen it.
-Everything here is taken from the sources in `toor7-99/sources/`.
+Everything here is taken from the sources in `toor7-101/sources/`.
 
 ## The two worlds
 
@@ -46,7 +46,7 @@ This is the border between the two worlds. Today it is partly written in code co
 | 4 | close(h) | 11 | screen(kind): 0 = the pixels, 1 = the input |
 | 5 | time() in ms | 12 | cube(message, len, answer, cap) |
 | 6 | sleep(ms) | 13 | net(kind, cell, place, n) – see below |
-| | | 14 | dir(kind, …) – files for Linux programs |
+| | | 14 | dir(kind, …) – files for Linux programs; how much room there is and whether the files are on the internal disk (101) |
 | | | 15 | link(kind, …) – programs with pipes, the console, the traps of the caller, words for the kernel (used by the Oberon) |
 
 The return to a fairy is `sysret`: STAR must hold 0x13, with the 3 of ring 3 already in it. Intel adds it by itself, AMD does not
@@ -92,7 +92,19 @@ strokes, at any size, and keeps them. The parts that touch every point are in as
 **The network for fairies** (call 13, `mesh8.s`): connections are **cells of the cube** (layer z = 5, cell = y·7 + x).
 kind 0 open("name:port") → cell, 1 state, 2 send, 3 receive, 4 close, 5 reason, 6 ip, 7 bytes waiting.
 TLS, HTTP and the browser are inside Pixipogo (Oberon: `Tls8`, `Http11`, `Nora50`), not in the kernel; since 98 Nora uses them on bare metal too; the Oberon loads the same `Tcp3`, `Tls8`, `Cert4` … as
-modules, not one letter changed.
+modules, not one letter changed. Since 101 `Tls8` has two connections, one for the pages and one for the files.
+
+**Films** (100). `Reel1` brings the bytes (from the net with Range, or from the stick), `Box1` reads the MP4, `Avc1` decodes H.264, `Aac1` the sound; `Movie1` keeps the time by the
+samples that the sound card has really played.
+
+**Long work beside the screen** (101). Pixipogo is one program with one loop. `Load1` (downloads) does a small part of its work at each turn of the loop. Where that is hard to cut
+(locking a file, packing a cube, checking a SHA-256) the work runs as a coroutine, as in Modula-2: `Mesh8.Side(k, procedure, stack)`, `Turn(k)` from the loop, `Rest` from the work.
+
+**A new version** (101, `Renew1`). `UPDATE.TXT` of the latest release says the number, the package (`.pxp`), its size and its SHA-256
+(`sources/oberon/mkupdate.py` writes it). The package is brought whole and compared. Then, in this
+order, so that the power may go at any moment: the new files, each read again after it was written, those that are the same passed over (the new kernel has its own name, and the menu still
+starts the old Toor7); the Pixipogo of now is kept as `PIXIOLD.ELF`; the menu gets a row for it, the way back; the new `PIXIPOGO.ELF`; the new menu (`limine.conf`), with that row in it.
+While this goes on `/UPDATE/HALF.TXT` is there; found after a start, it means that the update must be finished.
 
 **The Cube** (call 12): the kernel keeps a 7×7×7 space of objects (files, machines, fairies) at coordinates;
 fairies ask it with short text messages (`Cube1.Mod`).
@@ -146,5 +158,6 @@ list each other in `corners.txt` (`k NAME HOST:PORT`) and visit each other's cub
   run in ring 0; one CPU core; FAT32 has no journal.
 - `/files`, `/terminal` and `/update` use plain HTTP and a 6-digit password; 9P has no authentication. Fine at home, not on the
   internet.
+- The update trusts GitHub (its certificate, and the SHA-256 written beside the package); the packages are not signed yet.
 - Hardware: one Realtek and Intel e1000 network cards, xHCI USB, SATA (AHCI) disks, PS/2 keyboard and touchpad, HD Audio; no Wi-Fi yet,
   no graphics driver (everything is drawn by the CPU).
