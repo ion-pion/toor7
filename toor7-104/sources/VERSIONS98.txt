@@ -1,0 +1,30 @@
+TOOR7-98 - NORA goes on the net by herself (24.12.2026). Starts from Toor7-97.
+
+Pion, on the laptop with 97: "looks good; the internet still does not work". NORA said "There is no host under Pixipogo, so no net". That is not true any
+more: the kernel has its own network (Net2) and NORA her own HTTPS over it (Tcp3, Tls8, Cert4). She still asked first whether a phone or Fedora was under
+her, a question from the time when they fetched her pages. The question is gone (Host5.Net).
+
+1. NORA (Pixipogo, the browser). Pages, pictures, forms, searches, scripts, cookies: everything goes over the cable of the laptop, as on the phone.
+   - A link to a file brings it straight to the disk, of any size, into the folder of its kind: MUSIC, PICTURES, BOOKS, SHARED (the same folders as in
+     toor7.local/files). She says how far it is. A sound is played by PHILOMEL when it is here. A file that broke on the way is not kept.
+   - The address bar: what is there is chosen, the first letter takes its place; a letter typed on a page opens the bar. An address made of numbers
+     (192.168.1.5) is asked over http. Copy and paste work without a phone. Text and JSON are read as they are.
+   - When a page does not come, she says why; without a cable she asks about the cable (Toor7 has no Wi-Fi yet).
+   - The page where an address is written was red with blue letters: now it is violet with gold, as the rest.
+   - Films: the lists come, but Toor7 has no player for films yet, and she says so.
+2. HTTPS (Tls8, Big4; for the Oberon's Web too). In TLS 1.3 a server may ask for a key on P-256 or P-384 (HelloRetryRequest); until now it was refused.
+3. The certificates (Roots2): NORA and the Oberon trusted 114 roots; three of them were not from Mozilla's list but those of the network in which Claude
+   works, taken by mistake on 14.12.2026 together with the list of that computer. Whoever holds the keys of those three could have passed for any site.
+   They are out; the 111 that remain were compared one by one with Mozilla's list (oberon/roots98.py). All versions from the middle of December to 97 have them.
+4. Deleting. File.Delete did nothing in the programs of Pixipogo on Toor7: COBWEB took a file off its list and the file stayed on the stick; old answers of
+   the net stayed too. Now it deletes (rtu1.s).
+5. The kernel keeps in memory the files that only pass between the modules of NORA (Files2.Passing): quicker, and the stick is not worn by reading.
+6. A click shorter than a frame is no longer lost (Motor2).
+7. The Oberon: Welcome.Tool has a line for the net (Web.Open).
+
+Checked in QEMU with a wired card, over http, TLS 1.2 and TLS 1.3 (x25519, P-256, P-384), with two real sites (pypi.org, files.pythonhosted.org; here they are
+reached through a gateway with its own certificate, so only a test build that trusts it could read them, and the delivered one refuses, as it should), pictures
+(jpg, png, gif, webp), redirects, a form, a file of 23 MB, one in chunks, one cut on the way, a certificate of nobody, no cable, a cable put in later, no card, a
+name that does not exist; a file from the net has the SHA-256 that its site gives. Not tried on the laptop: its card (Realtek) is not in QEMU.
+
+Way back: Toor7-97.pxp; in the menu, Toor7-89 and Toor7-77.

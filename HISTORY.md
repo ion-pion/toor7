@@ -43,9 +43,11 @@ git checkout 3a51e0c -- toor7-83        # Toor7-83, taken out with 85
 | Toor7-99 | 24 Dec 2026 | `c178157` | screens made for a laptop, not for a phone; smooth letters and shapes; a quiet start (the package is 99b, without an old trial); **runs on the real laptop, and Nora is on the internet there** (24 Dec, in the evening) | `toor7-99/` |
 | Toor7-100 | 25 Dec 2026 | with 101 | films: MP4, H.264 and AAC decoded in Oberon, in Nora and in Juno | its notes are in `toor7-101/sources/` |
 | Toor7-101 | 25 Dec 2026 | `a60c4a8` | downloads of any size; Toor7 brings its next version itself, from the latest release here; Viola (ILYRIUM) and Portia (Z7 Arch); big files over plain http no longer come with holes | `toor7-101/` |
-| Toor7-102 | 25 Dec 2026 | (this commit) | the installer can give Toor7 the whole disk (Gate 1i); switching off; the updates on the disk bring the Gate too | `toor7-102/` |
+| Toor7-102 | 25 Dec 2026 | `5b31549` | the installer can give Toor7 the whole disk (Gate 1i); switching off; the updates on the disk bring the Gate too | `toor7-102/` |
+| Toor7-103 | 26 Dec 2026 | with 104 | the films: turned as the phone was held; against the stutter, a faster decoder in two halves, on two processors | its notes are in `toor7-104/sources/` |
+| Toor7-104 | 26 Dec 2026 | (this commit) | Gate 1j: when Toor7 runs from the stick, "start again" and the installer come back to the stick, not to the GRUB on the disk | `toor7-104/` |
 
 Toor7-77 … 81 have the Fat8 bug that 82 fixed. Toor7-49 … 87 freeze on AMD processors (mended in 88).
 Toor7-69 … 97, A5 and F4 trust three certificates too many (put right in 98; see the README).
-Toor7-98 … 100: a big file over plain http could come with holes in it (mended in 101). The ready USB images and `.pxp` packages of 83, 84, 85, 89, 97, 99, 101 and 102 are in Releases;
+Toor7-98 … 100: a big file over plain http could come with holes in it (mended in 101). The ready USB images and `.pxp` packages of 83, 84, 85, 89, 97, 99, 101, 102 and 104 are in Releases;
 the older ones stay in their folders in git.

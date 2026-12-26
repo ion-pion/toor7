@@ -1,0 +1,21 @@
+TOOR7-88 - the laptop no longer freezes when a program works without pause (22.12.2026). Starts from Toor7-87.
+
+The cause, in the kernel since Toor7-49: the STAR register had 0x10 as the base for sysret (the return from a system call
+to a program). sysret makes SS = base + 8. Intel processors, and QEMU, add by themselves the 3 that means ring 3; AMD
+processors do not, so on the laptop the program went on with SS = 0x18 instead of 0x1B. Nothing happens until the clock
+interrupts the program while it is in ring 3: then iretq refuses that SS, with #GP, error code 18 - the same error as in
+Toor7-51 and 52. PIXIPOGO, INIT and FIRE work without pause, so they met it at once; the shell and the network programs
+wait inside the kernel most of the time and rarely did.
+How it was found: the line of Watch1 (87) on the laptop: T1890 K6 L0 C4 N6 M1 S5. Proof: QEMU with a kernel that puts in
+SS what AMD leaves there freezes in the same way, with the same line; with the mended STAR the same test runs.
+
+Changed:
+1. kernel.S, sys49_start: STAR base 0x13 (right on Intel too).
+2. kernel.S, exc18_report: a fault inside the kernel is drawn on the screen (it stopped before drawing; that is why the
+   laptop showed nothing).
+3. Sound1: all the HD Audio cards and all their codecs are tried, until one has a speaker. The laptop has two cards; the
+   first is the HDMI of the graphics chip. For the AMD card the snoop bit is set. Not yet heard on the laptop.
+4. Watch1: the line shows only on the kernel's panel, in the first 15 s.
+5. Gate 1e: the menu it makes without limine.conf leaves out 86 and 87.
+Checked in QEMU (normal, and imitating AMD): Pixipogo, Init3, the shell, FIRE.ELF (4 threads), sound on a second card.
+Rollback: Toor7-85 and Toor7-77 (both freeze on AMD with programs that do not pause; the shell works there).

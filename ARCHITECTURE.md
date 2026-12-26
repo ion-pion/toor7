@@ -1,7 +1,7 @@
-# How Toor7 is built (Toor7-102)
+# How Toor7 is built (Toor7-104)
 
 One page for anyone who wants to understand, judge or extend Toor7: a person, or a model that has never seen it.
-Everything here is taken from the sources in `toor7-102/sources/`.
+Everything here is taken from the sources in `toor7-104/sources/`.
 
 ## The two worlds
 
@@ -19,7 +19,7 @@ Linux programs (static x86-64 ELF) run as ring-3 tasks too, through a Linux syst
 
 ## Boot
 
-UEFI firmware → **Toor7 Gate 1i** (`sources/gate/`, Oberon + asm) reads `limine.conf` from the stick (without it, it makes the
+UEFI firmware → **Toor7 Gate 1j** (`sources/gate/`, Oberon + asm) reads `limine.conf` from the stick (without it, it makes the
 menu from the kernels it finds), draws the menu (the last entry first), sets the size of the screen (the one the panel asks for, or the one chosen
 with M), loads the kernel (multiboot1 ELF) and jumps to it. It is also the installer: it copies Toor7 into the folder `\TOOR7` of the boot partition of the
 disk, next to the other system, and puts itself first in the boot list; the key D takes everything out again. Or it takes the whole disk (102): a new GPT with one partition, FAT32, the
@@ -31,6 +31,10 @@ The kernel: memory map (`Memory1`), screen, interrupts, clock (`KBase`), the USB
 and FAT32 (`Fat9`, `Files2`), network (`Net2`), then the first program from the command line: `init=NAME.ELF`
 (default `INIT.ELF`). Command line words: `disk` = the files are in the folder TOOR7 of the disk (the Gate adds it), `cubenet` = network on, `tz=+2` = time zone, `hlt` = the idle processor sleeps on
 real hardware too, `trace` = a line on the screen in the first 15 s (`Watch1`: what ran last, for machines without a serial port).
+
+**Back to the stick** (Gate 1j, 104). A laptop starts from its disk unless somebody chooses the stick by hand, so a word left in `GATE.TXT` before a new start was never read: the GRUB of the
+disk came. Now, before a Toor7 of the stick starts, the Gate sets the UEFI variable `BootNext`: the next start, only that one, is from this stick. It uses the entry that brought it here
+(`BootCurrent`), if that leads to the same partition or USB device, else one of its own (`Boot7077`, not in `BootOrder`). `BootOrder` is changed only by the installer.
 
 ## The contract between the kernel and a fairy
 
@@ -47,10 +51,10 @@ This is the border between the two worlds. Today it is partly written in code co
 | 1 | write(h, buf, n) | 8 | key() |
 | 2 | read(h, buf, n) | 9 | start(name) – start another fairy |
 | 3 | open(name, mode) | 10 | alive(id) |
-| 4 | close(h) | 11 | screen(kind): 0 = the pixels, 1 = the input |
+| 4 | close(h) | 11 | screen(kind): 0 = the pixels, 1 = the input, 16 = this part of my picture is new, put it on the glass now (103) |
 | 5 | time() in ms | 12 | cube(message, len, answer, cap) |
 | 6 | sleep(ms) | 13 | net(kind, cell, place, n) – see below |
-| | | 14 | dir(kind, …) – files for Linux programs; how much room there is and whether the files are on the internal disk (101), which disks are inside (102) |
+| | | 14 | dir(kind, …) – files for Linux programs; how much room there is and whether the files are on the internal disk (101), which disks are inside (102); the second processor (103) |
 | | | 15 | link(kind, …) – programs with pipes, the console, the traps of the caller, words for the kernel (used by the Oberon) |
 
 The return to a fairy is `sysret`: STAR must hold 0x13, with the 3 of ring 3 already in it. Intel adds it by itself, AMD does not
@@ -98,8 +102,15 @@ kind 0 open("name:port") → cell, 1 state, 2 send, 3 receive, 4 close, 5 reason
 TLS, HTTP and the browser are inside Pixipogo (Oberon: `Tls8`, `Http11`, `Nora50`), not in the kernel; since 98 Nora uses them on bare metal too; the Oberon loads the same `Tcp3`, `Tls8`, `Cert4` … as
 modules, not one letter changed. Since 101 `Tls8` has two connections, one for the pages and one for the files.
 
-**Films** (100). `Reel1` brings the bytes (from the net with Range, or from the stick), `Box1` reads the MP4, `Avc1` decodes H.264, `Aac1` the sound; `Movie1` keeps the time by the
-samples that the sound card has really played.
+**Films** (100). `Reel1` brings the bytes (from the net with Range, or from the stick), `Box1` reads the MP4, `Avc2` decodes H.264, `Aac1` the sound; `Movie2` keeps the time by the
+samples that the sound card has really played; `Film2` is the screen. Since 103 `Avc2` is two halves: the *reader* turns the bits into a list of work (move this square, add these differences,
+soften that edge), the *worker* makes the points from the list. The list is a ring in memory with one number that only the reader writes and one that only the worker writes, so
+no lock is needed. The parts that take most of the time are in assembly (`film.s`), and every picture is the same, bit for bit, as those of ffmpeg.
+
+**The second processor** (103, `Twin1`, `twin1.s`). The kernel, its tasks and the interrupts of the boards stay on the first one. A program may give one procedure of its own to the second one
+(call 14, kind 15): it runs in the memory of that program, in ring 3, with a stack of its own, and may not call the system - any call means "done". `Movie2` gives it the worker of the
+films; between two squares it also paints lines of the picture on the screen. It is found in the ACPI tables and woken (INIT, SIPI) only when a program asks for it the first time. If
+it falls, the kernel stops only that piece of work, and the reader goes on with the list where the worker was.
 
 **Long work beside the screen** (101). Pixipogo is one program with one loop. `Load1` (downloads) does a small part of its work at each turn of the loop. Where that is hard to cut
 (locking a file, packing a cube, checking a SHA-256) the work runs as a coroutine, as in Modula-2: `Mesh8.Side(k, procedure, stack)`, `Turn(k)` from the loop, `Rest` from the work.
@@ -150,7 +161,7 @@ list each other in `corners.txt` (`k NAME HOST:PORT`) and visit each other's cub
 - **OLLX** (`native/`): Oberon-07 → LLVM IR. On Linux it also exists as a Java program; inside Toor7 it is `OLLX.ELF`.
 - **LLX** (`llx/`): LLVM IR → x86-64 machine code → ELF, with no clang, assembler or linker. About the speed of clang -O0.
 - Inside Toor7: the lines of `Build.Tool` (in the Oberon) rebuild the modules, OBERON.ELF, OLLX, LLX and Pixipogo, byte for byte.
-- On Linux: `python3 build_native.py` (kernel; the same script name in `pixipogo/`, `keytest/`, `init/`), `gate/bg1i.sh` (the Gate), `oberon/build.sh` (the Oberon).
+- On Linux: `python3 build_native.py` (kernel; the same script name in `pixipogo/`, `keytest/`, `init/`), `gate/bg1j.sh` (the Gate), `oberon/build.sh` (the Oberon).
   The kernel, the Gate and Pixipogo pass through clang (LLVM) there; OLLX.ELF, LLX.ELF, OBERON.ELF and its modules do not.
 
 ## Known weak points (honest)
@@ -159,7 +170,7 @@ list each other in `corners.txt` (`k NAME HOST:PORT`) and visit each other's cub
   the old "last key only"; the phone still has only that).
 - The sound stream travels in hidden screen rows (on every platform the same, but it is a trick, not an interface).
 - Inside the kernel, Oberon's safety is often bypassed (`SYSTEM.GET/PUT`, buffers at hand-placed addresses); all drivers
-  run in ring 0; one CPU core; FAT32 has no journal.
+  run in ring 0; the kernel uses one CPU core, the films two; FAT32 has no journal.
 - Switching off does not run the AML of the board (`_PTS`): it writes to the ports of ACPI, and if nothing happens the Gate asks the firmware.
 - `/files`, `/terminal` and `/update` use plain HTTP and a 6-digit password; 9P has no authentication. Fine at home, not on the
   internet.

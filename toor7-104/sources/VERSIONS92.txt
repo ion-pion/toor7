@@ -1,0 +1,31 @@
+TOOR7-92 - only Oberon and assembly, with the server and the installer (23.12.2026). Toor7-91 and Toor7-90c in one.
+
+Every program on this stick is ours, in Oberon and assembly. Nothing in C, nothing from others: BusyBox, Limine and the six small test
+programs in C are gone. The files of the house, the internal disk and the installer are those of 91; Pixipogo is the one of 91.
+The Linux bridge stays: it is ours too.
+
+The shell: SHELL.ELF, about 70 commands of its own ("help" lists them, "help sort" explains one); more in VERSIONS90c.txt.
+BUILDSH.SH: Toor7 builds its own shell. Not there yet: awk, and https in wget (NORA has https).
+
+New since 90c
+1. Fat9 (the stick and the internal disk): Append, Rename, RemoveDir. On the disk the shell too sees only the folder TOOR7: no path leads to
+   the files of the other system. A file that somebody writes at the end of cannot be deleted, renamed or replaced meanwhile; a folder in which
+   a file is being written cannot be removed. Rename puts the new name first and takes the old one away after: a break in between loses nothing.
+2. A new folder: its FAT is written before its name, so a break leaves no name that leads nowhere.
+3. Programs write many bytes at once (Files2.Put): a file of 3 MB in 0.3 s in QEMU, before 3.3 s.
+4. Names with diacritics: whole in the terminal on the phone; on the laptop's screen a a i s t instead of nothing. Tab knows them.
+5. The letter z looked like =, and one quote like two.
+From 90c, now with 91: a full stick no longer stops Toor7; >> , mv, rmdir and cd for programs; lines up to 399 letters from the phone; Ctrl+C on
+the shell's own commands; Page Up / Down; rt.sym on the stick is the right one (programs made by HELLO.SH and BUILD.SH crashed).
+
+Checked in QEMU
+- Fat9 on images: 30 random runs (up to 2500 steps, full disks, clusters of 512 bytes to 32 KB) and more than 200 in which the disk stopped
+  answering at a random moment; read back with mtools and fsck: every file not being worked on at that moment was whole.
+- 201 commands and random file operations: the same result in Toor7 and on Linux, on the stick and on the disk.
+- The installer: put in, started without the stick, worked on from the shell, taken out: the other partitions and Fedora's files are byte for byte
+  the same.
+- Files sent and taken over the network while the shell works; Pixipogo and the shell built by Toor7 itself (the same bytes as PIXIL.ELF).
+Not yet tried on the laptop.
+How it is made: the kernel, Pixipogo and SHELL.ELF pass through clang (LLVM) on the build machine, as before; OLLX.ELF, LLX.ELF and PIXIL.ELF
+are made without it. PIXI.SH and BUILDSH.SH make Pixipogo and the shell on Toor7 alone.
+Rollback: Toor7-91.pxp or Toor7-90.pxp; in the menu, Toor7-89 starts its own Pixipogo (its "shell" needs BusyBox: it does not start here).

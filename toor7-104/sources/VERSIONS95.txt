@@ -1,0 +1,26 @@
+TOOR7-95 - music and pictures in the Oberon of Toor7 (23.12.2026). Starts from Toor7-94.
+
+Only modules were added. The kernel is the one of 93 and 94 with another name; the Gate and Pixipogo are the same files.
+
+1. Music: songs while you write or compile. Music.Show lists them, a click plays; Music.Play alone plays all of them. .mp3, .wav and .cri.
+   Music.Pause, Next, Previous, Stop, Volume 60, Go 1:30.
+2. A song can be written. A .cri song is a text: Edit.Open First.cri, change a note, click Music.Play in its title bar, and it is heard at once,
+   without storing it. A line that is not understood is a line in the log; the caret goes there.
+3. Glow: the cube 7 x 7 x 7 shines with the music, each note on its node. It can be played too: a click on a node, or the keys z..m, a..j, q..u, 1..7
+   (four rows of a layer; up and down change the layer). Glow.Voice: another instrument.
+4. Pictures: Pictures.Show lists them; .jpg, .png, .gif, .webp in a viewer, with the arrows or a click for the next one.
+5. Kinds.Text says what a click on the name of a file does (.mp3 Music.Play). It is a text: one more line, one more kind. Names with spaces are written
+   between quotation marks and can be clicked. After House.Bring or Web.Get a click on the name plays the song or shows the picture.
+6. Sound is a module like the others: whoever has samples gives it a procedure, and any number of them play together. It works half a second ahead, so a
+   command that takes long does not stop the music.
+   The songs and the pictures are read by the modules of Pixipogo, not one letter changed: Mp31, CriS1, CriV1 (PHILOMEL, Cri Cri) and Pic6 (IRIS).
+7. System.Grow and System.Copy, sent from the phone, work on the viewer that has the caret.
+8. OBERON.ELF: Kern.Ring and Kern.Put (the samples lie in the 20 lowest rows of the panel, as for the synth: while something sounds these rows are not a
+   picture); 192 MB for the modules instead of 64 (Pic6 alone takes 100 while it is loaded; System.Free Pictures Pic6 gives them back).
+
+Checked on Linux and in QEMU with a sound card: an .mp3 and .wav files against another decoder (what differs is 40 to 80 dB below the music), pause, jumps and the
+passage from one song to the next without a gap; the Oberon compiles its 40 modules while a song plays, the same as here; random mouse and keys, without a
+trap. Not tried on the laptop.
+
+Not there yet: the wheel of the mouse (it waits for a test on the laptop, see VERSIONS94); .ogg, .m4a and .flac.
+Way back: Toor7-94.pxp; in the menu, Toor7-89 and Toor7-77.

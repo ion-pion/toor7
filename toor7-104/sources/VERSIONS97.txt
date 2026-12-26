@@ -1,0 +1,24 @@
+TOOR7-97 - every screen in the colours of Byz7: gold on dark violet (24.12.2026). Starts from Toor7-96.
+
+Pion: "all interfaces as in Byz7, dark violet with gold". The ground is 22,4,42, the letters 201,167,93: the colours of Byz7 itself.
+
+1. The Gate (1h). Its menu and the pages of the installer were written on the text screen of the firmware, black, with 16 colours of its own. Now they are
+   drawn: gate/Pen1.Mod keeps a table of signs and draws only what changed, with the letters of the Oberon (the same module Fonts). The chosen row lies on
+   a gold plate. Without a graphics screen everything is written as before.
+2. The Oberon starts gold on violet. What can be clicked is bright and underlined; what the pointer is on lies on a gold plate. System.Light and
+   System.Dark are the colours of before, System.Violet comes back. Cube, Glow and Pictures have the same ground.
+3. The kernel: its text at the start, the panel F1, the dots of the panels, the pointer, an empty panel. Its colours lie in one table, which is turned when
+   the screen has red below.
+4. Its pages for the phone and the computer: the cube, the files, the terminal, the updates.
+5. Pixipogo: the desktop, the icons (gold on violet plates; they were of many colours), the shell, the editor, the files, the settings, Synth Z7 9f, Herne.
+   Nora's links are gold and her buttons violet (they were blue and pink); her other themes are as they were. The cells of the cube keep their colours,
+   because there the colour says where a cell is; so do the notes of the Synth.
+6. Init3 (now built from init/, INIT97.ELF inside the kernel) and the key test.
+
+Nothing else was changed: no new commands but System.Violet, the network, the files and the drivers are those of 96.
+
+Checked in QEMU: every row of the menu, the installer and the way back, sticks written by Stick 9, a screen with rows longer than the picture and one of
+800 x 600; the Oberon compiles its 40 modules, the same as here; random mouse and keys without a trap; Pixipogo, the compilers and OBERON.ELF made again
+inside Toor7, the same. Not tried on the laptop.
+
+Way back: Toor7-96.pxp; in the menu, Toor7-89 and Toor7-77.

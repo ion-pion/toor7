@@ -1,0 +1,152 @@
+MODULE Film1;  (* FILM 1 (25 Dec 2026, Toor7-100): the screen of the film player, the same one for Nora (films of the net) and Juno (films of the stick).
+     The film fills the screen; the title, the line of the time and the buttons lie over it and go away after three seconds without the mouse or a key.
+       Space pauses, left and right 10 seconds, up and down (or + -) the volume, M silence, Home the beginning, Esc closes.
+     Pion & Claude, 25.12.2026 *)
+
+  IMPORT Clock, OllGL6, OllGL7, Desk6, Song1, Synth9, Movie1, Reel1;
+
+  CONST ENTER = 1066; UP = 1019; DOWN = 1020; LEFT = 1021; RIGHT = 1022; HOME = 1122; PGUP = 1092; PGDN = 1093;
+
+  VAR W, H, x0, y0, lx, ly, tTouch, drag, was: INTEGER; on, down, song: BOOLEAN; title: ARRAY 120 OF CHAR; tSkip, skip: INTEGER;
+
+  PROCEDURE Len(VAR s: ARRAY OF CHAR): INTEGER;
+    VAR i: INTEGER;
+  BEGIN i := 0; WHILE (i < LEN(s)) & (s[i] # 0X) DO INC(i) END
+    RETURN i
+  END Len;
+
+  PROCEDURE Add(VAR s: ARRAY OF CHAR; t: ARRAY OF CHAR);
+    VAR i, k: INTEGER;
+  BEGIN k := Len(s); i := 0; WHILE (i < LEN(t)) & (t[i] # 0X) & (k < LEN(s) - 1) DO s[k] := t[i]; INC(k); INC(i) END; s[k] := 0X
+  END Add;
+
+  PROCEDURE AddN(VAR s: ARRAY OF CHAR; n: INTEGER);
+    VAR d: ARRAY 12 OF CHAR; k, j: INTEGER;
+  BEGIN k := 0; IF n < 0 THEN n := 0 END; REPEAT d[k] := CHR(48 + n MOD 10); n := n DIV 10; INC(k) UNTIL n = 0;
+    j := Len(s); WHILE (k > 0) & (j < LEN(s) - 1) DO DEC(k); s[j] := d[k]; INC(j) END; s[j] := 0X
+  END AddN;
+
+  PROCEDURE AddTime(VAR s: ARRAY OF CHAR; ms: INTEGER);   (* 1:02:03 *)
+  BEGIN
+    ms := ms DIV 1000; IF ms >= 3600 THEN AddN(s, ms DIV 3600); Add(s, ":"); IF ms DIV 60 MOD 60 < 10 THEN Add(s, "0") END END;
+    AddN(s, ms DIV 60 MOD 60); Add(s, ":"); IF ms MOD 60 < 10 THEN Add(s, "0") END; AddN(s, ms MOD 60)
+  END AddTime;
+
+  PROCEDURE On*(): BOOLEAN; BEGIN RETURN on END On;
+
+  PROCEDURE Close*;
+  BEGIN IF on THEN Movie1.Close; Synth9.Extra(Song1.Sample); on := FALSE END
+  END Close;
+
+  PROCEDURE Told*(sec: INTEGER); BEGIN Movie1.Told(sec) END Told;   (* the next film is so long *)
+
+  PROCEDURE Open*(name, words: ARRAY OF CHAR);   (* an address of the net or a file of the stick; what is written over it *)
+    VAR i: INTEGER;
+  BEGIN
+    Close; Song1.Pause; i := 0; WHILE (i < LEN(words)) & (i < LEN(title) - 1) & (words[i] # 0X) DO title[i] := words[i]; INC(i) END; title[i] := 0X;
+    Movie1.Open(name); on := TRUE; down := TRUE; drag := -1; tTouch := Clock.Ms(); skip := 0; tSkip := 0; x0 := -1; y0 := -1; lx := -1; ly := -1
+  END Open;
+
+  PROCEDURE Toggle;
+  BEGIN IF Movie1.state = Movie1.Plays THEN Movie1.Pause ELSE Movie1.Play END
+  END Toggle;
+
+  PROCEDURE Hop(ms: INTEGER);   (* the hops pressed one after the other are done together *)
+  BEGIN IF skip = 0 THEN was := Movie1.Pos() END; skip := skip + ms; tSkip := Clock.Ms()
+  END Hop;
+
+  PROCEDURE Key*(k: INTEGER): BOOLEAN;   (* FALSE: not a key of the player *)
+    VAR r: BOOLEAN;
+  BEGIN
+    r := on;
+    IF r THEN
+      tTouch := Clock.Ms();
+      IF (k = 32) OR (k = ENTER) OR (k = ORD("k")) THEN Toggle
+      ELSIF k = LEFT THEN Hop(-10000) ELSIF k = RIGHT THEN Hop(10000) ELSIF k = PGDN THEN Hop(60000) ELSIF k = PGUP THEN Hop(-60000)
+      ELSIF (k = UP) OR (k = ORD("+")) OR (k = ORD("=")) THEN Movie1.SetVolume(Movie1.volume + 5) ELSIF (k = DOWN) OR (k = ORD("-")) THEN Movie1.SetVolume(Movie1.volume - 5)
+      ELSIF (k = ORD("m")) OR (k = ORD("M")) THEN IF Movie1.volume > 0 THEN Movie1.SetVolume(0) ELSE Movie1.SetVolume(100) END
+      ELSIF k = HOME THEN Movie1.Seek(0)
+      ELSE r := FALSE
+      END
+    END
+    RETURN r
+  END Key;
+
+  PROCEDURE Button(x, w, y: INTEGER; s: ARRAY OF CHAR; lit: BOOLEAN);
+  BEGIN
+    IF lit THEN OllGL6.Round2D(x, y, w, 40, 20, Desk6.Accent()); Desk6.Centre(x + w DIV 2, y + 13, s, 2, Desk6.dark)
+    ELSE OllGL6.Round2D(x, y, w, 40, 20, Desk6.surface2); Desk6.Centre(x + w DIV 2, y + 13, s, 2, Desk6.text) END
+  END Button;
+
+  PROCEDURE At(a, b, x, w: INTEGER): BOOLEAN; BEGIN RETURN (a >= x) & (a < x + w) & (b >= H - 58) END At;
+
+  PROCEDURE Middle(y: INTEGER; s: ARRAY OF CHAR; c: INTEGER);   (* a line in the middle of the screen, on a dark plate *)
+    VAR n: INTEGER;
+  BEGIN n := 0; WHILE (n < LEN(s)) & (s[n] # 0X) DO INC(n) END;
+    OllGL6.Round2D(W DIV 2 - n * 6 - 24, y - 14, n * 12 + 48, 42, 21, OllGL7.RGBA(20, 12, 34, 190)); Desk6.Centre(W DIV 2, y, s, 2, c)
+  END Middle;
+
+  PROCEDURE Frame*(isDown: BOOLEAN; x, y, w, h: INTEGER): BOOLEAN;   (* one frame; TRUE: it was closed *)
+    VAR closed, tools, lit: BOOLEAN; pos, dur, bw, i, a, bx: INTEGER; s: ARRAY 160 OF CHAR; veil: INTEGER;
+  BEGIN
+    W := w; H := h; closed := FALSE; bw := W - 48; bx := 24;
+    IF (ABS(x - lx) > 2) OR (ABS(y - ly) > 2) OR isDown THEN IF lx >= 0 THEN tTouch := Clock.Ms() END; lx := x; ly := y END;
+    dur := Movie1.Dur();
+    tools := (Movie1.state # Movie1.Plays) OR (Clock.Ms() - tTouch < 3000) OR ~Movie1.Pictures();
+    (* the finger, the mouse *)
+    IF isDown & ~down THEN down := TRUE; x0 := x; y0 := y; IF tools & (y >= H - 104) & (y < H - 60) & (dur > 0) THEN drag := 0 ELSE drag := -1 END
+    ELSIF ~isDown & down THEN
+      down := FALSE;
+      IF drag >= 0 THEN i := x - bx; IF i < 0 THEN i := 0 ELSIF i > bw THEN i := bw END; Movie1.Seek(FLOOR(FLT(dur) * FLT(i) / FLT(bw))); drag := -1
+      ELSIF x0 >= 0 THEN
+        IF tools & (y0 >= H - 60) THEN
+          IF At(x0, y0, 24, 130) THEN Toggle ELSIF At(x0, y0, 166, 90) THEN Hop(-10000) ELSIF At(x0, y0, 264, 90) THEN Hop(10000)
+          ELSIF At(x0, y0, W - 150, 126) THEN closed := TRUE
+          ELSIF At(x0, y0, W - 214, 52) THEN Movie1.SetVolume(Movie1.volume + 10) ELSIF At(x0, y0, W - 372, 52) THEN Movie1.SetVolume(Movie1.volume - 10) END
+        ELSIF Movie1.state = Movie1.Failed THEN closed := TRUE
+        ELSE Toggle
+        END
+      END
+    END;
+    IF (skip # 0) & (Clock.Ms() - tSkip > 350) THEN Movie1.Seek(was + skip); skip := 0 END;
+    IF closed THEN Close
+    ELSE
+      Movie1.Work; pos := Movie1.Pos(); IF skip # 0 THEN pos := was + skip; IF pos < 0 THEN pos := 0 ELSIF pos > dur THEN pos := dur END END;
+      IF drag >= 0 THEN i := x - bx; IF i < 0 THEN i := 0 ELSIF i > bw THEN i := bw END; pos := FLOOR(FLT(dur) * FLT(i) / FLT(bw)) END;
+      OllGL6.Begin(OllGL6.RGB(0, 0, 0)); veil := OllGL7.RGBA(20, 12, 34, 205);
+      Movie1.Show(0, 0, W, H);
+      IF Movie1.state = Movie1.Failed THEN Middle(H DIV 2 - 40, "THIS FILM CANNOT BE PLAYED", Desk6.text); Middle(H DIV 2 + 14, Movie1.why, Desk6.muted)
+      ELSIF Movie1.state = Movie1.Opening THEN Middle(H DIV 2 - 8, "OPENING THE FILM", Desk6.text)
+      ELSIF Movie1.waiting & (Movie1.state = Movie1.Plays) THEN
+        s := ""; IF (Reel1.kind = Reel1.Net) & Movie1.lacks THEN Add(s, "COMING FROM THE NET"); IF Reel1.speed > 0 THEN Add(s, "  "); AddN(s, Reel1.speed); Add(s, " KB/S") END ELSE Add(s, "ONE MOMENT") END; Middle(H DIV 2 - 8, s, Desk6.text)
+      ELSIF Movie1.state = Movie1.Ended THEN Middle(H DIV 2 - 8, "THE END", Desk6.text)
+      ELSIF ~Movie1.Pictures() THEN Middle(H DIV 2 - 8, "ONLY SOUND", Desk6.muted)
+      END;
+      IF tools THEN
+        OllGL6.Rect2D(0, 0, W, 52, veil); s := ""; Add(s, title); IF Len(s) > (W - 60) DIV 12 THEN s[(W - 60) DIV 12] := 0X END; OllGL6.Text2D(24, 20, s, 2, Desk6.text);
+        IF Movie1.note[0] # 0X THEN Middle(74, Movie1.note, Desk6.Accent()) END;
+        OllGL6.Rect2D(0, H - 112, W, 112, veil);
+        OllGL6.Round2D(bx, H - 86, bw, 8, 4, Desk6.surface2);
+        IF dur > 0 THEN
+          a := FLOOR(FLT(bw) * FLT(pos) / FLT(dur)); IF a > bw THEN a := bw END;
+          IF Reel1.kind = Reel1.Net THEN i := FLOOR(FLT(bw) * FLT(pos + Movie1.Ahead()) / FLT(dur)); IF i > bw THEN i := bw END; IF i > a THEN OllGL6.Round2D(bx, H - 86, i, 8, 4, Desk6.muted) END END;
+          OllGL6.Round2D(bx, H - 86, a + 4, 8, 4, Desk6.Accent()); OllGL6.Circle2D(bx + a, H - 82, 10, Desk6.text)
+        END;
+        IF Movie1.state = Movie1.Failed THEN Button(W - 150, 126, H - 56, "CLOSE", FALSE)
+        ELSE
+        lit := Movie1.state = Movie1.Plays;
+        IF lit THEN Button(24, 130, H - 56, "PAUSE", TRUE) ELSE Button(24, 130, H - 56, "PLAY", TRUE) END; Button(166, 90, H - 56, "-10 S", FALSE); Button(264, 90, H - 56, "+10 S", FALSE);
+        s := ""; AddTime(s, pos); IF dur > 0 THEN Add(s, " / "); AddTime(s, dur) END; OllGL6.Text2D(376, H - 43, s, 2, Desk6.text);
+        IF W >= 900 THEN
+          Button(W - 372, 52, H - 56, "-", FALSE); Button(W - 214, 52, H - 56, "+", FALSE); s := "VOL "; AddN(s, Movie1.volume); Desk6.Centre(W - 267, H - 43, s, 2, Desk6.muted)
+        END;
+        Button(W - 150, 126, H - 56, "CLOSE", FALSE)
+        END
+      END;
+      OllGL6.Show
+    END
+    RETURN closed
+  END Frame;
+
+BEGIN on := FALSE; down := FALSE; song := FALSE; title[0] := 0X; drag := -1; skip := 0; W := 1; H := 1
+END Film1.

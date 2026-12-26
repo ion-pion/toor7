@@ -1,0 +1,24 @@
+TOOR7-94 - the net and the house in the Oberon of Toor7 (23.12.2026). Starts from Toor7-93.
+
+Only modules were added. The kernel is the one of 93 with another name; the Gate and Pixipogo are the same files.
+
+1. Web: files from the net, straight from the Oberon. Web.Get https://... brings a file of any size (up to 1 GB) to the disk, in the background, up to 32 in
+   a row; until all of it is here it is called Name.New. Songs go to /MUSIC, pictures to /PICTURES, books to /BOOKS, the rest to /PIXIPOGO.
+   Web.Open shows a text, or only the words of a page. http and https (TLS 1.3 and 1.2, the certificate checked up to a known root).
+   There is no second network in it: Tcp3, Tls8, Cert4, Roots2, Cipher3, Hash5, Big4 and Aes1 are the modules of NORA, not one letter changed. They
+   are loaded into cells of the cube like all the others (Cube.Open shows them) - that is what modules are for.
+2. House: the other Toor7s, the phone (A5) and the computer (Fedora F4), as corners of the cube. House.Corners writes corners.txt once, House.Who says
+   which are awake, House.Look 1 lists the files of one, and a click on a line brings the file here.
+3. Find.Text word: in all the texts at once; every place found is a line that opens the text there.
+4. A text scrolls with the right button held and pulled up or down, and with Ctrl + up, down.
+5. Mended: a command without parameters, sent from the phone, took its own last letter as a parameter (Edit.Store stored the text under the name "e").
+   System.Close sent from the phone closes the viewer that has the caret.
+6. OBERON.ELF also has Mesh8 (mesh8.s, the network as cells); the interface is Mesh8.smb. Net.Tool has all the new commands.
+
+Checked on Linux and in QEMU: files of 20 MB over http and https, byte for byte; answers in pieces, without a length, cut short, sent on, damaged (420 of
+them, no trap); certificates of another name, out of date, self-signed: refused; the real Toor7 F4 visited and a file brought from it; the Oberon compiles
+its 31 modules, the same as here; 140 sessions of random mouse and keys, without a trap. Not tried on the real internet, nor on the laptop.
+
+Not there yet: the wheel of the mouse. It asks the mouse for packets of 4 bytes instead of 3; if a touchpad says yes and does no, the pointer is lost,
+so it waits for a test on the laptop. Sending a file to another corner: for now, the other one brings it from here.
+Way back: Toor7-93.pxp; in the menu, Toor7-89 and Toor7-77.

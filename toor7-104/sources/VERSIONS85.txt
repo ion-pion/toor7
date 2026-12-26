@@ -1,0 +1,27 @@
+TOOR7-85 - sound on bare metal (21.12.2026). Starts from Toor7-84.
+
+Until now ARIEL, the synth of Pixipogo, was silent on Toor7: the kernel played only the notes of Screen.Note, while the
+synth writes samples - the "SUN2" ring that the windows of the phone and of Fedora play. Now the kernel plays that ring
+too, so Pixipogo needs no change of its own to have sound: the same contract as on the phone and on Fedora.
+
+The kernel (Sound1, the HD Audio driver):
+  - in every fairy: in[20] = SUN2 (this screen has sound) and in[23] = 48000 (the rate)
+  - every 16 ms piece: the fairies whose ring ends with SUN2 (the 20 rows under the picture) give their samples, which
+    are mixed with the notes (up to 4 streams); in[21] taken = in[22] played go back to the fairy; in[24] = underruns
+  - Hidden(id): the panels no longer show those 20 rows (they are sound, not a picture); kernel.S asks it before copying
+    a fairy's cell to the screen
+  - KSound.FairyFb(id): the address of a fairy's screen (assembly)
+Pixipogo:
+  - OllGL7: the 3D frame no longer covers the 20 rows of sound (Gl1.Draw h - reserved, as F2 already had). On Toor7
+    the frame used to be drawn over them, so even a working ring would have been erased.
+  - Synth 9d: when the kernel reports underruns (a slow laptop: a few frames a second), the synth writes further ahead,
+    50 ms up to 450 ms, so the sound does not break.
+  - CubN58: RANDURI -> SOUNDROWS (the last Romanian name there).
+Checked in QEMU (intel-hda + hda-output into a WAV file): the kernel's C-E-G-C at boot, then Pixipogo's boot sweep
+played by the synth through the new path - continuous (44 100 non-zero samples a second, no gaps), then silence; the
+bottom 20 rows of the screen stay clean.
+Not checked: the synth's own screen (the mouse does not reach the fairies in QEMU) and the real laptop (its HD Audio
+card is the next test).
+Also fixed: in Toor7-84's boot menu, the entries "fire", "Init3" and "shell" started the 83 kernel (a file name with
+other capitals was left from 83). Here every entry starts 85.
+Rollback: Toor7-84 (in the boot menu), and Toor7-77, the reference.

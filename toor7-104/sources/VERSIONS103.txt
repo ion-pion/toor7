@@ -1,0 +1,45 @@
+TOOR7-103 (26 December 2026): the films
+
+Everything on this stick is written in Oberon and assembly: Toor7 (Toor7-103.elf), its Gate (Gate 1i, as in 102), Pixipogo 55, the Oberon, the compilers.
+
+On the laptop the films stuttered badly and the picture did not stand right (Pion, 26 December). What was found, and what was done:
+
+1. THE PICTURE IN ITS PLACE (Movie2, Box1)
+   - the file says how the phone was held; until now this was read and not used. Now the picture is turned by 90, 180 or 270 degrees;
+   - films whose points are not square (old DVD and television sizes) have the right width;
+   - the key F, or the button FILL: the film covers the whole screen, and what is outside is cut. F again: the whole picture.
+2. AGAINST THE STUTTER
+   - the screen was painted again and copied three times about 60 times in a second, though a film has 25 or 30 pictures. Now it is painted only when there is a new picture,
+     straight where the kernel takes it from, and the kernel puts it on the glass at once (call 11, 16), not at its next look;
+   - the decoder (Avc2, AvcB2, film.s) is cut in two: one half reads the bits and writes a list of work, the other one makes the points from the list. The parts that take
+     most of the time are now in assembly. 1.7 to 1.9 times as fast on one processor, 2.1 to 2.6 on two; every picture is the same, bit for bit, as those of ffmpeg;
+   - THE SECOND PROCESSOR (Twin1, KTwin, twin1.s): Toor7 used only one until now. During a film the second one makes the points and paints them. It is woken when the first
+     film asks for it. If it falls or does not answer, the first one goes on alone and the film does not stop. On F1: the word "processors";
+   - up to 16 pictures are ready before their time (it was a tenth of a second), and a quarter of a second of sound (it was 50 thousandths);
+   - when there still is too little time: first the pictures nobody needs are left out, then the softening of the edges, then it goes to the next picture that stands alone.
+     The sound goes on all the time.
+3. The key I during a film: how it goes (its size, how many pictures are shown in a second, how many were left out, the milliseconds for one, whether two processors work).
+4. The arrow of the mouse goes away over a film and comes back when the mouse moves.
+
+Measured (once each) on another computer with its clock made slower, because how fast the laptop really is was not measured yet. Six seconds of film, 180 pictures; how many were
+shown, and how many times the sound broke:
+                                             102                       103, one processor     103, two processors
+   5 times slower   720 lines, from the net    133, sound broke 14 x     180, 0                  180, 0
+                   1080 lines, from the net     90, 92 x                 158, 0                  180, 0
+                    720 lines, from a phone    111, 108 x                180, 0                  180, 0
+                   1080 lines, from a phone     68, 69 x                 115, 0                  157, 0
+   7 times slower   720 lines, from the net     85, 66 x                 180, 0                  180, 0
+                   1080 lines, from the net     75, 74 x                 106, 0                  180, 0
+                    720 lines, from a phone     83, 83 x                 121, 0                  180, 0
+                   1080 lines, from a phone     49, 49 x                  79, 0                  103, 0
+So films made with a phone are best in 720 lines (a setting of its camera).
+
+Checked in QEMU only, not yet on the laptop: with one processor and with two; films of the stick (JUNO) and of the net (NORA); turned by 90, 180 and 270 degrees, 4:3, points that are
+not square, narrow and wide; jumping, pausing, filling the screen, the end, several films one after the other; F1 during a film; Pixipogo stopped during a film and started again; the
+second processor made to fall during a film. The decoder: 34 test films with one processor and with two, each picture the same as from ffmpeg. The update: from a stick with 102, and
+from a disk where 102 lives alone, Titania brought 103, and every file was the one of the package. Inside Toor7 the Oberon, Pixipogo and both compilers were built again, the same byte
+for byte. Every row of the menu started.
+
+Not yet: interlaced films, H.265, WebM; more than two processors.
+
+Way back: the second row of the menu (Toor7-102), then Toor7-89 and Toor7-77; or Toor7-102.pxp with Stick 9.

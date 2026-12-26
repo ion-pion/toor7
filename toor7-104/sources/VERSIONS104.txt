@@ -1,0 +1,27 @@
+TOOR7-104 (26 December 2026): back to the stick
+
+Pion, from the laptop: "the installer starts the laptop again, which goes into GRUB".
+
+What was wrong in 102 and 103: START THE INSTALLER (TITANIA, THE DISK) starts the laptop again and leaves a word for the Gate on the stick. But the laptop starts from its
+disk, unless somebody chooses the stick by hand: the GRUB of Fedora came, and the Gate never saw the word. Nothing was written to the disk. The tests did not see it: in the
+emulator the stick was always the first in the list. The same happened after an update on the stick (START AGAIN NOW).
+
+1. BACK TO THE STICK (Gate 1j: Gate1j.Mod, NextStart)
+   - before a Toor7 of the stick starts, the Gate asks the firmware (the variable BootNext of UEFI) to start from this stick the next time, only that one time;
+   - the list of the firmware (BootOrder) is not changed. Without the stick the laptop starts as it always did;
+   - the entry is the one that brought us here, if it leads to this stick; if not (GRUB or something else started the Gate) one of our own, "Toor7 stick", which is taken
+     away again when Toor7 goes to the disk;
+   - so, if the stick stays in when Toor7 is switched off, the laptop starts from the stick the next time. The row S in the menu is the other system.
+2. THE INSTALLER
+   - the word of Titania is good for an hour (it was 6 minutes): there is time to choose the stick by hand if the firmware does not listen;
+   - when the new disk is seen only after a new start, the installer opens again by itself and goes on;
+   - if there is no disk that it could use, it says so.
+3. TITANIA tells, before the new start, what to do if another system comes: once more, with Esc (or F12) at the first picture, and choose the stick.
+
+Checked in QEMU with the disk of a pretended Fedora whose GRUB is the first in the list, as on the laptop: 103 goes into GRUB, 104 comes back to the stick; started from the menu
+of the firmware and from GRUB itself; the stick taken out; switched off and on; the whole way from Titania to a Toor7 alone on the disk and next to Fedora; a firmware that sees
+the new disk only after a new start; the update from 102 on the stick. Not yet on the laptop: whether its firmware listens to BootNext is not known.
+
+Going from 102 or 103 to 104 on the stick, the first new start is still made by the old Gate: choose the stick by hand that once.
+
+Way back: the second row of the menu (Toor7-102; when Titania brings 104, the Toor7 that was there before), then Toor7-89 and Toor7-77; or Toor7-102.pxp with Stick 9.

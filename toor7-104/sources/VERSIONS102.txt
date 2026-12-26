@@ -1,0 +1,33 @@
+TOOR7-102 - Toor7 alone on the disk of the laptop, and switching off (25.12.2026). Starts from Toor7-101.
+
+Pion: "make a list of what is still needed. We still have no installer", then, asked whether Toor7 should live next to Fedora or alone: "Alone".
+
+1. THE INSTALLER (Gate 1i: Gate1i.Mod, uefi8.s)
+   - an installer was there since Toor7-91, but only as a row in the menu of the Gate, only next to another system, in its small boot partition;
+   - now the key I opens a page: next to the other system, as before, or ALONE: the whole disk belongs to Toor7;
+   - it shows the disk (its name, how large, what is on it) and does nothing until the word ERASE is written. A disk on USB is never offered;
+   - it makes a new table (GPT) with one partition (FAT32, up to 1024 GB), copies the stick with the music, pictures, films, books and shared files,
+     compares every file, puts itself on the disk twice and first in the boot list. After that the stick is not needed;
+   - if the firmware does not get on with such a large partition it tries 120 GB, then 8 GB; if it sees the new partition only after a new start,
+     it goes on from there; if the power goes in between, it is simply done again;
+   - large files are copied in pieces of 4 MB (until now a film had to fit twice in the memory);
+   - the menu without limine.conf knows kernels with three digits, and the Pixipogo of before.
+2. TITANIA, THE DISK (Place1): where this Toor7 lives, how much room there is, which disk the kernel can read, and START THE INSTALLER, which starts
+   again straight into it.
+3. SWITCHING OFF (Power1): the sign on the desk, at the right, at the top, or TITANIA, SWITCH OFF: off, start again, stay. The kernel does it through ACPI;
+   if the board does not listen, it starts again and the Gate asks the firmware. On F1 and from the phone: the word "off". In the menu of the Gate: the key O.
+4. UPDATES on the disk bring the Gate too: it waits in GATE.NEW and the Gate puts it in its place at the next start.
+5. The file system (Fat9): the room of a large disk is counted little by little, so nothing waits for it; where the free clusters begin is remembered.
+
+Not yet: NVMe disks and disks in RAID mode (the installer says so and changes nothing); the battery, the light of the screen; USB keyboards; Wi-Fi.
+
+Checked in QEMU only, not yet on the laptop: installing on empty disks and over a pretended Fedora, on disks of 3, 10, 20, 40, 60, 120, 200 and 500 GB and
+3 TB, with two disks inside and one on USB (the others stayed the same byte for byte), with ERASE written wrong and with Esc (nothing changed), with the
+power cut four times in the middle, with a firmware that fails at the first copying and one that does not look at the disk again; every file on the disk the
+same as on the stick; every file system and table looked at with fsck and sgdisk. Next to Fedora and off again: Fedora's files and partitions the same.
+From the stick with 101: Titania brought 102, and 102 installed itself from that stick. From the disk: 102 brought a pretended 103 and its Gate. A newer
+stick brought the disk up to date and the files of the user stayed. Switching off both ways, from the stick and from the disk. The file system: 72 random
+runs on images from 64 MB to 20 GB, 60 of them with a disk that stops answering, and what is free always as counted by another program.
+
+Way back: the second row of the menu (Toor7-101), then Toor7-89 and Toor7-77; or Toor7-101.pxp with Stick 9. The installer has no way back: what was on
+the disk is gone.

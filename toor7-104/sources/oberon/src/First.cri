@@ -1,0 +1,28 @@
+CRICRI 1
+TITLE FIRST
+BPM 126
+BAR 7
+GRID 2
+ECHO 357 30
+; A song is a text. Change a note, then click Music.Play above: you hear it at once.
+; Glow.Open shows it in the cube. A line that begins with ; is not played.
+; A note and its length in beats: A4 1   E5 2   - 1 is a silence   A3+C4+E4 4 sound together.
+; The same length again need not be written. [ ... ]4 is played four times.
+; LEAD PAD BASS PLUCK BELL FLUTE CRICKET TOM, then the loudness, then the notes.
+; KICK SNARE HAT OPEN SHAKER CLAP, then x = a hit, X = a loud one, . = nothing.
+
+PART SEVEN 28
+SAY SEVEN BEATS IN A BAR, LIKE THE SIDE OF THE CUBE
+PLUCK 60 [ A3 1 E4 A4 E4 C5 B4 E4 ]2 [ F3 1 C4 F4 C4 A4 G4 C4 ] [ G3 1 D4 G4 D4 B4 A4 D4 ]
+BASS 74 A1 4 A1 3 A1 4 E2 3 F1 4 F1 3 G1 4 G1 3
+KICK 80 X.......x.....
+SHAKER 34 x.x.x.x.x.x.x.
+
+PART SONG 28
+SAY AND A VOICE ABOVE
+LIKE SEVEN
+LEAD 84 A4 3 C5 2 B4 2 | E5 4 D5 3 | C5 3 A4 2 F4 2 | G4 3 B4 2 D5 2
+PAD 36 A3+C4+E4 14 F3+A3+C4 7 G3+B3+D4 7
+SNARE 40 ....x.....x...
+
+PLAY SEVEN SONG SONG SEVEN
