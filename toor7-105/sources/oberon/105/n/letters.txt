@@ -1,0 +1,94 @@
+  (* ---------- Nora 54: the wide screen, as a browser of today ---------- *)
+
+  PROCEDURE Bit(v, b: INTEGER): BOOLEAN; BEGIN RETURN ODD(v DIV b) END Bit;
+
+  PROCEDURE Size(i: INTEGER): INTEGER;   (* how wide the letters of word i are *)
+    VAR b: INTEGER;
+  BEGIN
+    IF ts <= 1 THEN b := 8 ELSIF ts = 2 THEN b := 9 ELSIF ts = 3 THEN b := 10 ELSIF ts = 4 THEN b := 12 ELSIF ts = 5 THEN b := 14 ELSE b := 17 END;
+    IF i >= 0 THEN IF wK[i] = kHead THEN IF Bit(wT[i], sH2) THEN b := b * 13 DIV 9 ELSE b := b * 17 DIV 9 END ELSIF wK[i] = kSub THEN b := b * 11 DIV 9 END END
+    RETURN b
+  END Size;
+
+  PROCEDURE CapH(m: INTEGER): INTEGER; BEGIN RETURN m * 113 DIV 100 END CapH;   (* the height of a capital *)
+
+  PROCEDURE Fl(x, y: INTEGER; s: ARRAY OF CHAR; m, c: INTEGER);   (* a text with the letters as wide as they are *)
+    VAR i: INTEGER;
+  BEGIN i := 0; WHILE (i < LEN(s)) & (s[i] # 0X) DO x := x + OllGL7.Flow2D(x, y, Uni(ORD(s[i]) MOD 256), m, c); INC(i) END
+  END Fl;
+
+  PROCEDURE Fw(s: ARRAY OF CHAR; from, to, m: INTEGER; bold: BOOLEAN): INTEGER;   (* how wide s[from .. to) is *)
+    VAR i, w: INTEGER;
+  BEGIN w := 0; i := from; WHILE (i < to) & (i < LEN(s)) & (s[i] # 0X) DO w := w + Letters1.Adv(m, Uni(ORD(s[i]) MOD 256), bold); INC(i) END
+    RETURN w
+  END Fw;
+
+  PROCEDURE Ell(VAR s: ARRAY OF CHAR; m, w: INTEGER);   (* cut to w points; three dots say so *)
+    VAR i, x, d: INTEGER;
+  BEGIN d := Letters1.Adv(m, 8230, FALSE); x := 0; i := 0;
+    IF Fw(s, 0, LEN(s), m, FALSE) > w THEN
+      WHILE (s[i] # 0X) & (x + d + Letters1.Adv(m, Uni(ORD(s[i]) MOD 256), FALSE) <= w) DO x := x + Letters1.Adv(m, Uni(ORD(s[i]) MOD 256), FALSE); INC(i) END;
+      WHILE (i > 0) & (s[i - 1] = " ") DO DEC(i) END; IF i < LEN(s) - 1 THEN s[i] := CHR(DOTS); s[i + 1] := 0X END
+    END
+  END Ell;
+
+  PROCEDURE FlMid(cx, y: INTEGER; s: ARRAY OF CHAR; m, c: INTEGER); BEGIN Fl(cx - Fw(s, 0, LEN(s), m, FALSE) DIV 2, y, s, m, c) END FlMid;
+
+  PROCEDURE FieldW(f, m: INTEGER): INTEGER;   (* how wide field f is *)
+    VAR k, i, w: INTEGER;
+  BEGIN k := fKind[f];
+    IF k = fkArea THEN w := 52 * m ELSIF (k = fkText) OR (k = fkPass) THEN w := 30 * m
+    ELSIF k = fkSelect THEN w := 6 * m; FOR i := fOpt0[f] TO fOpt0[f] + fNOpt[f] - 1 DO k := Fw(oText[i], 0, 48, m, FALSE); IF k > w THEN w := k END END; w := w + 5 * m
+    ELSIF k = fkSubmit THEN w := Fw(fLabel[f], 0, 64, m, TRUE) + 4 * m ELSE w := 2 * m + 2 END;
+    IF w > PW THEN w := PW END
+    RETURN w
+  END FieldW;
+
+  PROCEDURE WordW(i: INTEGER): INTEGER;
+    VAR k, w, m: INTEGER;
+  BEGIN m := Size(i);
+    IF wK[i] = kField THEN w := FieldW(wF[i], m)
+    ELSIF Bit(wT[i], sMono) THEN w := wL[i] * (m - 1); IF ~Bit(wT[i], sPre) THEN w := w + 8 END
+    ELSE w := 0; FOR k := wS[i] TO wS[i] + wL[i] - 1 DO w := w + Letters1.Adv(m, Uni(ORD(pool[k]) MOD 256), Bit(wT[i], sBold)) END
+    END
+    RETURN w
+  END WordW;
+
+  PROCEDURE LayoutW;   (* the words -> rows, on a wide screen *)
+    VAR i, j, x, y, m, rm, t, s, left, right, gw, top, dw, dh, ht: INTEGER; open, tall, after, pre: BOOLEAN;
+
+  BEGIN
+    FOR i := 0 TO nw - 1 DO IF wK[i] < kImg THEN wW[i] := WordW(i) ELSE wW[i] := 0 END END;
+    nr := 0; y := 26; x := ML; rm := 0; top := y; open := FALSE; tall := FALSE; after := FALSE; pre := FALSE; right := ML + PW; i := 0;
+    WHILE i <= nw DO
+      (* is the open row over? *)
+      t := 0; m := rm; s := 0; gw := 0; left := ML;
+      IF (i < nw) & (wK[i] < kImg) THEN
+        t := wT[i]; m := Size(i); left := ML + t DIV 256 MOD 16 * 3 * Size(-1);
+        IF ~Bit(t, sGlue) & ~after THEN s := Letters1.Adv(m, 32, FALSE); IF Bit(t, sBold) OR (wK[i] = kHead) OR (wK[i] = kSub) THEN s := s + m DIV 6 END; IF m > 15 THEN s := s + 2 END END; IF Bit(t, sGap) & open THEN s := s + 2 * m END; IF wK[i] = kField THEN s := s + 5 END;
+        IF Bit(t, sPre) THEN s := t DIV 4096 MOD 128 * (m - 1) END;
+        gw := wW[i]; j := i + 1; WHILE (j < nw) & (wK[j] < kImg) & Bit(wT[j], sGlue) DO gw := gw + wW[j]; INC(j) END; IF gw > right - left THEN gw := wW[i] END
+      END;
+      IF open & ((i = nw) OR (wK[i] >= kImg) OR (m # rm) OR Bit(t, sRule) OR Bit(t, sHang) OR (x + s + gw > right)) THEN
+        IF pre THEN ht := rm * 21 DIV 9 ELSIF rm > Size(-1) THEN ht := rm * 23 DIV 9 ELSE ht := rm * 26 DIV 9 END; IF tall THEN ht := 4 * rm + 12 END;
+        rW1[nr] := i; rHt[nr] := ht; rY[nr] := top + (ht - CapH(rm)) DIV 2; rM[nr] := rm; y := top + ht; INC(nr); open := FALSE; after := FALSE
+      END;
+      IF (i < nw) & (nr < NR) THEN
+        IF wK[i] >= kPara THEN IF wK[i] = kPara THEN y := y + Size(-1) * 12 DIV 9 END; after := FALSE
+        ELSIF (wK[i] = kImg) OR (wK[i] = kVid) THEN   (* a picture or a film is a row of its own *)
+          BoxSize(i, dw, dh); IF dh > 0 THEN rW0[nr] := i; rW1[nr] := i + 1; rY[nr] := y + 4; rM[nr] := Size(-1); rHt[nr] := dh; wX[i] := ML; y := y + dh + 14; INC(nr) END
+        ELSIF Bit(t, sRule) THEN rW0[nr] := i; rW1[nr] := i + 1; rY[nr] := y + 6; rM[nr] := Size(-1); rHt[nr] := 1; wX[i] := ML; wW[i] := PW; y := y + 14; INC(nr)
+        ELSE
+          IF ~open THEN
+            open := TRUE; IF (nr > 0) & (m > Size(-1)) THEN y := y + m DIV 2 END; top := y; rW0[nr] := i; rm := m; tall := FALSE; x := left; IF ~Bit(t, sPre) THEN s := 0 END; pre := Bit(t, sPre);
+            IF Bit(t, sHang) THEN x := left - wW[i] - m; IF x < ML THEN x := ML END END
+          END;
+          wX[i] := x + s; x := x + s + wW[i]; IF wK[i] = kField THEN tall := TRUE END; after := FALSE;
+          IF Bit(t, sHang) THEN IF x < left THEN x := left ELSE x := x + m END; after := TRUE END
+        END
+      END;
+      IF nr >= NR THEN i := nw + 1 ELSE INC(i) END
+    END;
+    totalH := y + 40
+  END LayoutW;
+

@@ -1,0 +1,1 @@
+MODULE Stop; IMPORT Out; VAR a: ARRAY 2 OF INTEGER; i: INTEGER; PROCEDURE Do*; BEGIN Out.Ln END Do; BEGIN i := 7; a[i] := 1 END Stop.

@@ -1,0 +1,31 @@
+TOOR7-93 - the Oberon of Toor7 (23.12.2026). Starts from Toor7-92.
+
+Pion, about the shell of 92: "still a Unix? didn't you go with Wirth's philosophy?" So the Unix shell is gone (SHELL.ELF, its sources, the .SH
+scripts), and in its place there is an Oberon, after N. Wirth and J. Gutknecht (Project Oberon), written new for Toor7.
+In the menu: "Toor7-93 Oberon". Beside Pixipogo: F1, then oberon + Enter.
+
+1. No command line, and no program that starts and ends. There are texts, and modules. A command is Module.Procedure, written in any text; the
+   right button (or the middle one, Ctrl + left, F9) calls it. On the name of a file it opens it. Welcome.Text explains, System.Tool has the commands.
+2. The modules are loaded when they are needed, once, and tied into the running system. They live in the cube, 7 x 7 x 7 = 343 cells; the
+   cell comes from the name, and if it is taken, one step along the diagonal. Cube.Open shows them, with who needs whom.
+3. The compiler is one of the modules: Compiler.Compile makes a module in a few milliseconds, and the next click uses the new one. OLLX and LLX
+   work in memory, without files in between. A mistake is a line in the log; a click on it puts the caret there.
+4. A command that goes wrong does not stop anything: the log says what, in which procedure, on which line of the source. Ctrl+C stops a command
+   that does not end. The memory that nobody uses comes back by itself.
+5. Linux: Linux.Run NAME.ELF words. What the program says comes into a text; Linux.Say, Linux.Eof and Linux.Stop talk to it. The fairies too.
+6. The phone: http://IP/terminal. A blue word is a command, it is enough to touch it. The words of the kernel (tasks, server, disk ...) work as before.
+7. The letters are drawn by the Oberon itself, from strokes, in any size (System.Letters 12). No font file.
+8. Safe changes: before the first change of a system module, the modules that work are set aside in KEEP/; if the Oberon cannot start with the
+   new ones, it starts with those. Edit.Store keeps the old text as Name.Bak.
+
+The kernel: call 15 (programs with pipes, the console, the traps of a program that takes care of them itself, words for the kernel); fairies get all
+the buttons of the mouse and Shift, Ctrl, Alt; Ctrl+Enter and F9 .. F12 are keys. New files: link1.s, KLink.Mod.
+OLLX.ELF, LLX.ELF: the same compiler and back end, with one addition (llx -o makes OBERON.ELF). Build.Tool: Toor7 makes all its programs itself.
+
+Checked in QEMU: the Oberon compiles all its 20 modules, byte for byte the ones delivered; OBERON.ELF, PIXIL.ELF, OLLX.ELF and LLX.ELF built inside
+Toor7 are the same as here; random mouse and keys, thousands of them, without a trap; programs that crash, spin or read their input; installing on a
+disk next to another system, working from there, taking it out: the other files are untouched.
+Not tried yet on the laptop.
+
+Not there yet: awk or grep (Edit.Search and Edit.Replace work inside one text), wget (NORA has the web), the wheel of the mouse.
+Way back: Toor7-92.pxp; in the menu, Toor7-89 and Toor7-77.

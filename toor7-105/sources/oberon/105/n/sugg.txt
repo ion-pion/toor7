@@ -1,0 +1,113 @@
+  (* ---------- what the address bar offers ---------- *)
+
+  PROCEDURE Holds(VAR s, q: ARRAY OF CHAR): BOOLEAN;   (* q (small letters) somewhere in s *)
+    VAR i, k: INTEGER; yes: BOOLEAN;
+  BEGIN yes := FALSE; i := 0;
+    WHILE ~yes & (i < LEN(s)) & (s[i] # 0X) DO k := 0; WHILE (q[k] # 0X) & (i + k < LEN(s)) & (Fold(s[i + k]) = q[k]) DO INC(k) END; yes := q[k] = 0X; INC(i) END
+    RETURN yes
+  END Holds;
+
+  PROCEDURE Site(k: INTEGER; VAR t, u: ARRAY OF CHAR);   (* the places she knows from the beginning *)
+  BEGIN
+    IF k = 0 THEN Copy("Wikipedia RO", t); Copy("https://ro.m.wikipedia.org/", u) ELSIF k = 1 THEN Copy("Wikipedia EN", t); Copy("https://en.m.wikipedia.org/", u)
+    ELSIF k = 2 THEN Copy("Hacker News", t); Copy("https://news.ycombinator.com/", u) ELSIF k = 3 THEN Copy("NPR news", t); Copy("https://text.npr.org/", u)
+    ELSIF k = 4 THEN Copy("CNN lite", t); Copy("https://lite.cnn.com/", u) ELSIF k = 5 THEN Copy("Marginalia", t); Copy("https://old-search.marginalia.nu/", u)
+    ELSIF k = 6 THEN Copy("Free films", t); Copy("nora:films", u) ELSE Copy("JavaScript", t); Copy("nora:js", u) END
+  END Site;
+
+  PROCEDURE Offer(kind: INTEGER; VAR t, u: ARRAY OF CHAR);
+    VAR i: INTEGER; new: BOOLEAN;
+  BEGIN new := TRUE; FOR i := 0 TO nsg - 1 DO IF Same(sgU[i], u) THEN new := FALSE END END;
+    IF new & (nsg < NSG) THEN sgK[nsg] := kind; Copy(t, sgT[nsg]); Copy(u, sgU[nsg]); INC(nsg) END
+  END Offer;
+
+  PROCEDURE Suggest;
+    VAR i: INTEGER; q, t, u: ARRAY LL OF CHAR;
+  BEGIN
+    nsg := 0; sgSel := -1; q[0] := 0X; IF ~fresh THEN i := 0; WHILE edit[i] # 0X DO q[i] := Fold(edit[i]); INC(i) END; q[i] := 0X END;
+    IF q[0] = 0X THEN
+      FOR i := nmk - 1 TO 0 BY -1 DO IF nsg < 3 THEN Offer(2, mT[i], mU[i]) END END; FOR i := 0 TO nhi - 1 DO IF nsg < 6 THEN Offer(1, hiT[i], hiU[i]) END END; FOR i := 0 TO 5 DO IF nsg < 6 THEN Site(i, t, u); Offer(3, t, u) END END
+    ELSE
+      FOR i := nmk - 1 TO 0 BY -1 DO IF (nsg < 4) & (Holds(mU[i], q) OR Holds(mT[i], q)) THEN Offer(2, mT[i], mU[i]) END END;
+      FOR i := 0 TO nhi - 1 DO IF (nsg < 7) & (Holds(hiU[i], q) OR Holds(hiT[i], q)) THEN Offer(1, hiT[i], hiU[i]) END END;
+      FOR i := 0 TO 7 DO Site(i, t, u); IF (nsg < 7) & (Holds(t, q) OR Holds(u, q)) THEN Offer(3, t, u) END END
+    END
+  END Suggest;
+
+  PROCEDURE SgBox(VAR x, y, w, h: INTEGER); BEGIN Pil(x, w); y := TP - 2; h := nsg * 36 + 58; IF ~fresh & (edit[0] # 0X) THEN h := h + 36 END END SgBox;
+
+  PROCEDURE SgAt(): INTEGER;   (* the row under the pointer: -1 what was written, 0 .. = what is offered, 90 .. = the words below, -9 = none *)
+    VAR x, y, w, h, k, n: INTEGER;
+  BEGIN SgBox(x, y, w, h); k := -9; n := 0; IF ~fresh & (edit[0] # 0X) THEN n := 1 END;
+    IF In(x, y, w, h) THEN IF py >= y + h - 50 THEN IF px < x + 20 + 4 * 92 THEN k := 90 + (px - x - 16) DIV 92 END ELSE k := (py - y - 8) DIV 36 - n; IF (k >= nsg) OR (k < -n) THEN k := -9 END END END
+    RETURN k
+  END SgAt;
+
+  PROCEDURE Offered;   (* drawn under the address *)
+    VAR x, y, w, h, i, yy, sel, c: INTEGER; s, t: ARRAY LL OF CHAR;
+  BEGIN
+    SgBox(x, y, w, h); Shade2(x, y, w, h, 16); Box(x, y, w, h, 16, edg, surf); sel := SgAt(); yy := y + 8;
+    IF ~fresh & (edit[0] # 0X) THEN
+      IF sgSel < 0 THEN OllGL6.Round2D(x + 8, yy, w - 16, 34, 10, bar) ELSIF sel = -1 THEN OllGL6.Round2D(x + 8, yy, w - 16, 34, 10, paper) END;
+      IF (Find(edit, ".", 0) > 0) & (Find(edit, " ", 0) < 0) OR Starts(edit, "nora:") THEN t := "Go there" ELSIF (edit[0] = "w") & (edit[1] = " ") THEN t := "Look in Wikipedia" ELSIF Starts(edit, "yt ") THEN t := "Films on YouTube" ELSE t := "Search with Marginalia" END;
+      Lens(x + 27, yy + 16, 5, acc); Copy(edit, s); Ell(s, 9, w - 260); Fl(x + 48, yy + 12, s, 9, ink); Fl(x + w - 26 - Fw(t, 0, 80, 8, FALSE), yy + 13, t, 8, muted); yy := yy + 36
+    END;
+    FOR i := 0 TO nsg - 1 DO
+      IF i = sgSel THEN OllGL6.Round2D(x + 8, yy, w - 16, 34, 10, bar) ELSIF sel = i THEN OllGL6.Round2D(x + 8, yy, w - 16, 34, 10, paper) END;
+      Sign(x + 28, yy + 17, 9, sgU[i], FALSE); HostOf(sgU[i], t); Letters(t); Ell(t, 8, 240); c := Fw(t, 0, 80, 8, FALSE); Copy(sgT[i], s); IF s[0] = 0X THEN Copy(sgU[i], s) END; Ell(s, 9, w - 120 - c); Fl(x + 48, yy + 12, s, 9, ink);
+      IF sgK[i] = 2 THEN Star2(x + w - 28, yy + 17, gold); Fl(x + w - 48 - c, yy + 13, t, 8, muted) ELSE Fl(x + w - 26 - c, yy + 13, t, 8, muted) END; yy := yy + 36
+    END;
+    FOR i := 0 TO 3 DO
+      IF i = 0 THEN IF pasteT # 0 THEN s := "..." ELSE s := "Paste" END ELSIF i = 1 THEN s := "Copy" ELSIF i = 2 THEN s := "Clear" ELSE s := "In page" END;
+      c := bar; IF sel = 90 + i THEN c := hov END; OllGL6.Round2D(x + 16 + i * 92, y + h - 42, 84, 30, 15, c); FlMid(x + 58 + i * 92, y + h - 32, s, 8, ink)
+    END;
+    s := "w and words: Wikipedia . yt and words: YouTube"; Fl(x + w - 26 - Fw(s, 0, 80, 8, FALSE), y + h - 32, s, 8, muted)
+  END Offered;
+
+  (* ---------- the menus ---------- *)
+
+  PROCEDURE MnClear(x, y: INTEGER); BEGIN mnX := x; mnY := y; nmn := 0; mnSel := -1; menuOn := TRUE END MnClear;
+
+  PROCEDURE Mn(a: INTEGER; s, key: ARRAY OF CHAR); BEGIN IF nmn < NMN THEN Copy(s, mnL[nmn]); Copy(key, mnK[nmn]); mnA[nmn] := a; INC(nmn) END END Mn;   (* what it does (MnDo), its name, its keys; 0 = a line *)
+
+  PROCEDURE MnPlace;   (* all of it on the screen *)
+    VAR i, w: INTEGER;
+  BEGIN mnW := 200; mnH := 12;
+    FOR i := 0 TO nmn - 1 DO w := Fw(mnL[i], 0, 80, 9, FALSE) + Fw(mnK[i], 0, 20, 8, FALSE) + 76; IF w > mnW THEN mnW := w END; IF mnA[i] = 0 THEN mnH := mnH + 11 ELSE mnH := mnH + 34 END END;
+    IF mnX + mnW > W - 10 THEN mnX := W - 10 - mnW END; IF mnY + mnH > H - BT - 6 THEN mnY := H - BT - 6 - mnH END; IF mnY < 6 THEN mnY := 6 END
+  END MnPlace;
+
+  PROCEDURE MnAt(): INTEGER;   (* the row under the pointer; -1 *)
+    VAR i, y, r: INTEGER;
+  BEGIN r := -1; y := mnY + 6;
+    FOR i := 0 TO nmn - 1 DO IF mnA[i] = 0 THEN y := y + 11 ELSE IF In(mnX, y, mnW, 34) THEN r := i END; y := y + 34 END END
+    RETURN r
+  END MnAt;
+
+  PROCEDURE MnDraw;
+    VAR i, y, k: INTEGER;
+  BEGIN k := MnAt(); IF k >= 0 THEN mnSel := k END;
+    Shade2(mnX, mnY, mnW, mnH, 12); Box(mnX, mnY, mnW, mnH, 12, edg, surf); y := mnY + 6;
+    FOR i := 0 TO nmn - 1 DO
+      IF mnA[i] = 0 THEN OllGL6.Rect2D(mnX + 12, y + 5, mnW - 24, 1, edg); y := y + 11
+      ELSE IF i = mnSel THEN OllGL6.Round2D(mnX + 6, y, mnW - 12, 34, 8, bar) END;
+        Fl(mnX + 20, y + 12, mnL[i], 9, ink); Fl(mnX + mnW - 20 - Fw(mnK[i], 0, 20, 8, FALSE), y + 13, mnK[i], 8, muted); y := y + 34 END
+    END
+  END MnDraw;
+
+  PROCEDURE SelMenu(f, from: INTEGER);   (* a list of a form, opened: 14 choices at a time *)
+    VAR i, n, y: INTEGER;
+  BEGIN y := TP + scroll; n := 0; WHILE (n < nr) & (rW1[n] <= fW[f]) DO INC(n) END; IF n < nr THEN y := y + rY[n] END; mnTab := f; mnFrom := from; n := fNOpt[f];
+    MnClear(wX[fW[f]], y + CapH(Size(-1)) + Size(-1) + 6); IF from > 0 THEN Mn(98, "...", "") END;
+    i := from; WHILE (i < n) & (i < from + 14) DO IF i = fSel[f] THEN mnSel := nmn; Mn(100 + i, oText[fOpt0[f] + i], "now") ELSE Mn(100 + i, oText[fOpt0[f] + i], "") END; INC(i) END;
+    IF i < n THEN Mn(99, "...", "") END; IF nmn = 0 THEN menuOn := FALSE ELSE MnPlace END
+  END SelMenu;
+
+  PROCEDURE MainMenu;   (* the three dots *)
+    VAR s: ARRAY 40 OF CHAR;
+  BEGIN MnClear(W - 10, TP - 2); menuKind := 3;
+    Mn(1, "New tab", "Ctrl T"); Mn(2, "New private tab", ""); Mn(0, "", ""); Mn(3, "History", ""); Mn(4, "Downloads", ""); IF nsv > 0 THEN Mn(5, "Saved pages", "") END; Mn(0, "", "");
+    Mn(6, "Find in this page", "Ctrl F"); IF curSlot >= 0 THEN Mn(7, "Save this page", "") END; Mn(8, "Bigger letters", "Ctrl +"); Mn(9, "Smaller letters", "Ctrl -"); Mn(0, "", "");
+    Mn(10, "Colors", ""); Mn(11, "Films given freely", ""); IF jsOn THEN s := "JavaScript: on" ELSE s := "JavaScript: off" END; Mn(12, s, ""); Mn(13, "How she works", ""); MnPlace
+  END MainMenu;
+

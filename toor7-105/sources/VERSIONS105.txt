@@ -1,0 +1,38 @@
+TOOR7-105 (26 December 2026): lavender
+
+Pion: "I want Nora to have the colour of lavender and to look like a modern browser with tabs, and the synth I want to modify like the Oberon system, with the
+keyboard as piano keys. If you feel like it, play."
+
+This is the first version made after Toor7 ran from the disk of the laptop, alone, without the stick (Toor7-104, 26 December 2026).
+
+1. NORA 54 (Nora50.Mod), on a wide screen
+   - the colour of lavender, in the sun; "Lavender at night" and the old ones are in the menu, Colors. Kept in nora-colors.txt;
+   - a row of tabs (12), with the sign of each site; back, forward, again or stop, start; the address in the middle with its lock and its star;
+   - while you write in the address she offers your pages, what you have seen and the places she knows; up and down choose, Enter goes;
+   - the three dots open the menu; the right button opens another one, for the link, the picture, the tab or the page under the pointer; the wheel pressed on a link opens it
+     in a tab behind, on a tab closes it;
+   - a first page with your pages, what you read lately, and lavender in a light wind;
+   - letters as wide as they are (Letters1.Flow, Letters1.Adv: a second set of strokes), bold, lists with their steps, quotes, code, a line, more accents, no space where the page has none;
+     fields are written in their place, Tab goes to the next one, a list opens;
+   - the keys: Ctrl+T W Tab L R F D, Ctrl + - 0, Ctrl+1 .. 9, Alt and the arrows. The page nora:help tells them.
+   On a narrow screen (the phone) she stays as she was.
+2. ARIEL, WRITTEN (SynthT1.Mod, new), on a wide screen of Toor7
+   - four texts, as in the Oberon: Sound.Text is the sound itself, every word of it can be changed and is heard at once (a number also with the wheel, or pulled left and right);
+     Song.Text the notes; Synth.Log; Synth.Tool with the commands: a click on an underlined word does it;
+   - the keys of the machine are a piano: Z S X D C ..., Q 2 W 3 E ..., as long as they are held, several at once; Space is the pedal; or the grid of the cube (Keys.Cube), or the piano
+     tuned as the cube (Keys.Tuned). A click in a text writes there, Esc gives the keys back to the music;
+   - Song.Record: what you play is written as notes; once more, over the song, as another Voice; with Song.Loop it goes round. What is written plays, and the note that sounds is lit;
+   - ready sounds: Piano Organ Strings Flute Reed Harp Bell Glass Bass Wind Cube. Files: /MUSIC/Name.Sound and Name.Song, which the Oberon opens too; the seven places stay;
+   - Synth.Screens is the synth as it was.
+   Synth9 (the engine): any number of ms and Hz, an oscillator at a multiple of the note, noise, a held note that fades, chords that bend softly at the top instead of being cut.
+3. THE KERNEL
+   - Keyboard1 tells the program that is shown which keys are down (slots 10, 11, 26 .. 29 of its input); until now only that a key was pressed;
+   - and with which of Shift, Ctrl and Alt each key was pressed (slot 30, Keys1.Held), so Ctrl+1 is Ctrl+1 also when the program reads it late;
+   - Fat9 waits up to 20 seconds for a stick that stops while it writes (it was 2: after that it only read).
+4. THE UPDATE: on the laptop Titania said once "The stick is full" in the middle of the download, when there was room. Now "full" is said only when it is full; otherwise that the
+   stick did not take a piece. Why the stick stopped is not known; that it needed more than two seconds is a guess.
+
+Checked: on the machine that builds it, in a simulator that runs the same modules (hs/: host.c, only for tests), with 14 sessions of 1200 random clicks and keys each; then in QEMU.
+Not yet on the laptop.
+
+Way back: the second row of the menu (Toor7-104; when Titania brings 105, the Toor7 that was there before), then Toor7-89 and Toor7-77; or Toor7-104.pxp with Stick 9.

@@ -1,0 +1,245 @@
+  (* ---------- Nora 54: the mouse and the keys on a wide screen ---------- *)
+
+  PROCEDURE Forward;   (* where you came back from *)
+    VAR n: INTEGER; t: ARRAY LL OF CHAR;
+  BEGIN IF nfw > 0 THEN n := nfw - 1; Copy(fwd[n], t); PushHist; nRefresh := 0; Go(t, FALSE); nfw := n ELSE Say("NOTHING FURTHER") END
+  END Forward;
+
+  PROCEDURE BackW;   (* the page before; the one you leave is kept for Forward *)
+  BEGIN IF nh > 0 THEN IF nfw = NH THEN nfw := 0 END; Copy(url, fwd[nfw]); INC(nfw) END; Back
+  END BackW;
+
+  PROCEDURE StopIt; BEGIN IF state # idle THEN INC(reqId); state := idle; posting := FALSE; resolving := FALSE; Http11.Stop; Say("STOPPED") END END StopIt;
+
+  PROCEDURE Again;   (* the page once more, from the net *)
+    VAR t: ARRAY LL OF CHAR;
+  BEGIN IF state # idle THEN StopIt ELSE Copy(url, t); Go(t, FALSE) END
+  END Again;
+
+  PROCEDURE LaterTab(VAR u: ARRAY OF CHAR);   (* a tab behind: its page comes when you go to it *)
+  BEGIN
+    IF ntab >= MT THEN Say("12 TABS AT MOST: CLOSE ONE")
+    ELSE Copy(u, tUrl[ntab]); tTitle[ntab][0] := 0X; tSlot[ntab] := -1; tScroll[ntab] := 0; tNh[ntab] := 0; tNfw[ntab] := 0; tPriv[ntab] := priv; INC(ntab); Say("OPENED IN A TAB BEHIND THIS ONE") END
+  END LaterTab;
+
+  PROCEDURE OpenBar(all: BOOLEAN);   (* the address, to be written *)
+  BEGIN editing := TRUE; ef := -1; fresh := all; edit[0] := 0X; IF all THEN IF state = asking THEN Copy(want, edit) ELSE Copy(url, edit) END; IF Same(edit, "nora:start") THEN edit[0] := 0X END END; ecur := Len(edit); Suggest
+  END OpenBar;
+
+  PROCEDURE CloseEdit(keep: BOOLEAN);   (* writing is over; a field keeps what was written *)
+  BEGIN IF editing THEN IF (ef >= 0) & keep THEN Copy(edit, fVal[ef]) END; editing := FALSE; ef := -1; fresh := FALSE; nsg := 0 END
+  END CloseEdit;
+
+  PROCEDURE OpenFind; BEGIN CloseEdit(TRUE); editing := TRUE; ef := -2; finding := TRUE; Copy(fq, edit); ecur := Len(edit); fresh := edit[0] # 0X END OpenFind;
+
+  PROCEDURE FindNow;   (* as it is written *)
+  BEGIN Copy(edit, fq); IF Len(fq) >= 2 THEN DoFind ELSE ClearHits END; finding := TRUE; IF tMsg > 100 THEN tMsg := 0 END
+  END FindNow;
+
+  PROCEDURE NextHit(d: INTEGER); BEGIN IF nHit > 0 THEN curHit := (curHit + nHit + d) MOD nHit; JumpHit END END NextHit;
+
+  PROCEDURE Letters2(d: INTEGER); BEGIN IF d = 0 THEN ts := 2 ELSE ts := ts + d; IF ts < 1 THEN ts := 1 ELSIF ts > 6 THEN ts := 6 END END; SaveSize; Layout END Letters2;
+
+  PROCEDURE PageMenu(x, y: INTEGER);   (* the right button *)
+    VAR i, k: INTEGER; close: BOOLEAN;
+  BEGIN
+    IF y < SH THEN
+      k := TabAt(x, close); IF (k >= 0) & (k < ntab) THEN MnClear(x, y); mnTab := k; Mn(30, "Close this tab", "Ctrl W"); IF ntab > 1 THEN Mn(31, "Close the others", "") END; Mn(1, "New tab", "Ctrl T"); MnPlace END
+    ELSIF y < TP THEN
+      MnClear(x, y); IF ~Starts(url, "nora:") THEN Copy(url, menuUrl); Mn(20, "Copy the address", ""); Mn(7, "Save this page", "") END; Mn(21, "Paste and go", ""); Mn(2, "New private tab", ""); MnPlace
+    ELSIF y < H - BT THEN
+      i := WordAtW(x, y, TRUE); IF Same(url, "nora:start") THEN i := -1 END; menuUrl[0] := 0X; menuW := i; MnClear(x, y);
+      IF i >= 0 THEN
+        IF wA[i] >= 0 THEN Copy(links[wA[i]], menuUrl); Mn(22, "Open in a new tab", ""); Mn(23, "Open in a tab behind", "Ctrl click"); Mn(24, "Open in a private tab", ""); Mn(20, "Copy the address", ""); IF ~Starts(menuUrl, "nora:") THEN Mn(25, "Keep the file behind it", "") END; Mn(0, "", "") END;
+        IF wK[i] = kImg THEN Mn(26, "Keep the picture", ""); Mn(27, "See the picture big", ""); Mn(0, "", "") ELSIF wK[i] = kVid THEN Mn(28, "Keep the film", ""); Mn(0, "", "") ELSIF wF[i] < 0 THEN Mn(29, "Copy the paragraph", "") END
+      END;
+      IF nh > 0 THEN Mn(32, "Back", "Alt <") END; IF nfw > 0 THEN Mn(33, "Forward", "Alt >") END; Mn(34, "Read it again", "Ctrl R"); IF curSlot >= 0 THEN Mn(7, "Save this page", ""); Mn(35, "Keep it in your pages", "Ctrl D") END; MnPlace
+    END
+  END PageMenu;
+
+  PROCEDURE MnDo(a: INTEGER): INTEGER;   (* what a row of a menu does; the answer of Frame *)
+    VAR r, i: INTEGER; t: ARRAY LL OF CHAR;
+  BEGIN r := 0; menuOn := FALSE; Copy(menuUrl, t);
+    IF a = 1 THEN NewTab("", FALSE); OpenBar(TRUE) ELSIF a = 2 THEN NewTab("", TRUE); OpenBar(TRUE) ELSIF a = 3 THEN Go("nora:history", TRUE) ELSIF a = 4 THEN r := 25 ELSIF a = 5 THEN Go("nora:saved", TRUE)
+    ELSIF a = 6 THEN OpenFind ELSIF a = 7 THEN SavePage ELSIF a = 8 THEN Letters2(1) ELSIF a = 9 THEN Letters2(-1) ELSIF a = 10 THEN Go("nora:colors", TRUE) ELSIF a = 11 THEN Go("nora:films", TRUE)
+    ELSIF a = 12 THEN jsOn := ~jsOn; SaveJs; IF jsOn THEN Say("JAVASCRIPT IS ON: READ THE PAGE AGAIN") ELSE Say("JAVASCRIPT IS OFF: READ THE PAGE AGAIN") END ELSIF a = 13 THEN Go("nora:help", TRUE)
+    ELSIF a = 20 THEN CopyOut(t); Say("COPIED") ELSIF a = 21 THEN OpenBar(TRUE); edit[0] := 0X; ecur := 0; fresh := FALSE; pasteGo := TRUE; AskPaste
+    ELSIF a = 22 THEN NewTab(t, FALSE) ELSIF a = 23 THEN LaterTab(t) ELSIF a = 24 THEN NewTab(t, TRUE) ELSIF a = 25 THEN StartDl(t)
+    ELSIF a = 26 THEN StartDl(iUrl[wS[menuW]]) ELSIF a = 27 THEN IF iSt[wS[menuW]] = 3 THEN OpenView(menuW) END ELSIF a = 28 THEN StartDl(mdUrl[wS[menuW]]) ELSIF a = 29 THEN CopyPara(menuW); Say("THE PARAGRAPH IS COPIED")
+    ELSIF a = 30 THEN CloseTab(mnTab) ELSIF a = 31 THEN IF ctab # mnTab THEN SaveTab; ShowTab(mnTab) END; SaveTab; IF ctab # 0 THEN MoveTab(ctab, 0); ctab := 0 END; ntab := 1
+    ELSIF a = 98 THEN SelMenu(mnTab, mnFrom - 14) ELSIF a = 99 THEN SelMenu(mnTab, mnFrom + 14) ELSIF a >= 100 THEN fSel[mnTab] := a - 100
+    ELSIF a = 32 THEN BackW ELSIF a = 33 THEN Forward ELSIF a = 34 THEN Again ELSIF a = 35 THEN ToggleMark
+    END
+    RETURN r
+  END MnDo;
+
+  PROCEDURE InSight(i: INTEGER);   (* the page moves until word i is seen *)
+    VAR r, y: INTEGER;
+  BEGIN r := 0; WHILE (r < nr) & (rW1[r] <= i) DO INC(r) END; IF r < nr THEN y := TP + scroll + rY[r]; IF (y < TP + 30) OR (y > H - BT - 60) THEN scroll := (H - BT - TP) DIV 3 - rY[r]; glide := 0 END END
+  END InSight;
+
+  PROCEDURE NextField(d: INTEGER);   (* Tab: the next field to write in *)
+    VAR f, n: INTEGER;
+  BEGIN IF nf > 0 THEN f := ef; n := 0; REPEAT f := (f + nf + d) MOD nf; INC(n) UNTIL (n > nf) OR (fW[f] >= 0) & ((fKind[f] = fkText) OR (fKind[f] = fkPass) OR (fKind[f] = fkArea)); IF n <= nf THEN CloseEdit(TRUE); FieldTap(f); InSight(fW[f]) END END
+  END NextField;
+
+  PROCEDURE EnterIt;   (* what was written goes *)
+    VAR f: INTEGER; u: ARRAY LL OF CHAR;
+  BEGIN
+    IF ef >= 0 THEN f := ef; CloseEdit(TRUE); IF Writable(fForm[f]) = 1 THEN SendForm(fForm[f], FirstButton(fForm[f])) END
+    ELSIF ef = -2 THEN IF nHit > 0 THEN IF ODD(kMods) THEN NextHit(-1) ELSE NextHit(1) END END
+    ELSIF (sgSel >= 0) & (sgSel < nsg) THEN Copy(sgU[sgSel], u); CloseEdit(FALSE); Go(u, TRUE)
+    ELSE CloseEdit(FALSE); Submit END
+  END EnterIt;
+
+  PROCEDURE EditKey(c: INTEGER);
+    VAR i, n: INTEGER; new: BOOLEAN;
+  BEGIN new := FALSE; n := Len(edit);
+    IF c = 1066 THEN EnterIt
+    ELSIF c = 9 THEN IF ef >= 0 THEN IF ODD(kMods) THEN NextField(-1) ELSE NextField(1) END END
+    ELSIF c = 1 THEN fresh := TRUE; ecur := n ELSIF c = 3 THEN CopyOut(edit) ELSIF c = 22 THEN AskPaste
+    ELSIF c = 24 THEN CopyOut(edit); edit[0] := 0X; ecur := 0; fresh := FALSE; new := TRUE
+    ELSIF c = 1021 THEN fresh := FALSE; IF ecur > 0 THEN DEC(ecur) END ELSIF c = 1022 THEN fresh := FALSE; IF ecur < n THEN INC(ecur) END
+    ELSIF c = 1122 THEN fresh := FALSE; ecur := 0 ELSIF c = 1123 THEN fresh := FALSE; ecur := n
+    ELSIF c = 1019 THEN IF ef = -1 THEN IF sgSel >= 0 THEN DEC(sgSel) ELSE sgSel := nsg - 1 END ELSIF ef = -2 THEN NextHit(-1) END
+    ELSIF c = 1020 THEN IF ef = -1 THEN IF sgSel < nsg - 1 THEN INC(sgSel) ELSE sgSel := -1 END ELSIF ef = -2 THEN NextHit(1) END
+    ELSIF fresh & ((c = 1067) OR (c = 1112) OR (c >= 32) & (c < 127)) THEN edit[0] := 0X; ecur := 0; fresh := FALSE; new := TRUE; IF c < 127 THEN edit[0] := CHR(c); edit[1] := 0X; ecur := 1 END
+    ELSIF c = 1067 THEN IF ecur > 0 THEN Cut(edit, ecur - 1, 1); DEC(ecur); new := TRUE END
+    ELSIF c = 1112 THEN IF ecur < n THEN Cut(edit, ecur, 1); new := TRUE END
+    ELSIF (c >= 32) & (c < 127) & (n < LL - 2) THEN i := n; WHILE i >= ecur DO edit[i + 1] := edit[i]; DEC(i) END; edit[ecur] := CHR(c); INC(ecur); new := TRUE
+    END;
+    IF new THEN IF ef = -1 THEN Suggest ELSIF ef = -2 THEN FindNow END END
+  END EditKey;
+
+  PROCEDURE GoTab(k: INTEGER); BEGIN IF (k # ctab) & (k >= 0) & (k < ntab) THEN CloseEdit(TRUE); SaveTab; ShowTab(k) END END GoTab;
+
+  PROCEDURE KeysW(): INTEGER;   (* all the keys that came *)
+    VAR c, m, r, n, vh: INTEGER; ctrl, alt: BOOLEAN;
+  BEGIN r := 0; n := 0;
+    IF kSeen < 0 THEN kSeen := Screen.Read(16)
+    ELSE
+      vh := H - BT - TP; c := Keys1.Take(kSeen);
+      WHILE c >= 0 DO
+        m := Keys1.Held(kSeen); kMods := m; ctrl := m DIV 2 MOD 2 = 1; alt := m DIV 4 MOD 2 = 1; IF (c = 10) OR (c = 13) THEN c := 1066 END;
+        IF ctrl & (c = 9) THEN menuOn := FALSE; IF ODD(m) THEN GoTab((ctab + ntab - 1) MOD ntab) ELSE GoTab((ctab + 1) MOD ntab) END
+        ELSIF c = 20 THEN menuOn := FALSE; CloseEdit(TRUE); NewTab("", FALSE); OpenBar(TRUE) ELSIF c = 23 THEN menuOn := FALSE; CloseEdit(FALSE); CloseTab(ctab)
+        ELSIF c = 12 THEN menuOn := FALSE; CloseEdit(TRUE); OpenBar(TRUE) ELSIF c = 18 THEN menuOn := FALSE; CloseEdit(TRUE); Again ELSIF c = 6 THEN menuOn := FALSE; OpenFind ELSIF c = 4 THEN ToggleMark
+        ELSIF ctrl & ((c = 61) OR (c = 43)) THEN Letters2(1) ELSIF ctrl & ((c = 45) OR (c = 95)) THEN Letters2(-1) ELSIF ctrl & (c = 48) THEN Letters2(0) ELSIF ctrl & (c > 48) & (c < 58) THEN GoTab(c - 49)
+        ELSIF alt & (c = 1021) THEN CloseEdit(TRUE); BackW ELSIF alt & (c = 1022) THEN CloseEdit(TRUE); Forward
+        ELSIF menuOn THEN
+          IF c = 1020 THEN REPEAT mnSel := (mnSel + 1) MOD nmn UNTIL mnA[mnSel] # 0 ELSIF c = 1019 THEN IF mnSel < 0 THEN mnSel := 0 END; REPEAT mnSel := (mnSel + nmn - 1) MOD nmn UNTIL mnA[mnSel] # 0
+          ELSIF (c = 1066) & (mnSel >= 0) THEN r := MnDo(mnA[mnSel]) ELSE menuOn := FALSE END
+        ELSIF ctrl & (c > 32) & (c < 127) THEN   (* not a letter for the text *)
+        ELSIF editing THEN EditKey(c)
+        ELSIF c = 1019 THEN glide := glide + 75 ELSIF c = 1020 THEN glide := glide - 75 ELSIF c = 1092 THEN glide := glide + vh * 9 DIV 10 ELSIF (c = 1093) OR (c = 32) THEN glide := glide - vh * 9 DIV 10
+        ELSIF c = 1122 THEN scroll := 0; glide := 0 ELSIF c = 1123 THEN scroll := -totalH; glide := 0 ELSIF (c = 1067) OR (c = 8) THEN INC(n) ELSIF c = 9 THEN ef := -1; NextField(1)
+        ELSIF (c > 32) & (c < 127) & ~ctrl THEN OpenBar(FALSE); EditKey(c)   (* just write: the letters go to the address *)
+        END;
+        c := Keys1.Take(kSeen)
+      END;
+      IF n > 0 THEN BackW END
+    END
+    RETURN r
+  END KeysW;
+
+  PROCEDURE OpenWord(i: INTEGER);   (* a click on word i *)
+    VAR t: ARRAY LL OF CHAR;
+  BEGIN
+    IF wK[i] = kImg THEN
+      IF (wA[i] >= 0) & (Starts(links[wA[i]], "nora:play?") OR IsMedia(links[wA[i]])) THEN Copy(links[wA[i]], t); IF IsMedia(t) THEN PlayMedia(t, IsAudio(t)) ELSE Go(t, TRUE) END
+      ELSIF wA[i] >= 0 THEN Copy(links[wA[i]], t); Go(t, TRUE) ELSIF iSt[wS[i]] = 3 THEN OpenView(i) END
+    ELSIF wK[i] = kVid THEN PlayMedia(mdUrl[wS[i]], mdAud[wS[i]])
+    ELSIF wF[i] >= 0 THEN IF fKind[wF[i]] = fkSelect THEN SelMenu(wF[i], fSel[wF[i]] DIV 14 * 14) ELSE FieldTap(wF[i]) END; IF editing & (ef >= 0) & (px > wX[i] + 14) THEN Caret(wX[i] + 14, Size(i), px) END
+    ELSIF wA[i] >= 0 THEN Copy(links[wA[i]], t); IF IsMedia(t) THEN PlayMedia(t, IsAudio(t)) ELSIF IsFile(t) THEN StartDl(t) ELSE Go(t, TRUE) END
+    END
+  END OpenWord;
+
+  PROCEDURE ClickW(x, y: INTEGER): INTEGER;
+    VAR r, i, k, w: INTEGER; close: BOOLEAN; t, u: ARRAY LL OF CHAR;
+  BEGIN r := 0; px := x; py := y; k := -9; IF editing & (ef = -1) THEN k := SgAt() END;
+    IF menuOn THEN i := MnAt(); menuOn := FALSE; IF i >= 0 THEN r := MnDo(mnA[i]) END
+    ELSIF k # -9 THEN
+      IF k = 90 THEN AskPaste ELSIF k = 91 THEN CopyOut(edit); Say("COPIED") ELSIF k = 92 THEN edit[0] := 0X; ecur := 0; fresh := FALSE; Suggest ELSIF k = 93 THEN Copy(edit, fq); OpenFind; FindNow
+      ELSIF k = -1 THEN sgSel := -1; EnterIt ELSIF (k >= 0) & (k < nsg) THEN Copy(sgU[k], u); CloseEdit(FALSE); Go(u, TRUE) END
+    ELSIF y >= H - BT THEN r := -1
+    ELSIF y < SH THEN
+      k := TabAt(x, close); CloseEdit(TRUE);
+      IF k = ntab THEN NewTab("", FALSE); OpenBar(TRUE) ELSIF k >= 0 THEN IF close THEN CloseTab(k) ELSE GoTab(k) END END
+    ELSIF y < TP - 4 THEN
+      Pil(i, w); k := 0; FOR r := 1 TO 6 DO IF ABS(x - Butt(r)) <= 20 THEN k := r END END; r := 0;
+      IF (x >= i) & (x < i + w) THEN
+        IF (x >= i + w - 40) & (curSlot >= 0) & ~editing THEN ToggleMark ELSIF editing & (ef = -1) THEN Caret(i + 42, 9, x); Suggest ELSE CloseEdit(TRUE); OpenBar(TRUE) END
+      ELSE CloseEdit(TRUE); IF k = 1 THEN BackW ELSIF k = 2 THEN Forward ELSIF k = 3 THEN Again ELSIF k = 4 THEN Go("nora:start", TRUE) ELSIF k = 5 THEN r := 25 ELSIF k = 6 THEN MainMenu; down := FALSE END
+      END
+    ELSIF finding & In(W - 420, TP + 4, 390, 46) THEN
+      k := (x - (W - 420) - 278) DIV 34; IF x < W - 420 + 278 THEN IF ~editing THEN OpenFind ELSE Caret(W - 420 + 42, 9, x) END ELSIF k = 0 THEN NextHit(-1) ELSIF k = 1 THEN NextHit(1) ELSE CloseEdit(FALSE); ClearHits END
+    ELSE
+      CloseEdit(TRUE);
+      IF Same(url, "nora:start") THEN
+        k := StartAt(); t[0] := 0X; u[0] := 0X; IF k = 1 THEN OpenBar(TRUE) ELSIF (k >= 10) & (k < 18) THEN Tile(k - 10, t, u) ELSIF (k >= 30) & (k < 36) THEN Copy(hiU[k - 30], u)
+        ELSIF k = 50 THEN u := "nora:history" ELSIF k = 51 THEN u := "nora:films" ELSIF k = 52 THEN u := "nora:colors" ELSIF k = 53 THEN u := "nora:help" END;
+        IF u[0] # 0X THEN IF Screen.Read(5) DIV 2 MOD 2 = 1 THEN LaterTab(u) ELSE Go(u, TRUE) END END
+      ELSE
+        i := WordAtW(x, y, FALSE);
+        IF i >= 0 THEN IF (wA[i] >= 0) & (Screen.Read(5) DIV 2 MOD 2 = 1) THEN Copy(links[wA[i]], t); LaterTab(t) ELSE OpenWord(i) END END
+      END
+    END
+    RETURN r
+  END ClickW;
+
+  PROCEDURE Middle(x, y: INTEGER);   (* the wheel pressed: a link in a tab behind; a tab is closed *)
+    VAR i: INTEGER; close: BOOLEAN; t, t2: ARRAY LL OF CHAR;
+  BEGIN px := x; py := y;
+    IF y < SH THEN i := TabAt(x, close); IF (i >= 0) & (i < ntab) THEN CloseEdit(TRUE); CloseTab(i) END
+    ELSIF (y >= TP) & (y < H - BT) THEN
+      IF Same(url, "nora:start") THEN i := StartAt(); IF (i >= 10) & (i < 18) THEN Tile(i - 10, t, t2); LaterTab(t2) ELSIF (i >= 30) & (i < 36) THEN LaterTab(hiU[i - 30]) END
+      ELSE i := WordAtW(x, y, FALSE); IF i >= 0 THEN IF wA[i] >= 0 THEN Copy(links[wA[i]], t); LaterTab(t) END END END
+    END
+  END Middle;
+
+  PROCEDURE ViewW(isDown: BOOLEAN; x, y: INTEGER);   (* a picture seen big *)
+    VAR aw, ah, dw, dh, w0, h0, x1, y1, s, k: INTEGER; t: ARRAY LL OF CHAR;
+  BEGIN
+    Poll; s := vSlot; px := x; py := y; k := Keys1.Take(kSeen);
+    IF isDown & ~down THEN down := TRUE; moved := FALSE ELSIF ~isDown & down THEN down := FALSE;
+      IF ~moved THEN
+        IF In(W DIV 2 - 200, H - BT - 52, 400, 40) THEN k := (x - W DIV 2 + 200) DIV 134; IF k = 0 THEN viewing := FALSE ELSIF k = 1 THEN StartDl(iUrl[s]) ELSIF vLink >= 0 THEN viewing := FALSE; Copy(links[vLink], t); Go(t, TRUE) ELSE CopyOut(iUrl[s]); Say("COPIED") END
+        ELSIF y < H - BT THEN viewing := FALSE END
+      END;
+      moved := FALSE
+    END;
+    aw := W - 60; ah := H - BT - 110; w0 := iW[s]; h0 := iH[s]; IF (w0 < 1) OR (h0 < 1) THEN w0 := 1; h0 := 1 END; dw := aw; dh := h0 * dw DIV w0; IF dh > ah THEN dh := ah; dw := w0 * dh DIV h0 END; x1 := (W - dw) DIV 2; y1 := 40 + (ah - dh) DIV 2;
+    OllGL6.Begin(paper); hw2 := -1;
+    IF (vSt = 3) & vTex THEN OllGL7.Picture2D(x1, y1, dw, dh, BIGTEX) ELSIF (vSt = 3) & (vCw > 0) THEN Cells(vPix, 0, vCw, vCh, x1, y1, dw, dh) ELSIF iTex[s] THEN OllGL7.Picture2D(x1, y1, dw, dh, s) ELSE Cells(iPix, s * CELLS, iCw[s], iCh[s], x1, y1, dw, dh) END;
+    IF iAlt[s][0] # 0X THEN Copy(iAlt[s], t) ELSE Copy(iUrl[s], t) END; Ell(t, 9, W - 400); FlMid(W DIV 2, 14, t, 9, ink); t := ""; PutNum(t, iW[s]); Add(t, " x "); PutNum(t, iH[s]); IF (vSt = 1) OR (vSt = 2) THEN Add(t, " . coming") END; Fl(W - 24 - Fw(t, 0, 40, 8, FALSE), 15, t, 8, muted);
+    FOR k := 0 TO 2 DO x1 := W DIV 2 - 200 + k * 134; dw := bar; IF In(x1, H - BT - 52, 126, 38) THEN dw := hov END; Box(x1, H - BT - 52, 126, 38, 19, edg, dw); IF k = 0 THEN t := "Close" ELSIF k = 1 THEN t := "Keep it" ELSIF vLink >= 0 THEN t := "Go to its link" ELSE t := "Copy address" END; FlMid(x1 + 63, H - BT - 39, t, 8, ink) END;
+    IF tMsg > 0 THEN Told END; Desk6.Bottom; OllGL6.Show
+  END ViewW;
+
+  PROCEDURE FrameW(isDown: BOOLEAN; x, y: INTEGER): INTEGER;
+    VAR r, b, lim, d, k, h: INTEGER; right, mid: BOOLEAN;
+  BEGIN
+    r := 0; b := Screen.Read(4); right := (b DIV 2 MOD 2 = 1) & ~rWas; mid := (b DIV 4 MOD 2 = 1) & ~mWas; rWas := b DIV 2 MOD 2 = 1; mWas := b DIV 4 MOD 2 = 1;
+    IF dlSt = -1 THEN dlSt := 0; StartDl(dlUrl) END;
+    IF pendPlay[0] # 0X THEN menuOn := FALSE; CloseEdit(TRUE); PlayMedia(pendPlay, IsAudio(pendPlay)); pendPlay[0] := 0X END;
+    IF playing THEN PlayerFrame(isDown, x, y); kSeen := -1
+    ELSIF viewing THEN IF kSeen < 0 THEN kSeen := Screen.Read(16) END; ViewW(isDown, x, y)
+    ELSE
+      Poll; PollPaste; IF pasteGo & (pasteT = 0) THEN pasteGo := FALSE; EnterIt END; r := KeysW();
+      IF right & (y < H - BT) THEN CloseEdit(TRUE); px := x; py := y; PageMenu(x, y); down := FALSE; moved := FALSE ELSIF mid THEN Middle(x, y) END;
+      IF isDown & ~down THEN
+        down := TRUE; moved := FALSE; x0 := x; y0 := y; scroll0 := scroll; grab := 0; tDown := Clock.Ms(); Knob(k, h);
+        IF ~menuOn & (h > 0) & (x >= W - 16) & (y >= TP) & (y < H - BT) THEN grab := 1; moved := TRUE; IF (y < k) OR (y > k + h) THEN scroll := -((y - TP - h DIV 2) * (totalH - (H - BT - TP)) DIV (H - BT - TP - 8 - h)); scroll0 := scroll END END
+      ELSIF isDown THEN
+        IF (ABS(y - y0) > 14) OR (ABS(x - x0) > 14) THEN moved := TRUE END;
+        IF grab = 1 THEN Knob(k, h); scroll := scroll0 - (y - y0) * ((totalH - (H - BT - TP)) DIV 8) DIV ((H - BT - TP - 8 - h) DIV 8 + 1); glide := 0
+        ELSIF moved & ~menuOn & (y0 >= TP) & (y0 < H - BT) THEN scroll := scroll0 + y - y0; glide := 0 END
+      ELSIF down THEN down := FALSE; grab := 0; IF ~moved THEN k := ClickW(x0, y0); IF k # 0 THEN r := k END END
+      END;
+      IF glide # 0 THEN d := glide DIV 4; IF d = 0 THEN d := glide ELSIF d = -1 THEN d := glide END; scroll := scroll + d; glide := glide - d END;
+      lim := (H - BT - TP) - totalH; IF lim > 0 THEN lim := 0 END; IF Same(url, "nora:start") THEN lim := 0 END; IF scroll > 0 THEN scroll := 0; glide := 0 ELSIF scroll < lim THEN scroll := lim; glide := 0 END;
+      DrawW
+    END
+    RETURN r
+  END FrameW;
+

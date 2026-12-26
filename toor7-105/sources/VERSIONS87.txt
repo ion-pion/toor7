@@ -1,0 +1,23 @@
+TOOR7-87 - for the laptop (22.12.2026). Starts from Toor7-86, which froze there.
+
+What we saw: on the ASUS laptop Toor7-86 stops right after "started INIT.ELF" or "started PIXIPOGO.ELF", with no message.
+The watchdog (a lock held for 3 s) and the fault report both write on the screen; neither did, so the clock itself had
+stopped: a halted processor that does not wake up, or an access to a port that never ends.
+What 86 does on the laptop and 85 never did:
+  - idle really runs after the start: hlt (in 85 the Cube's task read the missing COM2 forever and never slept, so idle
+    never got its turn - the 100% processor that 86 repaired was also hiding this)
+  - it writes into port 2FFH, to see if COM2 is there
+
+Changed:
+1. Sched1.Idle: hlt only in a virtual machine (CPUID says so) or with "hlt" on the command line. On real hardware idle
+   stays awake, with pauses. The processor is busy again, as in 85.
+2. Glue1.HasCom2 only reads the port (0FFH = missing).
+3. Watch1.Mod (new): in the first 15 s one line in the bottom right corner, written from the clock tick straight on the
+   screen: T time, K the running task, L the lock, C the Cube's step, N the network's step, M the kernel's turns, S the
+   last system call. If it stops, a photo of the line says when and where.
+4. The menu has "hlt test": the same kernel with hlt in idle. If it freezes and the others do not, hlt was the cause.
+5. Gate 1d: the menu it makes without limine.conf has the hlt test and leaves 86 out.
+From 86 stay: programs read once, in blocks; the lock inside KCube.Alloc / Free.
+Checked in QEMU, with and without the hypervisor flag, memory and stick as on the laptop. The freeze itself could not be
+repeated there, so the cause is not proven yet.
+Rollback: Toor7-85, and Toor7-77, the reference.

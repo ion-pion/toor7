@@ -1,7 +1,7 @@
-# How Toor7 is built (Toor7-104)
+# How Toor7 is built (Toor7-105)
 
 One page for anyone who wants to understand, judge or extend Toor7: a person, or a model that has never seen it.
-Everything here is taken from the sources in `toor7-104/sources/`.
+Everything here is taken from the sources in `toor7-105/sources/`.
 
 ## The two worlds
 
@@ -79,7 +79,13 @@ panels.
 | 32–63 | the key queue: the n-th key is at 32 + n MOD 32 (the last 32 keys) |
 | 17 | 1 = the fairy is in the background |
 | 7, 8, 9 | gravity x, y, z (phone only) |
+| 10, 11 | 1145851208 = the kernel tells which keys are held (105); a counter that goes on while this fairy is shown |
+| 26–29 | the held keys, 24 to a word, by scan code (set 1, 0 … 95) (105) |
+| 30 | (n MOD 64) · 2^24 + three bits (1 Shift, 2 Ctrl, 4 Alt) for each of the last 8 keys, the newest lowest: how they stood when the key was pressed (`Keys1.Held`) (105) |
 | 20–24 | sound stream: `SUN2` (this screen has sound), taken, played, sample rate, underruns |
+
+A key that is pressed comes once, through the queue. Which keys are *held* is told apart (105, slots 26–29), so that a chord lasts as long as the fingers stay on it. If the counter in slot 11 stands
+still, the fairy is no longer the one shown and must let every note go.
 
 A fairy reads every key from the one it saw last up to slot 16 (`Keys1.Take(seen)` in Pixipogo); where there is no
 queue (the phone), it falls back to slot 15. The kernel passes on every key to the fairy under the pointer
@@ -95,7 +101,7 @@ taken (21) and played (22). The fairy says with call 11 how many rows it keeps f
 
 **Drawing in Pixipogo.** There is no graphics driver: everything is drawn by the processor. `OllGL7` gathers what a screen asks for (cubes, boxes, lines, letters) in one list
 per frame; `Gl1` draws it, the 3D with a depth for each point, in a window twice as large that is brought down, so that the edges are soft. `Letters1` draws the letters from
-strokes, at any size, and keeps them. The parts that touch every point are in assembly (`mesh8.s`: `Paint`, `Dab`, `Tri`).
+strokes, at any size, and keeps them; since 105 also a second set, with letters as wide as they are, for the pages (`Letters1.Flow`, `Letters1.Adv`). The parts that touch every point are in assembly (`mesh8.s`: `Paint`, `Dab`, `Tri`).
 
 **The network for fairies** (call 13, `mesh8.s`): connections are **cells of the cube** (layer z = 5, cell = y·7 + x).
 kind 0 open("name:port") → cell, 1 state, 2 send, 3 receive, 4 close, 5 reason, 6 ip, 7 bytes waiting.

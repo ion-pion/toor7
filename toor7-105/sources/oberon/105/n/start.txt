@@ -1,0 +1,45 @@
+  (* ---------- the first page ---------- *)
+
+  PROCEDURE Tile(k: INTEGER; VAR t, u: ARRAY OF CHAR);   (* your pages first, then the places she knows *)
+  BEGIN IF k < nmk THEN Copy(mT[nmk - 1 - k], t); Copy(mU[nmk - 1 - k], u); IF t[0] = 0X THEN HostOf(u, t) END ELSE Site(k - nmk, t, u) END
+  END Tile;
+
+  PROCEDURE TileX(k: INTEGER): INTEGER; BEGIN RETURN W DIV 2 - 4 * 106 + (k MOD 8) * 106 END TileX;
+
+  PROCEDURE StartAt(): INTEGER;   (* what is under the pointer: 1 the search, 10 .. a tile, 30 .. a page of lately, 50 .. a word at the bottom; 0 *)
+    VAR r, k: INTEGER;
+  BEGIN r := 0;
+    IF In(W DIV 2 - 330, SY + 104, 660, 52) THEN r := 1 END;
+    FOR k := 0 TO 7 DO IF In(TileX(k), SY + 186, 106, 104) THEN r := 10 + k END END;
+    FOR k := 0 TO 5 DO IF (k < nhi) & In(W DIV 2 - 424 + k MOD 2 * 428, SY + 338 + k DIV 2 * 46, 420, 40) THEN r := 30 + k END END;
+    IF In(W DIV 2 - 240, H - BT - 40, 480, 34) THEN r := 50 + (px - W DIV 2 + 240) DIV 120 END
+    RETURN r
+  END StartAt;
+
+  PROCEDURE StartW;   (* the first page, drawn *)
+    VAR k, x, y, h, c: INTEGER; s, u: ARRAY LL OF CHAR; t: REAL;
+  BEGIN
+    y := H - BT + 6; t := FLT(Clock.Ms() MOD 62832) * 0.0008;   (* a field of lavender in both corners, in a light wind *)
+    FOR k := 0 TO 17 DO
+      h := 170 - k * 7 + (k * 37 MOD 11) * 5; x := 8 + k * 19 + k * 23 MOD 9; c := 150 - k * 4; IF theme # 6 THEN c := c DIV 2 END;
+      Lavender(x, y, h, 10.0 + 7.0 * Math.sin(t + FLT(k) * 0.7), c); Lavender(W - x, y, h - 14, 7.0 * Math.sin(t + FLT(k) * 0.6 + 1.0) - 10.0, c)
+    END;
+    k := Fw(name, 0, 16, 40, FALSE); x := (W - k) DIV 2 + 22; Fl(x, SY + 22, name, 40, ink); Lavender(x - 30, SY + 72, 74, 9.0 + 3.0 * Math.sin(t), 255); Lavender(x - 34, SY + 72, 58, -12.0 + 3.0 * Math.sin(t + 0.5), 255);
+    x := W DIV 2 - 330; y := SY + 104; IF In(x, y, 660, 52) & ~menuOn THEN Shade2(x, y, 660, 52, 26) END; Box(x, y, 660, 52, 26, edg, surf); Lens(x + 30, y + 25, 6, acc); Fl(x + 56, y + 21, "Search, or write an address", 9, muted);
+    FOR k := 0 TO 7 DO
+      Tile(k, s, u); x := TileX(k); y := SY + 186; IF In(x, y, 106, 104) & ~menuOn THEN OllGL6.Round2D(x + 3, y, 100, 104, 16, bar) END;
+      Sign(x + 53, y + 40, 25, u, FALSE); Ell(s, 8, 94); FlMid(x + 53, y + 80, s, 8, ink)
+    END;
+    IF nhi > 0 THEN
+      Fl(W DIV 2 - 416, SY + 314, "Lately", 9, muted);
+      FOR k := 0 TO 5 DO IF (k < nhi) & (SY + 338 + k DIV 2 * 46 + 40 < H - BT - 44) THEN
+        x := W DIV 2 - 424 + k MOD 2 * 428; y := SY + 338 + k DIV 2 * 46; c := surf; IF In(x, y, 420, 40) & ~menuOn THEN c := bar END; Box(x, y, 420, 40, 12, edg, c);
+        Sign(x + 22, y + 20, 9, hiU[k], FALSE); HostOf(hiU[k], u); Ell(u, 8, 130); c := Fw(u, 0, 80, 8, FALSE); Copy(hiT[k], s); Ell(s, 9, 348 - c); Fl(x + 40, y + 15, s, 9, ink); Fl(x + 406 - c, y + 16, u, 8, muted)
+      END END
+    END;
+    FOR k := 0 TO 3 DO
+      IF k = 0 THEN s := "History" ELSIF k = 1 THEN s := "Free films" ELSIF k = 2 THEN s := "Colors" ELSE s := "How she works" END;
+      x := W DIV 2 - 180 + k * 120; c := muted; IF In(x - 60, H - BT - 40, 120, 34) & ~menuOn THEN c := linkc END; FlMid(x, H - BT - 28, s, 8, c)
+    END
+  END StartW;
+

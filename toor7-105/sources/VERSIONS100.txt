@@ -1,0 +1,30 @@
+TOOR7-100 - films (25.12.2026). Starts from Toor7-99b.
+
+Pion: "We have to do a videoplayer for nora".
+
+1. The player (ten new modules, all in Oberon, with six small loops in assembly in mesh8.s):
+   - Reel1   the bytes of a film, from the net (pieces asked with Range; a jump asks again from there) or from the stick;
+   - Box1    MP4, M4V, MOV, M4A: the list at the beginning, at the end, or a film cut in fragments. A film in fragments without an index of the whole
+             (the way PeerTube gives them) can be jumped in too: Box1 looks for the right fragment by time and by halves;
+   - Avc1 (with AvcT1, AvcB1, AvcP1)   the pictures: H.264, Baseline, Main and High, 8 bits, 4:2:0, progressive;
+   - Aac1 (with AacT1)   the sound: AAC-LC, 1 to 8 channels, 8 to 96 kHz; MP3 in MP4 goes through Mp31, as before;
+   - Movie1  the clock (the samples the sound card has really played), what is late, jumps, pause, the picture on the screen with its own shape;
+   - Film1   the screen: title, line of time, buttons. Space pauses, left and right 10 seconds, Page Up and Page Down a minute, up and down the volume,
+             M silence, Home the beginning, Esc closes; the mouse on the line of time jumps, a click on the picture pauses.
+   The number tables of H.264 and AAC (AvcT1, AacT1) are those of the standards; they were read out of the libraries of ffmpeg and x264 on Linux, the programs
+   that did it are in the sources (oberon/tests/films: tabs.py, mktab.py, aactab.py, mkaac.py). The code is not theirs.
+2. NORA 52 plays the films of a page, links to .mp4 .m4v .mov .m4a, and the free films of PeerTube and of the Internet Archive (nora:films, pt cats, ia popeye).
+3. JUNO has the films of the stick: the folder FILMS, and .mp4 .m4v .mov .m4a from MOVIES, MUSIC, SHARED, DCIM. New films come from the phone, through
+   http://toor7.local/files, into FILMS. JUNO is in the row of fairies.
+4. The net: a bigger window for what comes (36 KB instead of 16), Http11 can give what it brings to a procedure instead of a file.
+5. Mesh8: a file read from any place; Half, Join, Eighth, Soft, Rows, Tint for the pictures of films.
+
+Not yet, and it says so on the screen: WebM (VP8, VP9), so the films of Wikimedia Commons; HLS lists; H.265 and AV1; interlaced H.264; Ogg, AVI; files over 2 GB.
+YouTube keeps its films for its own player.
+
+Checked: about 30 films made with x264 and the test films of OpenH264, every picture the same bit for bit as in ffmpeg (four damaged ones and a layered one
+aside); the sound against ffmpeg; the list of an MP4 against ffprobe; about two thousand damaged files, none stopped the program. In QEMU, in NORA and in JUNO:
+play, pause, jumps, the end, films over http and https, over a slow connection, from a site that gives a film only from its beginning, and a stand-in for a
+PeerTube server that answers as the real one. Not tried on the laptop: how many pictures a second it keeps there is not known.
+
+Way back: Toor7-99b.pxp, then Toor7-98.pxp; in the menu, Toor7-89 and Toor7-77.

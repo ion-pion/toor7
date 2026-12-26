@@ -1,0 +1,157 @@
+  (* ---------- Nora 54: how the wide screen looks ---------- *)
+
+  PROCEDURE In(x, y, w, h: INTEGER): BOOLEAN; BEGIN RETURN (px >= x) & (px < x + w) & (py >= y) & (py < y + h) END In;   (* the pointer *)
+
+  PROCEDURE Arc(cx, cy, r: REAL; a, b, thick, c: INTEGER);   (* a piece of a circle, from a to b degrees *)
+    VAR n, k: INTEGER; u, x0, y0, x1, y1: REAL;
+  BEGIN n := ABS(b - a) DIV 24 + 1; x0 := cx + r * Math.cos(FLT(a) * 0.01745329); y0 := cy + r * Math.sin(FLT(a) * 0.01745329);
+    FOR k := 1 TO n DO u := (FLT(a) + FLT(b - a) * FLT(k) / FLT(n)) * 0.01745329; x1 := cx + r * Math.cos(u); y1 := cy + r * Math.sin(u);
+      OllGL6.Line2D(FLOOR(x0 + 0.5), FLOOR(y0 + 0.5), FLOOR(x1 + 0.5), FLOOR(y1 + 0.5), thick, c); x0 := x1; y0 := y1 END
+  END Arc;
+
+  PROCEDURE Box(x, y, w, h, r, line, fill: INTEGER);   (* with an edge of one point *)
+  BEGIN OllGL6.Round2D(x, y, w, h, r, line); OllGL6.Round2D(x + 1, y + 1, w - 2, h - 2, r - 1, fill)
+  END Box;
+
+  PROCEDURE Shade2(x, y, w, h, r: INTEGER);   (* a soft shadow under what floats *)
+  BEGIN OllGL6.Round2D(x - 9, y - 3, w + 18, h + 16, r + 9, OllGL7.RGBA(40, 16, 80, 6)); OllGL6.Round2D(x - 6, y - 1, w + 12, h + 11, r + 6, OllGL7.RGBA(40, 16, 80, 8)); OllGL6.Round2D(x - 4, y, w + 8, h + 7, r + 4, OllGL7.RGBA(40, 16, 80, 10)); OllGL6.Round2D(x - 2, y + 1, w + 4, h + 3, r + 2, OllGL7.RGBA(40, 16, 80, 14))
+  END Shade2;
+
+  PROCEDURE HostOf(VAR u, h: ARRAY OF CHAR);   (* the machine of an address, without www. *)
+    VAR i, j: INTEGER;
+  BEGIN i := Find(u, "://", 0); IF (i < 0) OR (i > 8) THEN i := 0 ELSE i := i + 3 END; j := 0;
+    WHILE (u[i] # 0X) & (u[i] # "/") & (u[i] # "?") & (u[i] # "#") & (j < LEN(h) - 1) DO h[j] := u[i]; INC(i); INC(j) END; h[j] := 0X;
+    IF Starts(h, "www.") THEN Cut(h, 0, 4) END
+  END HostOf;
+
+  PROCEDURE Sign(cx, cy, r: INTEGER; VAR u: ARRAY OF CHAR; p: BOOLEAN);   (* the round sign of a site: its colour and its letter *)
+    VAR h: ARRAY 80 OF CHAR; i, a, b, n, c, m: INTEGER; s: ARRAY 2 OF CHAR;
+  BEGIN
+    IF (u[0] = 0X) OR Starts(u, "nora:") THEN   (* her own pages: a flower of lavender *)
+      c := acc; IF p THEN c := ink END; OllGL6.Circle2D(cx, cy, r, c); c := OllGL6.RGB(255, 255, 255); a := r DIV 3;
+      OllGL6.Circle2D(cx, cy - a, a, c); OllGL6.Circle2D(cx - a, cy, a, c); OllGL6.Circle2D(cx + a, cy, a, c); OllGL6.Circle2D(cx, cy + a, a, c)
+    ELSE
+      HostOf(u, h); n := 0; i := 0; WHILE h[i] # 0X DO n := (n * 7 + ORD(h[i])) MOD 9973; INC(i) END;
+      a := 0; b := 0; i := 0; WHILE h[i] # 0X DO IF h[i] = "." THEN a := b; b := i + 1 END; INC(i) END;   (* wikipedia in ro.m.wikipedia.org *)
+      IF (h[a] >= "0") & (h[a] <= "9") THEN a := 0 END; s[0] := h[a]; IF (s[0] >= "a") & (s[0] <= "z") THEN s[0] := CHR(ORD(s[0]) - 32) END; s[1] := 0X;
+      n := n MOD 8; IF n = 0 THEN c := OllGL6.RGB(142, 91, 208) ELSIF n = 1 THEN c := OllGL6.RGB(194, 86, 155) ELSIF n = 2 THEN c := OllGL6.RGB(91, 111, 214) ELSIF n = 3 THEN c := OllGL6.RGB(52, 142, 168)
+      ELSIF n = 4 THEN c := OllGL6.RGB(205, 110, 62) ELSIF n = 5 THEN c := OllGL6.RGB(82, 148, 92) ELSIF n = 6 THEN c := OllGL6.RGB(172, 124, 44) ELSE c := OllGL6.RGB(160, 72, 126) END;
+      IF p THEN c := ink END; OllGL6.Circle2D(cx, cy, r, c); m := r * 9 DIV 10; IF m < 8 THEN m := 8 END;
+      OllGL6.Bold(TRUE); Fl(cx - Fw(s, 0, 2, m, TRUE) DIV 2, cy - CapH(m) DIV 2, s, m, OllGL6.RGB(255, 255, 255)); OllGL6.Bold(FALSE)
+    END
+  END Sign;
+
+  PROCEDURE Lavender(x, y, h: INTEGER; lean: REAL; soft: INTEGER);   (* one stalk of lavender, from (x, y) up *)
+    VAR k, r, c, cx, cy, n: INTEGER; t: REAL;
+  BEGIN
+    OllGL6.Line2D(x, y, x + FLOOR(lean * 0.45), y - h * 6 DIV 10, 1 + h DIV 90, OllGL7.RGBA(118, 156, 128, soft)); OllGL6.Line2D(x + FLOOR(lean * 0.45), y - h * 6 DIV 10, x + FLOOR(lean), y - h, 1 + h DIV 90, OllGL7.RGBA(118, 156, 128, soft)); n := 7 + h DIV 40;
+    FOR k := 0 TO n DO
+      t := FLT(k) / FLT(n); cy := y - h * 58 DIV 100 - FLOOR(FLT(h) * 0.42 * t); cx := x + FLOOR(lean * (0.45 + 0.55 * t)); r := FLOOR(FLT(h) * (0.042 - 0.024 * t) + 1.1);
+      IF k MOD 3 = 0 THEN c := OllGL7.RGBA(140, 104, 208, soft) ELSIF k MOD 3 = 1 THEN c := OllGL7.RGBA(168, 138, 226, soft) ELSE c := OllGL7.RGBA(120, 82, 190, soft) END;
+      IF k < n THEN OllGL6.Circle2D(cx - r, cy, r, c); OllGL6.Circle2D(cx + r, cy - r DIV 2, r, c) END; OllGL6.Circle2D(cx, cy - r, r, OllGL7.RGBA(186, 160, 236, soft))
+    END
+  END Lavender;
+
+  PROCEDURE EditLine(x, y, w, m: INTEGER; hint: ARRAY OF CHAR);   (* what is being written: its text, what is chosen, the place in it *)
+    VAR v: ARRAY LL OF CHAR; i, st, cx, e: INTEGER;
+  BEGIN
+    IF (ef >= 0) & (fKind[ef] = fkPass) THEN Stars(edit, v) ELSE Copy(edit, v) END; st := 0; WHILE Fw(v, st, ecur, m, FALSE) > w - 6 DO INC(st) END; eSt := st;
+    IF v[0] = 0X THEN Fl(x, y, hint, m, muted) END; Cut(v, 0, st); i := 0; cx := 0; e := Len(v);
+    WHILE (i < e) & (cx + Letters1.Adv(m, Uni(ORD(v[i]) MOD 256), FALSE) <= w) DO cx := cx + Letters1.Adv(m, Uni(ORD(v[i]) MOD 256), FALSE); INC(i) END; v[i] := 0X;
+    IF fresh & (i > 0) THEN OllGL6.Round2D(x - 2, y - m * 6 DIV 10, cx + 4, CapH(m) + m * 12 DIV 10, 3, press) END; Fl(x, y, v, m, ink);
+    IF (Clock.Ms() DIV 500) MOD 2 = 0 THEN OllGL6.Rect2D(x + Fw(v, 0, ecur - st, m, FALSE), y - m DIV 2, 2, CapH(m) + m, acc) END
+  END EditLine;
+
+  PROCEDURE Caret(x, m, at: INTEGER);   (* a click in what is being written: the place nearest to it *)
+    VAR v: ARRAY LL OF CHAR; i, c, a: INTEGER;
+  BEGIN IF (ef >= 0) & (fKind[ef] = fkPass) THEN Stars(edit, v) ELSE Copy(edit, v) END; i := eSt; c := x; fresh := FALSE;
+    a := Letters1.Adv(m, Uni(ORD(v[i]) MOD 256), FALSE); WHILE (v[i] # 0X) & (c + a DIV 2 < at) DO c := c + a; INC(i); a := Letters1.Adv(m, Uni(ORD(v[i]) MOD 256), FALSE) END; ecur := i
+  END Caret;
+
+  PROCEDURE TabW(): INTEGER;   (* the width of a tab *)
+    VAR w: INTEGER;
+  BEGIN w := (W - 170) DIV ntab; IF w > 236 THEN w := 236 END
+    RETURN w
+  END TabW;
+
+  PROCEDURE TabAt(x: INTEGER; VAR close: BOOLEAN): INTEGER;   (* the tab at x in the strip; ntab = the + *)
+    VAR k, w: INTEGER;
+  BEGIN w := TabW(); k := -1; close := FALSE;
+    IF x >= 12 THEN k := (x - 12) DIV w; IF k >= ntab THEN IF x < 12 + ntab * w + 46 THEN k := ntab ELSE k := -1 END ELSE close := ((k = ctab) OR (w > 90)) & (x >= 12 + (k + 1) * w - 32) END END
+    RETURN k
+  END TabAt;
+
+  PROCEDURE Strip;   (* the tabs, and the hour *)
+    VAR k, x, w, c, a: INTEGER; s, u: ARRAY LL OF CHAR; hot: BOOLEAN;
+  BEGIN
+    OllGL6.Rect2D(0, 0, W, SH, strip); w := TabW();
+    FOR k := 0 TO ntab - 1 DO
+      x := 12 + k * w; hot := (py < SH) & In(x, 0, w, SH) & ~menuOn;
+      IF k = ctab THEN OllGL6.Round2D(x, 7, w, SH, 11, bar)
+      ELSIF hot THEN OllGL6.Round2D(x + 3, 8, w - 6, SH - 13, 10, hov)
+      ELSIF (k + 1 # ctab) THEN OllGL6.Rect2D(x + w - 1, 14, 1, 18, edg)
+      END;
+      IF k = ctab THEN Copy(title, s); Copy(url, u); IF state = asking THEN IF ~resolving THEN Copy(want, u) END END; IF Same(u, "nora:start") THEN Copy("New tab", s) END ELSE Copy(tTitle[k], s); Copy(tUrl[k], u); IF Same(u, "nora:start") OR (u[0] = 0X) THEN Copy("New tab", s) END END;
+      IF s[0] = 0X THEN HostOf(u, s) END;
+      IF (k = ctab) & (state # idle) THEN a := Clock.Ms() DIV 3 MOD 360; Arc(FLT(x + 21), 24.0, 7.0, a, a + 270, 2, acc) ELSE Sign(x + 21, 24, 9, u, (k = ctab) & priv OR (k # ctab) & tPriv[k]) END;
+      c := w - 40; IF (k = ctab) OR (w > 90) THEN c := w - 68 END; IF c > 14 THEN Ell(s, 8, c); IF k = ctab THEN Fl(x + 37, 20, s, 8, ink) ELSE Fl(x + 37, 20, s, 8, tabink) END END;
+      IF (k = ctab) OR (w > 90) THEN
+        IF hot & (px >= x + w - 32) THEN OllGL6.Circle2D(x + w - 19, 24, 10, edg) END;
+        OllGL6.Line2D(x + w - 23, 20, x + w - 15, 28, 2, tabink); OllGL6.Line2D(x + w - 23, 28, x + w - 15, 20, 2, tabink)
+      END
+    END;
+    x := 12 + ntab * w + 23; IF (py < SH) & In(x - 16, 0, 32, SH) & ~menuOn THEN OllGL6.Circle2D(x, 24, 15, hov) END; OllGL6.Rect2D(x - 6, 23, 13, 2, tabink); OllGL6.Rect2D(x, 18, 2, 12, tabink);
+    IF Host5.HasClock() THEN
+      s := ""; k := Host5.DateTime(3); AddC(s, CHR(48 + k DIV 10)); AddC(s, CHR(48 + k MOD 10)); AddC(s, ":"); k := Host5.DateTime(4); AddC(s, CHR(48 + k DIV 10)); AddC(s, CHR(48 + k MOD 10));
+      Fl(W - 24 - Fw(s, 0, 8, 10, FALSE), 18, s, 10, tabink)
+    END
+  END Strip;
+
+  PROCEDURE Butt(k: INTEGER): INTEGER;   (* the middle of button k: 1 back 2 forward 3 again 4 start; 5 what came 6 the menu *)
+    VAR x: INTEGER;
+  BEGIN IF k <= 4 THEN x := 32 + (k - 1) * 42 ELSE x := W - 74 + (k - 5) * 42 END
+    RETURN x
+  END Butt;
+
+  PROCEDURE Pil(VAR x, w: INTEGER); BEGIN x := 188; w := W - 188 - 106 END Pil;   (* the address *)
+
+  PROCEDURE Round(k: INTEGER; on: BOOLEAN);   (* the ground of button k, under the pointer *)
+  BEGIN IF on & ~menuOn & In(Butt(k) - 20, SH, 41, TP - 4 - SH) THEN OllGL6.Circle2D(Butt(k), SH + 25, 18, hov) END
+  END Round;
+
+  PROCEDURE Bar;   (* the row with the address *)
+    VAR x, w, y, c, i, m: INTEGER; s, h: ARRAY LL OF CHAR; hot: BOOLEAN;
+  BEGIN
+    y := SH + 25; OllGL6.Rect2D(0, SH, W, TP - 4 - SH, bar); OllGL6.Rect2D(0, TP - 4, W, 1, edg);
+    Round(1, nh > 0); Round(2, nfw > 0); Round(3, TRUE); Round(4, TRUE); Round(5, TRUE); Round(6, TRUE);
+    x := Butt(1); c := muted; IF nh > 0 THEN c := ink END; OllGL6.Line2D(x - 7, y, x + 8, y, 2, c); OllGL6.Line2D(x - 7, y, x, y - 7, 2, c); OllGL6.Line2D(x - 7, y, x, y + 7, 2, c);
+    x := Butt(2); c := muted; IF nfw > 0 THEN c := ink END; OllGL6.Line2D(x - 7, y, x + 8, y, 2, c); OllGL6.Line2D(x + 8, y, x + 1, y - 7, 2, c); OllGL6.Line2D(x + 8, y, x + 1, y + 7, 2, c);
+    x := Butt(3); IF state # idle THEN OllGL6.Line2D(x - 6, y - 6, x + 6, y + 6, 2, ink); OllGL6.Line2D(x - 6, y + 6, x + 6, y - 6, 2, ink)
+    ELSE Arc(FLT(x), FLT(y), 7.0, 20, 300, 2, ink); OllGL6.Triangle2D(x + 8, y - 9, x + 8, y - 1, x, y - 3, ink) END;
+    x := Butt(4); OllGL6.Line2D(x - 8, y, x, y - 8, 2, ink); OllGL6.Line2D(x, y - 8, x + 8, y, 2, ink); OllGL6.Line2D(x - 6, y - 1, x - 6, y + 7, 2, ink); OllGL6.Line2D(x + 6, y - 1, x + 6, y + 7, 2, ink); OllGL6.Line2D(x - 6, y + 7, x + 6, y + 7, 2, ink);
+    x := Butt(5); c := ink; IF Load1.cur >= 0 THEN c := acc END; OllGL6.Line2D(x, y - 8, x, y + 3, 2, c); OllGL6.Line2D(x - 5, y - 2, x, y + 3, 2, c); OllGL6.Line2D(x + 5, y - 2, x, y + 3, 2, c); OllGL6.Rect2D(x - 7, y + 7, 15, 2, c);
+    IF Load1.cur >= 0 THEN i := Load1.Percent(Load1.cur); IF i < 0 THEN i := Clock.Ms() DIV 20 MOD 100 END; Arc(FLT(x), FLT(y), 16.0, -90, -90 + 360 * i DIV 100, 2, acc) END;
+    x := Butt(6); FOR i := 0 TO 2 DO OllGL6.Circle2D(x, y - 6 + i * 6, 2, ink) END;
+    (* the address *)
+    Pil(x, w); y := SH + 6; hot := In(x, y, w, 38) & ~menuOn;
+    IF editing & (ef = -1) THEN OllGL6.Round2D(x - 1, y - 1, w + 2, 40, 20, acc); OllGL6.Round2D(x + 1, y + 1, w - 2, 36, 18, surf); Lens(x + 22, y + 18, 5, muted); EditLine(x + 42, y + 14, w - 70, 9, "Search, or write an address")
+    ELSE
+      IF hot THEN Box(x, y, w, 38, 19, acc, surf) ELSE Box(x, y, w, 38, 19, edg, surf) END;
+      IF state = asking THEN Copy(want, s) ELSE Copy(url, s) END;
+      IF Same(s, "nora:start") THEN Lens(x + 22, y + 18, 5, muted); Fl(x + 42, y + 14, "Search, or write an address", 9, muted)
+      ELSE
+        IF Starts(s, "nora:") OR (curSlot < 0) & (state = idle) THEN Sign(x + 22, y + 19, 7, noU, FALSE)
+        ELSE   (* the lock: green, the site proved who it is; open, nothing is hidden on the way *)
+          c := wayc; IF wayc = green THEN c := OllGL6.RGB(46, 139, 87) ELSIF wayc = white THEN c := orange ELSIF wayc = linkc THEN IF Starts(url, "http:") THEN c := orange ELSE c := muted END END;   (* a page that was kept *)
+          OllGL6.Round2D(x + 17, y + 18, 11, 8, 2, c); IF c = orange THEN Arc(FLT(x + 25), FLT(y + 17), 3.0, 180, 360, 2, c) ELSE Arc(FLT(x + 22), FLT(y + 17), 3.0, 180, 360, 2, c) END
+        END;
+        i := Find(s, "://", 0); IF (i > 0) & (i < 10) THEN Cut(s, 0, i + 3) END; IF Starts(s, "www.") THEN Cut(s, 0, 4) END; Letters(s); Ell(s, 9, w - 100);
+        Copy(s, h); i := 0; WHILE (h[i] # 0X) & (h[i] # "/") & (h[i] # "?") DO INC(i) END; h[i] := 0X; Fl(x + 42, y + 14, h, 9, ink); m := Fw(h, 0, i, 9, FALSE); Cut(s, 0, i); Fl(x + 42 + m, y + 14, s, 9, muted)
+      END;
+      IF curSlot >= 0 THEN IF MarkOf(url) >= 0 THEN Star2(x + w - 24, y + 19, gold) ELSE Star2(x + w - 24, y + 19, muted); Star3(x + w - 24, y + 19, surf) END END
+    END;
+    IF state # idle THEN   (* it comes: a line that runs *)
+      i := Clock.Ms() DIV 2 MOD (W + 400) - 400; OllGL6.Rect2D(i, TP - 6, 400, 3, acc)
+    END
+  END Bar;
+

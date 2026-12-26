@@ -1,0 +1,118 @@
+  (* ---------- the page ---------- *)
+
+  PROCEDURE WordAtW(x, y: INTEGER; any: BOOLEAN): INTEGER;   (* the link or the field at (x, y) (any: any word); -1 *)
+    VAR r, i, top, res, dw, dh: INTEGER;
+  BEGIN res := -1; r := 0; y := y - TP - scroll;
+    WHILE (res < 0) & (r < nr) DO
+      i := rW0[r]; top := rY[r];
+      IF (i < nw) & ((wK[i] = kImg) OR (wK[i] = kVid)) THEN BoxSize(i, dw, dh); IF (y >= top) & (y < top + dh) & (x >= wX[i]) & (x < wX[i] + dw) THEN res := i END
+      ELSE
+        top := top - (rHt[r] - CapH(rM[r])) DIV 2;
+        IF (y >= top) & (y < top + rHt[r]) THEN
+          WHILE (res < 0) & (i < rW1[r]) DO IF (wK[i] < kImg) & (any OR (wA[i] >= 0) OR (wF[i] >= 0)) & (x >= wX[i] - 3) & (x < wX[i] + wW[i] + 5) THEN res := i END; INC(i) END; r := nr
+        ELSIF top > y THEN r := nr   (* the others are lower still *)
+        END
+      END;
+      INC(r)
+    END
+    RETURN res
+  END WordAtW;
+
+  PROCEDURE DrawFieldW(i, yy, m: INTEGER);   (* field of a form; yy the top of the capitals *)
+    VAR f, k, x, w, y, h, c: INTEGER; s: ARRAY LL OF CHAR; hot: BOOLEAN;
+  BEGIN
+    f := wF[i]; k := fKind[f]; x := wX[i]; w := wW[i]; h := 3 * m + 8; y := yy + CapH(m) DIV 2 - h DIV 2; hot := In(x, y, w, h) & ~menuOn; s[0] := 0X;
+    IF (k = fkText) OR (k = fkPass) OR (k = fkArea) THEN
+      IF editing & (ef = f) THEN OllGL6.Round2D(x - 1, y - 1, w + 2, h + 2, 10, acc); OllGL6.Round2D(x + 1, y + 1, w - 2, h - 2, 8, surf); EditLine(x + 14, yy, w - 28, m, fLabel[f])
+      ELSE
+        IF hot THEN Box(x, y, w, h, 9, acc, surf) ELSE Box(x, y, w, h, 9, muted, surf) END;
+        IF fVal[f][0] = 0X THEN Copy(fLabel[f], s); c := muted ELSIF k = fkPass THEN Stars(fVal[f], s); c := ink ELSE ShowVal(fVal[f], s); c := ink END; Ell(s, m, w - 28); Fl(x + 14, yy, s, m, c)
+      END
+    ELSIF (k = fkCheck) OR (k = fkRadio) THEN
+      h := 2 * m; y := yy + CapH(m) DIV 2 - h DIV 2;
+      IF k = fkRadio THEN OllGL6.Circle2D(x + h DIV 2, y + h DIV 2, h DIV 2, muted); OllGL6.Circle2D(x + h DIV 2, y + h DIV 2, h DIV 2 - 1, surf); IF fOn[f] THEN OllGL6.Circle2D(x + h DIV 2, y + h DIV 2, h DIV 4, acc) END
+      ELSIF fOn[f] THEN OllGL6.Round2D(x, y, h, h, 5, acc); OllGL6.Line2D(x + h DIV 4, y + h DIV 2, x + h * 9 DIV 20, y + h * 7 DIV 10, 2, surf); OllGL6.Line2D(x + h * 9 DIV 20, y + h * 7 DIV 10, x + h * 4 DIV 5, y + h * 3 DIV 10, 2, surf)
+      ELSE Box(x, y, h, h, 5, muted, surf) END
+    ELSIF k = fkSelect THEN
+      IF hot THEN Box(x, y, w, h, 9, acc, surf) ELSE Box(x, y, w, h, 9, muted, surf) END; IF fNOpt[f] > 0 THEN Copy(oText[fOpt0[f] + fSel[f]], s) END; Ell(s, m, w - 5 * m); Fl(x + 14, yy, s, m, ink);
+      c := yy + CapH(m) DIV 2 - 2; OllGL6.Line2D(x + w - 24, c, x + w - 19, c + 5, 2, acc); OllGL6.Line2D(x + w - 19, c + 5, x + w - 14, c, 2, acc)
+    ELSIF k = fkSubmit THEN
+      c := acc; IF hot THEN c := linkc END; OllGL6.Round2D(x, y, w, h, 10, c); OllGL6.Bold(TRUE); Fl(x + (w - Fw(fLabel[f], 0, 64, m, TRUE)) DIV 2, yy, fLabel[f], m, paper); OllGL6.Bold(FALSE)
+    END
+  END DrawFieldW;
+
+  PROCEDURE DrawBox(i, yy: INTEGER);   (* a picture or a film; yy its top *)
+    VAR s, dw, dh, x, k: INTEGER; t: ARRAY 160 OF CHAR;
+  BEGIN
+    x := wX[i]; BoxSize(i, dw, dh); IF wK[i] = kImg THEN s := wS[i]; k := -1 ELSE k := wS[i]; s := mdPost[k] END;
+    IF (s >= 0) & (iSt[s] = 3) & ((k < 0) OR (dh >= 60)) THEN
+      IF iTex[s] THEN OllGL7.Picture2D(x, yy, dw, dh, s) ELSE Cells(iPix, s * CELLS, iCw[s], iCh[s], x, yy, dw, dh) END;
+      IF (wA[i] >= 0) & (i = hw2) THEN OllGL6.Rect2D(x, yy + dh + 2, dw, 2, linkc) END; IF k >= 0 THEN PlayMark(x + dw DIV 2, yy + dh DIV 2, 26) END
+    ELSIF k >= 0 THEN Box(x, yy, dw, dh, 14, edg, bar); PlayMark(x + 30, yy + dh DIV 2, 18); IF mdAud[k] THEN t := "Sound" ELSE t := "Film" END; Fl(x + 62, yy + dh DIV 2 - 6, t, 10, ink)
+    ELSIF iSt[s] = 4 THEN Copy(iAlt[s], t); IF t[0] # 0X THEN Add(t, " . ") END; Add(t, iWhy[s]); Ell(t, 8, PW - 20); Fl(x, yy + dh DIV 2 - 4, t, 8, muted)
+    ELSE Box(x, yy, dw, dh, 8, edg, bar); IF dh >= 30 THEN k := Clock.Ms() DIV 3 MOD 360; Arc(FLT(x + dw DIV 2), FLT(yy + dh DIV 2), 9.0, k, k + 270, 2, acc) END
+    END
+  END DrawBox;
+
+  PROCEDURE Rows;   (* the words of the page *)
+    VAR r, i, k, yy, m, c, x, y1, a, b, h: INTEGER; s: ARRAY 160 OF CHAR; bold, code: BOOLEAN;
+  BEGIN
+    r := 0; y1 := H - BT; h := -1; IF (hw2 >= 0) & (wK[hw2] < kField) THEN h := wA[hw2] END;
+    a := 0; b := nr; WHILE b - a > 1 DO m := (a + b) DIV 2; IF rY[m] + rHt[m] + scroll < -40 THEN a := m ELSE b := m END END; r := a;   (* the first row that can be seen *)
+    WHILE (r < nr) & (TP + scroll + rY[r] - 40 < y1) & (OllGL6.Free2D() > 3000) DO
+      yy := TP + scroll + rY[r]; m := rM[r]; i := rW0[r];
+      IF wK[i] >= kImg THEN IF yy + rHt[r] > TP THEN DrawBox(i, yy) END
+      ELSIF Bit(wT[i], sRule) THEN OllGL6.Rect2D(ML, yy, PW, 1, edg)
+      ELSE
+        IF Bit(wT[i], sPre) THEN OllGL6.Rect2D(ML - 12, yy - (rHt[r] - CapH(m)) DIV 2, PW + 24, rHt[r], bar) END;
+        IF Bit(wT[i], sQuote) THEN OllGL6.Rect2D(ML + (wT[i] DIV 256 MOD 16) * 3 * Size(-1) - 14, yy - (rHt[r] - CapH(m)) DIV 2, 3, rHt[r], acc) END;
+        FOR k := i TO rW1[r] - 1 DO IF wK[k] < kPara THEN
+          x := wX[k];
+          IF wHit[k] THEN IF (nHit > 0) & (k >= fHit[curHit]) & ((k < fHit[curHit] + fWords) OR (fWords > 1) & (k < fHit[curHit] + fWords + 2)) THEN c := hitNow ELSE c := hitOld END; OllGL6.Round2D(x - 3, yy - m * 6 DIV 10, wW[k] + 6, CapH(m) + m * 12 DIV 10, 4, c) END;
+          IF wK[k] = kField THEN DrawFieldW(k, yy, m)
+          ELSE
+            Piece(k, s); bold := (wK[k] = kHead) OR (wK[k] = kSub) OR Bit(wT[k], sBold); code := Bit(wT[k], sMono);
+            IF wA[k] >= 0 THEN c := linkc ELSIF wK[k] = kSub THEN c := acc ELSE c := ink END; IF Bit(wT[k], sHang) THEN c := acc END;
+            IF code & ~Bit(wT[k], sPre) THEN OllGL6.Round2D(x, yy - m * 5 DIV 10, wW[k], CapH(m) + m, 4, bar); x := x + 4 END;
+            IF bold THEN OllGL6.Bold(TRUE) END; IF code THEN Say3(x, yy + 1, s, m - 1, c) ELSIF ORD(s[0]) = BULLET THEN OllGL6.Circle2D(x + m DIV 3 + 1, yy + CapH(m) * 6 DIV 10, m DIV 4 + 1, c) ELSE Fl(x, yy, s, m, c) END; IF bold THEN OllGL6.Bold(FALSE) END;
+            IF (wA[k] >= 0) & (wA[k] = h) THEN a := wW[k]; IF (k + 1 < rW1[r]) & (wA[k + 1] = h) THEN a := wX[k + 1] - x END; OllGL6.Rect2D(x, yy + CapH(m) + 4, a, 1 + m DIV 14, linkc) END
+          END
+        END END
+      END;
+      INC(r)
+    END
+  END Rows;
+
+  PROCEDURE Knob(VAR y, h: INTEGER);   (* the bar at the right: how far down you are; h = 0: all of the page is seen *)
+    VAR vh: INTEGER;
+  BEGIN vh := H - BT - TP; h := 0; y := 0; IF totalH > vh THEN h := vh * vh DIV totalH; IF h < 40 THEN h := 40 END; y := TP + 4 + (-scroll) * (vh - 8 - h) DIV (totalH - vh) END
+  END Knob;
+
+  PROCEDURE Finder;   (* Ctrl F: a small window at the right *)
+    VAR x, y, c, i: INTEGER; s: ARRAY 40 OF CHAR;
+  BEGIN x := W - 420; y := TP + 4; Shade2(x, y, 390, 46, 14); Box(x, y, 390, 46, 14, edg, surf); Lens(x + 22, y + 22, 5, muted);
+    IF editing & (ef = -2) THEN EditLine(x + 42, y + 18, 180, 9, "Find in this page") ELSE Copy(fq, s); Ell(s, 9, 180); Fl(x + 42, y + 18, s, 9, ink) END;
+    s := ""; IF nHit > 0 THEN PutNum(s, curHit + 1); Add(s, " / "); PutNum(s, nHit) ELSIF fq[0] # 0X THEN s := "none" END; Fl(x + 270 - Fw(s, 0, 20, 8, FALSE), y + 19, s, 8, muted);
+    FOR i := 0 TO 2 DO c := x + 294 + i * 34; IF In(c - 16, y + 6, 32, 34) THEN OllGL6.Circle2D(c, y + 23, 15, hov) END END;
+    c := x + 294; OllGL6.Line2D(c - 5, y + 25, c, y + 20, 2, ink); OllGL6.Line2D(c, y + 20, c + 5, y + 25, 2, ink); c := c + 34; OllGL6.Line2D(c - 5, y + 20, c, y + 25, 2, ink); OllGL6.Line2D(c, y + 25, c + 5, y + 20, 2, ink);
+    c := c + 34; OllGL6.Line2D(c - 5, y + 18, c + 5, y + 28, 2, ink); OllGL6.Line2D(c - 5, y + 28, c + 5, y + 18, 2, ink)
+  END Finder;
+
+  PROCEDURE Told;   (* the message; the address under the pointer *)
+    VAR w, y: INTEGER; s: ARRAY LL OF CHAR;
+  BEGIN
+    IF tMsg > 0 THEN DEC(tMsg); Letters1.Nice(msg, s); Ell(s, 9, W - 160); w := Fw(s, 0, LL, 9, FALSE) + 44; y := H - BT - 58; Shade2((W - w) DIV 2, y, w, 40, 20); OllGL6.Round2D((W - w) DIV 2, y, w, 40, 20, ink); FlMid(W DIV 2, y + 15, s, 9, paper) END;
+    IF (hw2 >= 0) & (wA[hw2] >= 0) & ~menuOn & ~editing THEN Copy(links[wA[hw2]], s); IF ~Starts(s, "nora:jsclick") THEN Letters(s); Ell(s, 8, W DIV 2); w := Fw(s, 0, LL, 8, FALSE) + 26; Box(-8, H - BT - 28, w + 8, 34, 8, edg, bar); Fl(12, H - BT - 19, s, 8, muted) END END
+  END Told;
+
+  PROCEDURE DrawW;
+    VAR m, c, y, h: INTEGER;
+  BEGIN
+    px := Screen.Read(1); py := Screen.Read(2); hw2 := -1;
+    IF ~menuOn & (py >= TP) & (py < H - BT) & ~(editing & (ef = -1)) & ~(finding & (py < TP + 54) & (px > W - 424)) THEN hw2 := WordAtW(px, py, FALSE) END;
+    OllGL6.Begin(paper); IF Same(url, "nora:start") THEN StartW ELSE Rows END;
+    Knob(y, h); IF h > 0 THEN c := edg; IF (grab = 1) OR In(W - 16, TP, 16, H - BT - TP) THEN c := muted END; OllGL6.Round2D(W - 11, y, 7, h, 3, c) END;
+    IF (dlSt = 2) & (tMsg <= 0) THEN Http11.Got(m, c); Copy(dlName, msg); Short(msg, 60); AddC(msg, " "); IF c > 0 THEN IF c < 20000000 THEN PutNum(msg, m * 100 DIV c) ELSE PutNum(msg, m DIV (c DIV 100)) END; Add(msg, " PER CENT") ELSE PutNum(msg, m DIV 1024); Add(msg, " KB") END; UpperS(msg); tMsg := 1 END;
+    Told; IF finding THEN Finder END; Strip; Bar; IF editing & (ef = -1) THEN Offered END; IF menuOn THEN MnDraw END; Desk6.Bottom; OllGL6.Show
+  END DrawW;
+

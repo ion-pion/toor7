@@ -1,0 +1,1 @@
+( for s in $(seq 11 22); do echo "$s 700 64"; done; for s in $(seq 31 40); do echo "$s 2500 34 1"; done; for s in $(seq 41 46); do echo "$s 900 300 8"; done ; echo "47 500 2200 64"; echo "48 500 2200 64" ) | timeout 580 xargs -P 2 -L 1 bash one.sh > r1.txt 2>&1

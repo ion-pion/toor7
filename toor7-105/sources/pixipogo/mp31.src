@@ -1,0 +1,521 @@
+MODULE Mp31;  (* MP3 1 (23 Dec 2026, Toor7-90): MPEG layer 3 in Oberon, so that PHILOMEL sings with nobody under it.
+     Written after minimp3 (Lieff and others, public domain, CC0); its tables are here as strings of numbers. MPEG 1, 2 and 2.5,
+     mono, stereo, joint stereo (middle/side and intensity), any bit rate, also variable.
+       Mp31.Reset;
+       n := Mp31.Frame(b, len, at)   (* the frame at b[at] (or the first after it): n samples in left, right (-32768 .. 32767);
+                                        "at" goes after it; 0 = a frame without sound yet, -1 = no whole frame there *)
+     rate, channels, kbps: of the last frame.
+     Pion & Claude, 23.12.2026 *)
+
+  CONST
+    MAIN = 3000;     (* in d: the frame at 0, the main data (what was kept + this frame's) here *)
+    MAXRES = 511;
+
+  VAR
+    left*, right*: ARRAY 1152 OF INTEGER; rate*, channels*, kbps*: INTEGER;
+    d: ARRAY 6200 OF INTEGER; p, limit: INTEGER;                  (* the bytes that are read bit by bit; p, limit in bits *)
+    keep: ARRAY 512 OF INTEGER; kept: INTEGER;                     (* the bit reservoir *)
+    h1, h2, h3: INTEGER; mpeg1, mono, msOn, isOn, ms: BOOLEAN; sr: INTEGER;   (* the header *)
+    (* the granules: 0, 1 = the two channels of the first one, 2, 3 = of the second *)
+    part23, bigv, gGain, sfComp, kind, nLong, nShort, btype, mixed, pre, sfScale, c1, scfsi: ARRAY 4 OF INTEGER;
+    regions, select, sbGain: ARRAY 4, 3 OF INTEGER;
+    ist: ARRAY 2, 44 OF INTEGER; iscf: ARRAY 44 OF INTEGER; scf: ARRAY 44 OF REAL;
+    x, tmp: ARRAY 1152 OF REAL; overlap: ARRAY 2, 288 OF REAL;
+    lins: ARRAY 2120 OF REAL; state: ARRAY 960 OF REAL;
+    co, si: ARRAY 9 OF REAL; top: ARRAY 3 OF INTEGER; t: ARRAY 32 OF REAL;
+    (* tables *)
+    n: INTEGER;
+    tabs: ARRAY %%NT%% OF INTEGER; c32, c33: ARRAY 28 OF INTEGER; tabAt, linb: ARRAY 32 OF INTEGER;
+    sfb: ARRAY 24, 40 OF INTEGER; parts: ARRAY 3, 28 OF INTEGER; scfc: ARRAY 16 OF INTEGER; gmod: ARRAY 24 OF INTEGER; preamp: ARRAY 10 OF INTEGER;
+    aa: ARRAY 16 OF REAL; twid9: ARRAY 18 OF REAL; twid3: ARRAY 6 OF REAL; window: ARRAY 36 OF REAL; sec: ARRAY 24 OF REAL; win: ARRAY 240 OF INTEGER; pan: ARRAY 14 OF REAL;
+    pow43: ARRAY 145 OF REAL; q2: ARRAY 700 OF REAL;   (* q2[k + 600] = 2 ^ (k / 4) *)
+    two: ARRAY 25 OF INTEGER;
+
+  (* ---------- bits ---------- *)
+
+  PROCEDURE Look(at, k: INTEGER): INTEGER;   (* k bits (at most 16) from bit "at" *)
+    VAR a: INTEGER;
+  BEGIN a := at DIV 8
+    RETURN (d[a] * 65536 + d[a + 1] * 256 + d[a + 2]) DIV two[24 - at MOD 8 - k] MOD two[k]
+  END Look;
+
+  PROCEDURE Bits(k: INTEGER): INTEGER;
+    VAR v: INTEGER;
+  BEGIN v := 0; IF k > 0 THEN v := Look(p, k); p := p + k END
+    RETURN v
+  END Bits;
+
+  (* ---------- the side information ---------- *)
+
+  PROCEDURE Side(): INTEGER;   (* how many bytes of the reservoir this frame uses; -1 = broken *)
+    VAR gn, g, back, sf, sum, tables: INTEGER; ok: BOOLEAN;
+  BEGIN
+    IF mono THEN gn := 1 ELSE gn := 2 END;
+    sf := 0; sum := 0; ok := TRUE;
+    IF mpeg1 THEN gn := gn * 2; back := Bits(9); sf := Bits(7 + gn) ELSE back := Bits(8 + gn) DIV two[gn] END;
+    g := 0;
+    WHILE ok & (g < gn) DO
+      IF mono THEN sf := sf * 16 END;
+      part23[g] := Bits(12); sum := sum + part23[g]; bigv[g] := Bits(9); IF bigv[g] > 288 THEN ok := FALSE END;
+      gGain[g] := Bits(8); IF mpeg1 THEN sfComp[g] := Bits(4) ELSE sfComp[g] := Bits(9) END;
+      kind[g] := 0; nLong[g] := 22; nShort[g] := 0; sbGain[g, 0] := 0; sbGain[g, 1] := 0; sbGain[g, 2] := 0;
+      IF Bits(1) = 1 THEN
+        btype[g] := Bits(2); IF btype[g] = 0 THEN ok := FALSE END;
+        mixed[g] := Bits(1); regions[g, 0] := 7; regions[g, 1] := 255; regions[g, 2] := 255;
+        IF btype[g] = 2 THEN
+          sf := sf DIV 256 MOD 16 * 256 + sf MOD 16;
+          IF mixed[g] = 0 THEN regions[g, 0] := 8; kind[g] := 1; nLong[g] := 0; nShort[g] := 39
+          ELSE kind[g] := 2; nShort[g] := 30; IF mpeg1 THEN nLong[g] := 8 ELSE nLong[g] := 6 END
+          END
+        END;
+        tables := Bits(10) * 32; sbGain[g, 0] := Bits(3); sbGain[g, 1] := Bits(3); sbGain[g, 2] := Bits(3)
+      ELSE
+        btype[g] := 0; mixed[g] := 0; tables := Bits(15); regions[g, 0] := Bits(4); regions[g, 1] := Bits(3); regions[g, 2] := 255
+      END;
+      select[g, 0] := tables DIV 1024; select[g, 1] := tables DIV 32 MOD 32; select[g, 2] := tables MOD 32;
+      IF mpeg1 THEN pre[g] := Bits(1) ELSIF sfComp[g] >= 500 THEN pre[g] := 1 ELSE pre[g] := 0 END;
+      sfScale[g] := Bits(1); c1[g] := Bits(1); scfsi[g] := sf DIV 4096 MOD 16; sf := sf * 16 MOD 65536;
+      INC(g)
+    END;
+    IF ~ok OR (sum + p > limit + back * 8) THEN back := -1 END
+    RETURN back
+  END Side;
+
+  (* ---------- the scale factors ---------- *)
+
+  PROCEDURE Q2(e: INTEGER): REAL;   (* 2 ^ (e / 4) *)
+  BEGIN IF e < -600 THEN e := -600 ELSIF e > 99 THEN e := 99 END
+    RETURN q2[e + 600]
+  END Q2;
+
+  PROCEDURE Factors(g, ch: INTEGER);
+    VAR size: ARRAY 4 OF INTEGER; i, k, q, row, at, sf, m, cnt, s, most, sh: INTEGER; gain: INTEGER;
+  BEGIN
+    row := 0; IF nShort[g] # 0 THEN INC(row) END; IF nLong[g] = 0 THEN INC(row) END;
+    at := 0; sf := scfsi[g];
+    IF mpeg1 THEN
+      k := scfc[sfComp[g]]; size[0] := k DIV 4; size[1] := size[0]; size[2] := k MOD 4; size[3] := size[2]
+    ELSE
+      s := sfComp[g]; IF isOn & (ch = 1) THEN s := s DIV 2; at := 12 END;
+      WHILE s >= 0 DO
+        m := 1; FOR i := 3 TO 0 BY -1 DO size[i] := s DIV m MOD gmod[at + i]; m := m * gmod[at + i] END;
+        s := s - m; at := at + 4
+      END;
+      sf := -16
+    END;
+    q := 0; i := 0;
+    WHILE (i < 4) & (parts[row, at + i] # 0) DO
+      cnt := parts[row, at + i];
+      IF ODD(sf DIV 8) THEN FOR k := q TO q + cnt - 1 DO iscf[k] := ist[ch, k] END
+      ELSIF size[i] = 0 THEN FOR k := q TO q + cnt - 1 DO iscf[k] := 0; ist[ch, k] := 0 END
+      ELSE
+        IF sf < 0 THEN most := two[size[i]] - 1 ELSE most := -1 END;
+        FOR k := q TO q + cnt - 1 DO s := Bits(size[i]); iscf[k] := s; IF s = most THEN ist[ch, k] := 255 ELSE ist[ch, k] := s END END
+      END;
+      q := q + cnt; sf := sf * 2; INC(i)
+    END;
+    iscf[q] := 0; iscf[q + 1] := 0; iscf[q + 2] := 0;
+    sh := two[2 - sfScale[g]];
+    IF nShort[g] # 0 THEN
+      i := 0;
+      WHILE i < nShort[g] DO FOR k := 0 TO 2 DO iscf[nLong[g] + i + k] := iscf[nLong[g] + i + k] + sbGain[g, k] * sh END; i := i + 3 END
+    ELSIF pre[g] # 0 THEN FOR i := 0 TO 9 DO iscf[11 + i] := iscf[11 + i] + preamp[i] END
+    END;
+    gain := gGain[g] - 214; IF ms THEN gain := gain - 2 END;
+    sh := two[sfScale[g] + 1];
+    FOR i := 0 TO nLong[g] + nShort[g] - 1 DO scf[i] := Q2(gain - iscf[i] * sh) END;
+    FOR i := nLong[g] + nShort[g] TO 43 DO scf[i] := 0.0 END
+  END Factors;
+
+  (* ---------- the Huffman codes ---------- *)
+
+  PROCEDURE Pow43(v: INTEGER): REAL;   (* v ^ (4 / 3) *)
+    VAR s, m: INTEGER; f, r: REAL;
+  BEGIN
+    IF v < 129 THEN r := pow43[16 + v]
+    ELSE
+      m := 256; IF v < 1024 THEN m := 16; v := v * 8 END;
+      IF v MOD 64 >= 32 THEN s := 64 ELSE s := 0 END;
+      f := FLT(v MOD 64 - s) / FLT(v - v MOD 64 + s);
+      r := pow43[16 + (v + s) DIV 64] * (1.0 + f * (4.0 / 3.0 + f * (2.0 / 9.0))) * FLT(m)
+    END
+    RETURN r
+  END Pow43;
+
+  PROCEDURE Codes(g, dst, stop: INTEGER);
+    VAR reg, left0, tb, cnt, base, lin, np, pairs, s, c, leaf, w, j, v, rw, last, ck: INTEGER; one: REAL; go: BOOLEAN;
+  BEGIN
+    reg := 0; left0 := bigv[g]; s := 0; c := 0; rw := kind[g] * 8 + sr; one := 0.0; last := dst + 576;
+    WHILE (left0 > 0) & (p <= stop) & (reg < 3) DO
+      tb := select[g, reg]; cnt := regions[g, reg]; INC(reg); base := tabAt[tb]; lin := linb[tb];
+      REPEAT
+        np := sfb[rw, s] DIV 2; INC(s); pairs := left0; IF np < pairs THEN pairs := np END; one := scf[c]; INC(c);
+        WHILE (pairs > 0) & (p <= stop) DO
+          w := 5; leaf := tabs[base + Look(p, w)];
+          WHILE leaf < 0 DO p := p + w; w := leaf MOD 8; leaf := tabs[base + Look(p, w) - leaf DIV 8] END;
+          p := p + leaf DIV 256;
+          FOR j := 0 TO 1 DO
+            v := leaf MOD 16; leaf := leaf DIV 16;
+            IF v # 0 THEN
+              IF (v = 15) & (lin > 0) THEN v := v + Look(p, lin); p := p + lin; x[dst] := one * Pow43(v) ELSE x[dst] := one * pow43[16 + v] END;
+              IF Look(p, 1) = 1 THEN x[dst] := -x[dst] END; INC(p)
+            END;
+            INC(dst)
+          END;
+          DEC(pairs)
+        END;
+        left0 := left0 - np; DEC(cnt)
+      UNTIL (left0 <= 0) OR (cnt < 0) OR (np = 0) OR (p > stop)
+    END;
+    np := 1 - left0; go := (left0 <= 0) & (p <= stop);
+    WHILE go & (dst + 4 <= last) DO
+      ck := Look(p, 4); IF c1[g] # 0 THEN leaf := c33[ck] ELSE leaf := c32[ck] END;
+      IF leaf DIV 8 MOD 2 = 0 THEN ck := leaf DIV 8 + Look(p + 4, leaf MOD 4); IF c1[g] # 0 THEN leaf := c33[ck] ELSE leaf := c32[ck] END END;
+      p := p + leaf MOD 8;
+      IF p > stop THEN go := FALSE
+      ELSE
+        j := 0;
+        WHILE go & (j < 4) DO
+          IF ~ODD(j) THEN DEC(np); IF np = 0 THEN np := sfb[rw, s] DIV 2; INC(s); IF np = 0 THEN go := FALSE ELSE one := scf[c]; INC(c) END END END;
+          IF go & ODD(leaf DIV two[7 - j]) THEN IF Look(p, 1) = 1 THEN x[dst + j] := -one ELSE x[dst + j] := one END; INC(p) END;
+          INC(j)
+        END;
+        dst := dst + 4
+      END
+    END;
+    p := stop
+  END Codes;
+
+  (* ---------- the two channels ---------- *)
+
+  PROCEDURE MidSide(at, k: INTEGER);
+    VAR a, b: REAL; i: INTEGER;
+  BEGIN FOR i := at TO at + k - 1 DO a := x[i]; b := x[i + 576]; x[i] := a + b; x[i + 576] := a - b END
+  END MidSide;
+
+  PROCEDURE Intensity(g: INTEGER);
+    VAR rw, ns, i, k, at, blocks, def, it, prev, m, pos, most: INTEGER; kl, kr, s: REAL; hit: BOOLEAN;
+  BEGIN
+    rw := kind[g] * 8 + sr; ns := nLong[g] + nShort[g]; IF nShort[g] # 0 THEN blocks := 3 ELSE blocks := 1 END;
+    top[0] := -1; top[1] := -1; top[2] := -1; at := 576;
+    FOR i := 0 TO ns - 1 DO
+      hit := FALSE; FOR k := at TO at + sfb[rw, i] - 1 DO IF x[k] # 0.0 THEN hit := TRUE END END;
+      IF hit THEN top[i MOD 3] := i END; at := at + sfb[rw, i]
+    END;
+    IF nLong[g] # 0 THEN m := top[0]; IF top[1] > m THEN m := top[1] END; IF top[2] > m THEN m := top[2] END; top[0] := m; top[1] := m; top[2] := m END;
+    IF mpeg1 THEN def := 3; most := 7 ELSE def := 0; most := 64 END;
+    FOR i := 0 TO blocks - 1 DO
+      it := ns - blocks + i; prev := it - blocks;
+      IF top[i] >= prev THEN ist[1, it] := def ELSE ist[1, it] := ist[1, prev] END
+    END;
+    at := 0; i := 0;
+    WHILE (i < 40) & (sfb[rw, i] # 0) DO
+      pos := ist[1, i];
+      IF (i > top[i MOD 3]) & (pos < most) THEN
+        IF msOn THEN s := 1.41421356 ELSE s := 1.0 END;
+        IF mpeg1 THEN kl := pan[2 * pos]; kr := pan[2 * pos + 1]
+        ELSE kl := 1.0; kr := Q2(-((pos + 1) DIV 2 * two[sfComp[g + 1] MOD 2])); IF ODD(pos) THEN kl := kr; kr := 1.0 END
+        END;
+        FOR k := at TO at + sfb[rw, i] - 1 DO x[k + 576] := x[k] * kr * s; x[k] := x[k] * kl * s END
+      ELSIF msOn THEN MidSide(at, sfb[rw, i])
+      END;
+      at := at + sfb[rw, i]; INC(i)
+    END
+  END Intensity;
+
+  (* ---------- back to the time ---------- *)
+
+  PROCEDURE Reorder(at, rw, i: INTEGER);
+    VAR src, dst, len, k: INTEGER;
+  BEGIN src := at; dst := 0;
+    WHILE (i < 40) & (sfb[rw, i] # 0) DO
+      len := sfb[rw, i];
+      FOR k := 0 TO len - 1 DO tmp[dst] := x[src]; tmp[dst + 1] := x[src + len]; tmp[dst + 2] := x[src + 2 * len]; dst := dst + 3; INC(src) END;
+      src := src + 2 * len; i := i + 3
+    END;
+    FOR k := 0 TO dst - 1 DO x[at + k] := tmp[k] END
+  END Reorder;
+
+  PROCEDURE Alias(at, bands: INTEGER);
+    VAR i: INTEGER; u, v: REAL;
+  BEGIN
+    WHILE bands > 0 DO
+      FOR i := 0 TO 7 DO
+        u := x[at + 18 + i]; v := x[at + 17 - i];
+        x[at + 18 + i] := u * aa[i] - v * aa[8 + i]; x[at + 17 - i] := u * aa[8 + i] + v * aa[i]
+      END;
+      at := at + 18; DEC(bands)
+    END
+  END Alias;
+
+  PROCEDURE Dct9(VAR y: ARRAY OF REAL);
+    VAR s0, s1, s2, s3, s4, s5, s6, s7, s8, t0, t2, t4: REAL;
+  BEGIN
+    s0 := y[0]; s2 := y[2]; s4 := y[4]; s6 := y[6]; s8 := y[8];
+    t0 := s0 + s6 * 0.5; s0 := s0 - s6; t4 := (s4 + s2) * 0.93969262; t2 := (s8 + s2) * 0.76604444; s6 := (s4 - s8) * 0.17364818; s4 := s4 + s8 - s2;
+    s2 := s0 - s4 * 0.5; y[4] := s4 + s0; s8 := t0 - t2 + s6; s0 := t0 - t4 + t2; s4 := t0 + t4 - s6;
+    s1 := y[1]; s3 := y[3]; s5 := y[5]; s7 := y[7];
+    s3 := s3 * 0.86602540; t0 := (s5 + s1) * 0.98480775; t4 := (s5 - s7) * 0.34202014; t2 := (s1 + s7) * 0.64278761; s1 := (s1 - s5 - s7) * 0.86602540;
+    s5 := t0 - s3 - t2; s7 := t4 - s3 - t0; s3 := t4 + s3 - t2;
+    y[0] := s4 - s7; y[1] := s2 + s1; y[2] := s0 - s3; y[3] := s8 + s5; y[5] := s8 - s5; y[6] := s0 + s3; y[7] := s2 - s1; y[8] := s4 + s7
+  END Dct9;
+
+  PROCEDURE Imdct36(at, ch, ov, w, bands: INTEGER);
+    VAR i: INTEGER; o, s: REAL;
+  BEGIN
+    WHILE bands > 0 DO
+      co[0] := -x[at]; si[0] := x[at + 17];
+      FOR i := 0 TO 3 DO
+        si[8 - 2 * i] := x[at + 4 * i + 1] - x[at + 4 * i + 2]; co[1 + 2 * i] := x[at + 4 * i + 1] + x[at + 4 * i + 2];
+        si[7 - 2 * i] := x[at + 4 * i + 4] - x[at + 4 * i + 3]; co[2 + 2 * i] := -(x[at + 4 * i + 3] + x[at + 4 * i + 4])
+      END;
+      Dct9(co); Dct9(si);
+      si[1] := -si[1]; si[3] := -si[3]; si[5] := -si[5]; si[7] := -si[7];
+      FOR i := 0 TO 8 DO
+        o := overlap[ch, ov + i]; s := co[i] * twid9[9 + i] + si[i] * twid9[i];
+        overlap[ch, ov + i] := co[i] * twid9[i] - si[i] * twid9[9 + i];
+        x[at + i] := o * window[w + i] - s * window[w + 9 + i]; x[at + 17 - i] := o * window[w + 9 + i] + s * window[w + i]
+      END;
+      at := at + 18; ov := ov + 9; DEC(bands)
+    END
+  END Imdct36;
+
+  PROCEDURE Idct3(x0, x1, x2: REAL; VAR y: ARRAY OF REAL);
+    VAR m, a: REAL;
+  BEGIN m := x1 * 0.86602540; a := x0 - x2 * 0.5; y[1] := x0 + x2; y[0] := a + m; y[2] := a - m
+  END Idct3;
+
+  PROCEDURE Imdct12(a, dst, ch, ov: INTEGER; into: BOOLEAN);   (* from tmp[a..]; into x[dst..], or (into = FALSE) into overlap[dst..] *)
+    VAR i: INTEGER; o, s, u, v: REAL;
+  BEGIN
+    Idct3(-tmp[a], tmp[a + 6] + tmp[a + 3], tmp[a + 12] + tmp[a + 9], co); Idct3(tmp[a + 15], tmp[a + 12] - tmp[a + 9], tmp[a + 6] - tmp[a + 3], si);
+    si[1] := -si[1];
+    FOR i := 0 TO 2 DO
+      o := overlap[ch, ov + i]; s := co[i] * twid3[3 + i] + si[i] * twid3[i];
+      overlap[ch, ov + i] := co[i] * twid3[i] - si[i] * twid3[3 + i];
+      u := o * twid3[2 - i] - s * twid3[5 - i]; v := o * twid3[5 - i] + s * twid3[2 - i];
+      IF into THEN x[dst + i] := u; x[dst + 5 - i] := v ELSE overlap[ch, dst + i] := u; overlap[ch, dst + 5 - i] := v END
+    END
+  END Imdct12;
+
+  PROCEDURE ImdctShort(at, ch, ov, bands: INTEGER);
+    VAR i: INTEGER;
+  BEGIN
+    WHILE bands > 0 DO
+      FOR i := 0 TO 17 DO tmp[i] := x[at + i] END; FOR i := 0 TO 5 DO x[at + i] := overlap[ch, ov + i] END;
+      Imdct12(0, at + 6, ch, ov + 6, TRUE); Imdct12(1, at + 12, ch, ov + 6, TRUE); Imdct12(2, ov, ch, ov + 6, FALSE);
+      at := at + 18; ov := ov + 9; DEC(bands)
+    END
+  END ImdctShort;
+
+  PROCEDURE Granule(g0, nch: INTEGER);
+    VAR ch, g, i, k, long, bands: INTEGER;
+  BEGIN
+    FOR ch := 0 TO nch - 1 DO i := p + part23[g0 + ch]; Factors(g0 + ch, ch); Codes(g0 + ch, ch * 576, i) END;
+    IF isOn & (nch = 2) THEN Intensity(g0) ELSIF ms THEN MidSide(0, 576) END;
+    FOR ch := 0 TO nch - 1 DO
+      g := g0 + ch; bands := 31; long := 0;
+      IF mixed[g] # 0 THEN long := 2; IF h1 DIV 8 MOD 4 + 0 = 0 THEN IF h2 DIV 4 MOD 4 = 2 THEN long := 4 END END END;
+      IF nShort[g] # 0 THEN bands := long - 1; Reorder(ch * 576 + long * 18, kind[g] * 8 + sr, nLong[g]) END;
+      Alias(ch * 576, bands);
+      IF long > 0 THEN Imdct36(ch * 576, ch, 0, 0, long) END;
+      IF btype[g] = 2 THEN ImdctShort(ch * 576 + 18 * long, ch, 9 * long, 32 - long)
+      ELSIF btype[g] = 3 THEN Imdct36(ch * 576 + 18 * long, ch, 9 * long, 18, 32 - long)
+      ELSE Imdct36(ch * 576 + 18 * long, ch, 9 * long, 0, 32 - long)
+      END;
+      i := ch * 576 + 18; WHILE i < ch * 576 + 576 DO k := i + 1; WHILE k < i + 18 DO x[k] := -x[k]; k := k + 2 END; i := i + 36 END
+    END
+  END Granule;
+
+  PROCEDURE Dct32(at: INTEGER);   (* the 18 columns of one channel *)
+    VAR k, i, y, a: INTEGER; x0, x1, x2, x3, x4, x5, x6, x7, xt, t0, t1, t2, t3: REAL;
+  BEGIN
+    FOR k := 0 TO 17 DO
+      y := at + k;
+      FOR i := 0 TO 7 DO
+        x0 := x[y + i * 18]; x1 := x[y + (15 - i) * 18]; x2 := x[y + (16 + i) * 18]; x3 := x[y + (31 - i) * 18];
+        t0 := x0 + x3; t1 := x1 + x2; t2 := (x1 - x2) * sec[3 * i]; t3 := (x0 - x3) * sec[3 * i + 1];
+        t[i] := t0 + t1; t[8 + i] := (t0 - t1) * sec[3 * i + 2]; t[16 + i] := t3 + t2; t[24 + i] := (t3 - t2) * sec[3 * i + 2]
+      END;
+      FOR i := 0 TO 3 DO
+        a := i * 8; x0 := t[a]; x1 := t[a + 1]; x2 := t[a + 2]; x3 := t[a + 3]; x4 := t[a + 4]; x5 := t[a + 5]; x6 := t[a + 6]; x7 := t[a + 7];
+        xt := x0 - x7; x0 := x0 + x7; x7 := x1 - x6; x1 := x1 + x6; x6 := x2 - x5; x2 := x2 + x5; x5 := x3 - x4; x3 := x3 + x4;
+        x4 := x0 - x3; x0 := x0 + x3; x3 := x1 - x2; x1 := x1 + x2;
+        t[a] := x0 + x1; t[a + 4] := (x0 - x1) * 0.70710677;
+        x5 := x5 + x6; x6 := (x6 + x7) * 0.70710677; x7 := x7 + xt; x3 := (x3 + x4) * 0.70710677;
+        x5 := x5 - x7 * 0.198912367; x7 := x7 + x5 * 0.382683432; x5 := x5 - x7 * 0.198912367;
+        x0 := xt - x6; xt := xt + x6;
+        t[a + 1] := (xt + x7) * 0.50979561; t[a + 2] := (x4 + x3) * 0.54119611; t[a + 3] := (x0 - x5) * 0.60134488;
+        t[a + 5] := (x0 + x5) * 0.89997619; t[a + 6] := (x4 - x3) * 1.30656302; t[a + 7] := (xt - x7) * 2.56291556
+      END;
+      FOR i := 0 TO 6 DO
+        x[y] := t[i]; x[y + 18] := t[16 + i] + t[24 + i] + t[25 + i]; x[y + 36] := t[8 + i] + t[9 + i]; x[y + 54] := t[17 + i] + t[24 + i] + t[25 + i];
+        y := y + 72
+      END;
+      x[y] := t[7]; x[y + 18] := t[23] + t[31]; x[y + 36] := t[15]; x[y + 54] := t[31]
+    END
+  END Dct32;
+
+  PROCEDURE Whole(a: REAL): INTEGER;
+    VAR r: INTEGER;
+  BEGIN IF a >= 32766.5 THEN r := 32767 ELSIF a <= -32767.5 THEN r := -32768 ELSE r := FLOOR(a + 0.5) END
+    RETURN r
+  END Whole;
+
+  PROCEDURE Out(ch, k: INTEGER; a: REAL);
+  BEGIN IF ch = 0 THEN left[k] := Whole(a) ELSE right[k] := Whole(a) END
+  END Out;
+
+  PROCEDURE Pair(ch, k, z: INTEGER);
+    VAR a: REAL;
+  BEGIN
+    a := (lins[z + 896] - lins[z]) * 29.0 + (lins[z + 64] + lins[z + 832]) * 213.0 + (lins[z + 768] - lins[z + 128]) * 459.0 + (lins[z + 192] + lins[z + 704]) * 2037.0
+       + (lins[z + 640] - lins[z + 256]) * 5153.0 + (lins[z + 320] + lins[z + 576]) * 6574.0 + (lins[z + 512] - lins[z + 384]) * 37489.0 + lins[z + 448] * 75038.0;
+    Out(ch, k, a); z := z + 2;
+    a := lins[z + 896] * 104.0 + lins[z + 768] * 1567.0 + lins[z + 640] * 9727.0 + lins[z + 512] * 64019.0 - lins[z + 384] * 9975.0 - lins[z + 256] * 45.0 + lins[z + 128] * 146.0 - lins[z] * 5.0;
+    Out(ch, k + 16, a)
+  END Pair;
+
+  PROCEDURE Synth(xl, xr, k0, ln: INTEGER);   (* two rows of the 18: 64 samples a channel *)
+    VAR i, j, k, z, w, vz, vy: INTEGER; w0, w1: REAL; a, b: ARRAY 4 OF REAL;
+  BEGIN
+    z := ln + 960; w := 0;
+    lins[z + 60] := x[xl + 288]; lins[z + 61] := x[xr + 288]; lins[z + 62] := x[xl]; lins[z + 63] := x[xr];
+    lins[z + 124] := x[xl + 289]; lins[z + 125] := x[xr + 289]; lins[z + 126] := x[xl + 1]; lins[z + 127] := x[xr + 1];
+    Pair(1, k0, ln + 61); Pair(1, k0 + 32, ln + 125); Pair(0, k0, ln + 60); Pair(0, k0 + 32, ln + 124);
+    FOR i := 14 TO 0 BY -1 DO
+      lins[z + 4 * i] := x[xl + 18 * (31 - i)]; lins[z + 4 * i + 1] := x[xr + 18 * (31 - i)];
+      lins[z + 4 * i + 2] := x[xl + 1 + 18 * (31 - i)]; lins[z + 4 * i + 3] := x[xr + 1 + 18 * (31 - i)];
+      lins[z + 4 * (i + 16)] := x[xl + 1 + 18 * (1 + i)]; lins[z + 4 * (i + 16) + 1] := x[xr + 1 + 18 * (1 + i)];
+      lins[z + 4 * (i - 16) + 2] := x[xl + 18 * (1 + i)]; lins[z + 4 * (i - 16) + 3] := x[xr + 18 * (1 + i)];
+      FOR j := 0 TO 3 DO a[j] := 0.0; b[j] := 0.0 END;
+      FOR k := 0 TO 7 DO
+        w0 := FLT(win[w]); w1 := FLT(win[w + 1]); w := w + 2; vz := z + 4 * i - k * 64; vy := z + 4 * i - (15 - k) * 64;
+        FOR j := 0 TO 3 DO
+          b[j] := b[j] + lins[vz + j] * w1 + lins[vy + j] * w0;
+          IF ODD(k) THEN a[j] := a[j] + lins[vy + j] * w1 - lins[vz + j] * w0 ELSE a[j] := a[j] + lins[vz + j] * w0 - lins[vy + j] * w1 END
+        END
+      END;
+      Out(1, k0 + 15 - i, a[1]); Out(1, k0 + 17 + i, b[1]); Out(0, k0 + 15 - i, a[0]); Out(0, k0 + 17 + i, b[0]);
+      Out(1, k0 + 47 - i, a[3]); Out(1, k0 + 49 + i, b[3]); Out(0, k0 + 47 - i, a[2]); Out(0, k0 + 49 + i, b[2])
+    END
+  END Synth;
+
+  PROCEDURE Sound(nch, k0: INTEGER);
+    VAR i, xr: INTEGER;
+  BEGIN
+    FOR i := 0 TO nch - 1 DO Dct32(576 * i) END;
+    FOR i := 0 TO 959 DO lins[i] := state[i] END; FOR i := 960 TO 2111 DO lins[i] := 0.0 END;
+    IF nch = 2 THEN xr := 576 ELSE xr := 0 END;
+    i := 0; WHILE i < 18 DO Synth(i, xr + i, k0 + 32 * i, i * 64); i := i + 2 END;
+    i := 0; WHILE i < 960 DO state[i] := lins[1152 + i]; i := i + 3 - nch END   (* mono: the right channel stays as it was, for files that go from one to the other *)
+  END Sound;
+
+  (* ---------- the frames ---------- *)
+
+  PROCEDURE Reset*;
+    VAR i: INTEGER;
+  BEGIN kept := 0; FOR i := 0 TO 959 DO state[i] := 0.0 END; FOR i := 0 TO 287 DO overlap[0, i] := 0.0; overlap[1, i] := 0.0 END;
+    FOR i := 0 TO 43 DO ist[0, i] := 0; ist[1, i] := 0 END
+  END Reset;
+
+  PROCEDURE Head(VAR b: ARRAY OF CHAR; len, at: INTEGER): INTEGER;   (* the length of the frame whose header is at b[at]; 0 = no header there *)
+    VAR a1, a2, k, f, r: INTEGER;
+  BEGIN r := 0;
+    IF (at + 4 <= len) & (ORD(b[at]) = 255) THEN
+      a1 := ORD(b[at + 1]); a2 := ORD(b[at + 2]);
+      IF (a1 DIV 32 = 7) & (a1 DIV 2 MOD 4 = 1) & (a1 DIV 8 MOD 4 # 1) & (a2 DIV 16 # 0) & (a2 DIV 16 # 15) & (a2 DIV 4 MOD 4 # 3) THEN
+        k := a2 DIV 16;
+        IF a1 DIV 8 MOD 2 = 1 THEN IF k < 5 THEN k := 24 + 8 * k ELSIF k = 5 THEN k := 64 ELSIF k < 9 THEN k := 80 + 16 * (k - 6) ELSIF k = 9 THEN k := 128 ELSIF k < 13 THEN k := 160 + 32 * (k - 10) ELSE k := 256 + 64 * (k - 13) END
+        ELSIF k <= 8 THEN k := 8 * k ELSE k := 80 + 16 * (k - 9)
+        END;
+        IF a2 DIV 4 MOD 4 = 0 THEN f := 44100 ELSIF a2 DIV 4 MOD 4 = 1 THEN f := 48000 ELSE f := 32000 END;
+        r := 144000; IF a1 DIV 8 MOD 2 = 0 THEN f := f DIV 2; r := 72000; IF a1 DIV 16 MOD 2 = 0 THEN f := f DIV 2 END END;
+        r := r * k DIV f + a2 DIV 2 MOD 2; kbps := k; rate := f
+      END
+    END
+    RETURN r
+  END Head;
+
+  PROCEDURE Skip*(VAR b: ARRAY OF CHAR; len: INTEGER): INTEGER;   (* where the music begins: after the ID3v2 tag *)
+    VAR r: INTEGER;
+  BEGIN r := 0;
+    IF (len > 10) & (b[0] = "I") & (b[1] = "D") & (b[2] = "3") THEN r := ((ORD(b[6]) * 128 + ORD(b[7])) * 128 + ORD(b[8])) * 128 + ORD(b[9]) + 10 END
+    RETURN r
+  END Skip;
+
+  PROCEDURE Frame*(VAR b: ARRAY OF CHAR; len: INTEGER; VAR at: INTEGER): INTEGER;
+    VAR size, r, i, back, side, have, bytes, nch, gr: INTEGER; found: BOOLEAN;
+  BEGIN
+    r := -1; found := FALSE;
+    WHILE ~found & (at + 4 <= len) DO
+      size := Head(b, len, at);
+      IF size > 0 THEN found := (at + size = len) OR (at + size + 4 > len) OR (Head(b, len, at + size) > 0) END;
+      IF ~found THEN INC(at) END
+    END;
+    IF found THEN size := Head(b, len, at) END;
+    IF found & (at + size <= len) THEN
+      h1 := ORD(b[at + 1]); h2 := ORD(b[at + 2]); h3 := ORD(b[at + 3]);
+      mpeg1 := h1 DIV 8 MOD 2 = 1; mono := h3 DIV 64 = 3; ms := h3 DIV 32 = 3; msOn := h3 DIV 32 MOD 2 = 1; isOn := (h3 DIV 64 = 1) & (h3 DIV 16 MOD 2 = 1);
+      sr := h2 DIV 4 MOD 4 + (h1 DIV 8 MOD 2 + h1 DIV 16 MOD 2) * 3; IF sr # 0 THEN DEC(sr) END;
+      IF mono THEN nch := 1 ELSE nch := 2 END; channels := nch;
+      FOR i := 4 TO size - 1 DO d[i - 4] := ORD(b[at + i]) END; FOR i := size - 4 TO size DO d[i] := 0 END;
+      p := 0; limit := (size - 4) * 8; IF ~ODD(h1) THEN p := 16 END;
+      back := Side(); r := 0;
+      IF back < 0 THEN Reset
+      ELSE
+        side := (p + 7) DIV 8; bytes := size - 4 - side; have := back; IF kept < have THEN have := kept END;
+        FOR i := 0 TO have - 1 DO d[MAIN + i] := keep[kept - have + i] END; FOR i := 0 TO bytes - 1 DO d[MAIN + have + i] := d[side + i] END;
+        FOR i := MAIN + have + bytes TO MAIN + have + bytes + 5 DO d[i] := 0 END;
+        p := MAIN * 8; limit := (MAIN + have + bytes) * 8;
+        IF kept >= back THEN
+          IF mpeg1 THEN gr := 2 ELSE gr := 1 END;
+          FOR i := 0 TO 1151 DO x[i] := 0.0 END; Granule(0, nch); Sound(nch, 0);
+          IF gr = 2 THEN FOR i := 0 TO 1151 DO x[i] := 0.0 END; Granule(nch, nch); Sound(nch, 576) END;
+          r := 576 * gr;
+          IF mono THEN FOR i := 0 TO r - 1 DO right[i] := left[i] END END
+        END;
+        i := (p + 7) DIV 8; have := limit DIV 8 - i; IF have > MAXRES THEN i := i + have - MAXRES; have := MAXRES END; IF have < 0 THEN have := 0 END;
+        kept := have; FOR bytes := 0 TO have - 1 DO keep[bytes] := d[i + bytes] END
+      END;
+      at := at + size
+    END
+    RETURN r
+  END Frame;
+
+  (* ---------- the tables ---------- *)
+
+  PROCEDURE T(VAR a: ARRAY OF INTEGER; s: ARRAY OF CHAR);   (* the numbers of s go on at a[n] *)
+    VAR i, v: INTEGER; neg: BOOLEAN;
+  BEGIN i := 0;
+    WHILE (i < LEN(s)) & (s[i] # 0X) DO
+      WHILE (i < LEN(s)) & (s[i] = " ") DO INC(i) END;
+      IF (i < LEN(s)) & (s[i] # 0X) THEN
+        neg := s[i] = "-"; IF neg THEN INC(i) END; v := 0;
+        WHILE (i < LEN(s)) & (s[i] >= "0") & (s[i] <= "9") DO v := v * 10 + ORD(s[i]) - ORD("0"); INC(i) END;
+        IF neg THEN v := -v END; IF n < LEN(a) THEN a[n] := v END; INC(n)
+      END
+    END
+  END T;
+
+  PROCEDURE TR(VAR a: ARRAY OF REAL; s: ARRAY OF CHAR);   (* the same, in hundred millionths *)
+    VAR v: ARRAY 40 OF INTEGER; k, m: INTEGER;
+  BEGIN k := n; n := 0; T(v, s); m := n; n := k;
+    FOR k := 0 TO m - 1 DO a[n] := FLT(v[k]) * 0.00000001; INC(n) END
+  END TR;
+
+  PROCEDURE Tables;
+    VAR k: INTEGER; r, f: REAL;
+  BEGIN
+%%TABLES%%
+    two[0] := 1; FOR k := 1 TO 24 DO two[k] := two[k - 1] * 2 END;
+    r := 1.0; f := 1.189207115002721; FOR k := 600 TO 699 DO q2[k] := r; r := r * f END;
+    r := 1.0; FOR k := 600 TO 0 BY -1 DO q2[k] := r; r := r / f END;
+    FOR k := 0 TO 128 DO   (* k ^ (4/3), by Newton: r ^ 3 = k ^ 4 *)
+      f := FLT(k); r := f * 2.0 + 1.0; IF k = 0 THEN r := 0.0 ELSE n := 0; WHILE n < 60 DO r := r - (r - f * f / r * (f * f / r)) / 3.0; INC(n) END END; pow43[16 + k] := r
+    END;
+    FOR k := 0 TO 15 DO pow43[k] := -pow43[16 + k] END
+  END Tables;
+
+BEGIN Tables; Reset; rate := 44100; channels := 2; kbps := 0
+END Mp31.

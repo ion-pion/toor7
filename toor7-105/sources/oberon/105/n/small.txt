@@ -1,0 +1,18 @@
+  PROCEDURE StarR(cx, cy: INTEGER; r: REAL; c: INTEGER);   (* a star of radius r *)
+    VAR k: INTEGER; a, b, x0, y0, x1, y1, x2, y2: REAL;
+  BEGIN
+    FOR k := 0 TO 4 DO
+      a := (FLT(k) * 72.0 - 90.0) * 0.01745329; b := 0.6283185; x0 := r * Math.cos(a); y0 := r * Math.sin(a);
+      x1 := r * 0.45 * Math.cos(a - b); y1 := r * 0.45 * Math.sin(a - b); x2 := r * 0.45 * Math.cos(a + b); y2 := r * 0.45 * Math.sin(a + b);
+      OllGL6.Triangle2D(cx + FLOOR(x0 + 0.5), cy + FLOOR(y0 + 0.5), cx + FLOOR(x1 + 0.5), cy + FLOOR(y1 + 0.5), cx + FLOOR(x2 + 0.5), cy + FLOOR(y2 + 0.5), c);
+      OllGL6.Triangle2D(cx, cy, cx + FLOOR(x1 + 0.5), cy + FLOOR(y1 + 0.5), cx + FLOOR(x2 + 0.5), cy + FLOOR(y2 + 0.5), c)
+    END
+  END StarR;
+
+  PROCEDURE Star2(cx, cy, c: INTEGER); BEGIN StarR(cx, cy, 10.0, c) END Star2;
+  PROCEDURE Star3(cx, cy, c: INTEGER); BEGIN StarR(cx, cy, 6.2, c) END Star3;
+
+  PROCEDURE Lens(cx, cy, r, c: INTEGER);   (* a magnifying glass *)
+  BEGIN OllGL6.Ring2D(cx, cy, r, 2, c); OllGL6.Line2D(cx + r * 7 DIV 10 + 1, cy + r * 7 DIV 10 + 1, cx + r + 4, cy + r + 4, 2, c)
+  END Lens;
+

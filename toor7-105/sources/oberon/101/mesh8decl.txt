@@ -1,0 +1,17 @@
+  (* Toor7-101: files that are written, renamed, taken away (calls 14, 1, 15); SHA-256 *)
+  PROCEDURE Info*(name: ARRAY OF CHAR): INTEGER; BEGIN RETURN -1 END Info;   (* size * 2, + 1 if it is a folder; -1 = no such file *)
+  PROCEDURE Bytes*(name: ARRAY OF CHAR): INTEGER; BEGIN RETURN -1 END Bytes;   (* the size of a file; -1 = no such file, or over 2 GB *)
+  PROCEDURE Create*(name: ARRAY OF CHAR): INTEGER; BEGIN RETURN -1 END Create;   (* to write; an old file of this name stays until CloseFile. A number, or below 0 *)
+  PROCEDURE Append*(name: ARRAY OF CHAR): INTEGER; BEGIN RETURN -1 END Append;   (* to write at the end of it *)
+  PROCEDURE Store*(h: INTEGER; b: ARRAY OF CHAR; at, n: INTEGER): INTEGER; BEGIN RETURN 0 END Store;   (* n bytes from b[at ..]; how many went *)
+  PROCEDURE Rename*(old, new: ARRAY OF CHAR): BOOLEAN; BEGIN RETURN FALSE END Rename;
+  PROCEDURE Delete*(name: ARRAY OF CHAR): BOOLEAN; BEGIN RETURN FALSE END Delete;
+  PROCEDURE Room*(): INTEGER; BEGIN RETURN -1 END Room;   (* KB free on the stick; -1 = this kernel does not say it *)
+  PROCEDURE OnDisk*(): INTEGER; BEGIN RETURN -1 END OnDisk;   (* 1 = the internal disk, 0 = the stick, -1 = not said *)
+  PROCEDURE Word*(s: ARRAY OF CHAR): INTEGER; BEGIN RETURN -1 END Word;   (* a word for the kernel, as typed on F1: "reboot" *)
+  PROCEDURE Blocks*(VAR h: ARRAY OF INTEGER; b: ARRAY OF CHAR; at, n: INTEGER); BEGIN END Blocks;   (* SHA-256: n blocks of 64 bytes from b[at ..]; not checked, see Sum1 *)
+  PROCEDURE Side*(k: INTEGER; p: Job; VAR s: ARRAY OF CHAR); BEGIN END Side;   (* p will run beside us, as line k (0, 1), on the stack s: 200 KB or more *)
+  PROCEDURE Turn*(k: INTEGER): BOOLEAN; BEGIN RETURN FALSE END Turn;   (* it goes on until it rests; FALSE = it has ended *)
+  PROCEDURE Rest*; BEGIN END Rest;   (* from within it: back to the one who called Turn *)
+  PROCEDURE Quit*(k: INTEGER); BEGIN END Quit;   (* it will not go on *)
+END Mesh8.
